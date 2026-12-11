@@ -531,8 +531,8 @@ export default function ProductsManagerClient({
 
         <div className="overflow-hidden rounded-md border border-neutral-800 bg-neutral-900">
           <div className="overflow-x-auto">
-            <div className="min-w-[820px]">
-              <div className="grid grid-cols-[minmax(260px,1fr)_130px_120px_120px_120px] border-b border-neutral-800 bg-neutral-950 px-4 py-3 text-xs font-medium text-neutral-500 uppercase">
+            <div className="responsive-records min-w-[820px]">
+              <div className="record-heading grid grid-cols-[minmax(260px,1fr)_130px_120px_120px_120px] border-b border-neutral-800 bg-neutral-950 px-4 py-3 text-xs font-medium text-neutral-500 uppercase">
                 <span>Producto</span>
                 <span>SKU</span>
                 <span>Precio</span>
@@ -554,7 +554,7 @@ export default function ProductsManagerClient({
                   return (
                     <div
                       key={product.id}
-                      className="grid grid-cols-[minmax(260px,1fr)_130px_120px_120px_120px] items-center border-b border-neutral-800 px-4 py-3 text-sm last:border-b-0 hover:bg-neutral-800/50"
+                      className="record-row grid grid-cols-[minmax(260px,1fr)_130px_120px_120px_120px] items-center border-b border-neutral-800 px-4 py-3 text-sm last:border-b-0 hover:bg-neutral-800/50"
                     >
                       <div className="min-w-0">
                         <p className="truncate font-medium text-neutral-100">
@@ -564,14 +564,14 @@ export default function ProductsManagerClient({
                           {product.barcode || "Sin codigo"}
                         </p>
                       </div>
-                      <span className="font-medium text-neutral-300">
+                      <span data-label="SKU" className="font-medium text-neutral-300">
                         {product.sku}
                       </span>
-                      <span className="font-semibold">
+                      <span data-label="Precio" className="font-semibold">
                         {money(product.price)}
                       </span>
-                      <span className="text-neutral-300">{stockTotal}</span>
-                      <div className="flex justify-end gap-2">
+                      <span data-label="Stock" className="text-neutral-300">{stockTotal}</span>
+                      <div className="record-actions flex justify-end gap-2">
                         {canUploadPhoto(product) ? (
                           <button
                             type="button"
@@ -693,8 +693,8 @@ export default function ProductsManagerClient({
               </h2>
             </div>
             <div className="overflow-x-auto">
-              <div className="min-w-[920px]">
-                <div className="grid grid-cols-[140px_minmax(220px,1fr)_160px_100px_100px_100px_160px] border-b border-neutral-800 px-4 py-3 text-xs font-medium text-neutral-500 uppercase">
+              <div className="responsive-records min-w-[920px]">
+                <div className="record-heading grid grid-cols-[140px_minmax(220px,1fr)_160px_100px_100px_100px_160px] border-b border-neutral-800 px-4 py-3 text-xs font-medium text-neutral-500 uppercase">
                   <span>Fecha</span>
                   <span>Producto</span>
                   <span>Sucursal</span>
@@ -707,27 +707,27 @@ export default function ProductsManagerClient({
                   {stockMovements.map((movement) => (
                     <div
                       key={movement.id}
-                      className="grid grid-cols-[140px_minmax(220px,1fr)_160px_100px_100px_100px_160px] items-center border-b border-neutral-800 px-4 py-3 text-sm last:border-b-0"
+                      className="record-row grid grid-cols-[140px_minmax(220px,1fr)_160px_100px_100px_100px_160px] items-center border-b border-neutral-800 px-4 py-3 text-sm last:border-b-0"
                     >
                       <span className="text-xs text-neutral-500">
                         {dateTime(movement.createdAt)}
                       </span>
-                      <span className="truncate text-neutral-200">
+                      <span data-label="Producto" className="truncate text-neutral-200">
                         {movement.productName}
                       </span>
-                      <span className="truncate text-neutral-300">
+                      <span data-label="Sucursal" className="truncate text-neutral-300">
                         {movement.branchName}
                       </span>
-                      <span className="text-neutral-300">
+                      <span data-label="Tipo" className="text-neutral-300">
                         {movementTypeLabel(movement.type)}
                       </span>
-                      <span className="font-medium text-neutral-100">
+                      <span data-label="Cantidad" className="font-medium text-neutral-100">
                         {movement.quantity}
                       </span>
-                      <span className="text-neutral-300">
+                      <span data-label="Nuevo stock" className="text-neutral-300">
                         {movement.newQty}
                       </span>
-                      <span className="truncate text-neutral-300">
+                      <span data-label="Usuario" className="truncate text-neutral-300">
                         {movement.userName}
                       </span>
                     </div>

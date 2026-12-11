@@ -422,7 +422,7 @@ export default function StaticQrsManager({
             className="w-full rounded-md border border-neutral-800 bg-neutral-950 p-4"
           >
             <div className="flex flex-wrap items-center gap-4">
-              <div className="flex min-w-[220px] flex-1 flex-wrap items-baseline gap-x-3 gap-y-1">
+              <div className="flex min-w-0 basis-full flex-1 flex-wrap items-baseline gap-x-3 gap-y-1 sm:basis-auto">
                 <h2 className="truncate font-semibold text-neutral-100">
                   {qr.description}
                 </h2>
@@ -532,7 +532,7 @@ export default function StaticQrsManager({
           </label>
         </div>
         <div className="mt-4 overflow-x-auto rounded-md border border-neutral-800">
-          <table className="w-full min-w-[900px] text-left text-xs">
+          <table className="pos-responsive-table w-full sm:min-w-[900px] text-left text-xs">
             <thead className="bg-neutral-900 text-neutral-500">
               <tr>
                 {[
@@ -553,25 +553,25 @@ export default function StaticQrsManager({
             <tbody>
               {staticPayments.map((payment) => (
                 <tr key={payment.id} className="border-t border-neutral-800">
-                  <td className="px-3 py-3 text-neutral-400">
+                  <td data-label="Fecha" className="px-3 py-3 text-neutral-400">
                     {date(payment.paidAt, timeZone)}
                   </td>
-                  <td className="px-3 py-3 font-semibold text-neutral-100">
+                  <td data-label="QR estático" className="px-3 py-3 font-semibold text-neutral-100">
                     {payment.staticQrDescription}
                   </td>
-                  <td className="px-3 py-3 text-neutral-400">
+                  <td data-label="Sucursal" className="px-3 py-3 text-neutral-400">
                     {payment.staticQrBranchName}
                   </td>
-                  <td className="px-3 py-3 font-semibold text-emerald-300">
+                  <td data-label="Monto" className="px-3 py-3 font-semibold text-emerald-300">
                     {money(payment.amount)}
                   </td>
-                  <td className="px-3 py-3 text-neutral-200">
+                  <td data-label="Pagador" className="px-3 py-3 text-neutral-200">
                     {payment.senderName || "—"}
                   </td>
-                  <td className="px-3 py-3 text-neutral-400">
+                  <td data-label="Banco" className="px-3 py-3 text-neutral-400">
                     {payment.bankName || "—"}
                   </td>
-                  <td className="px-3 py-3 text-neutral-500">
+                  <td data-label="Referencia" className="px-3 py-3 text-neutral-500">
                     {payment.bankOrder || payment.providerPaymentId}
                   </td>
                 </tr>
@@ -675,7 +675,7 @@ export default function StaticQrsManager({
                 </div>
               </div>
               <div className="mt-3 overflow-x-auto rounded-md border border-neutral-800">
-                <table className="w-full min-w-[650px] text-left text-xs">
+                <table className="pos-responsive-table w-full sm:min-w-[650px] text-left text-xs">
                   <thead className="bg-neutral-900 text-neutral-500">
                     <tr>
                       {["Fecha", "Monto", "Pagador", "Banco", "Referencia"].map(
@@ -693,19 +693,19 @@ export default function StaticQrsManager({
                         key={payment.id}
                         className="border-t border-neutral-800"
                       >
-                        <td className="px-3 py-3 text-neutral-400">
+                        <td data-label="Fecha" className="px-3 py-3 text-neutral-400">
                           {date(payment.paidAt, timeZone)}
                         </td>
-                        <td className="px-3 py-3 font-semibold text-emerald-300">
+                        <td data-label="Monto" className="px-3 py-3 font-semibold text-emerald-300">
                           {money(payment.amount)}
                         </td>
-                        <td className="px-3 py-3 text-neutral-200">
+                        <td data-label="Pagador" className="px-3 py-3 text-neutral-200">
                           {payment.senderName || "—"}
                         </td>
-                        <td className="px-3 py-3 text-neutral-400">
+                        <td data-label="Banco" className="px-3 py-3 text-neutral-400">
                           {payment.bankName || "—"}
                         </td>
-                        <td className="px-3 py-3 text-neutral-500">
+                        <td data-label="Referencia" className="px-3 py-3 text-neutral-500">
                           {payment.bankOrder || payment.providerPaymentId}
                         </td>
                       </tr>

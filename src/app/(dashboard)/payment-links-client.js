@@ -397,7 +397,7 @@ export default function PaymentLinksClient({
             </p>
           ) : null}
           {links.length ? (
-            <table className="w-full min-w-[760px] text-left text-sm">
+            <table className="pos-responsive-table w-full sm:min-w-[760px] text-left text-sm">
               <caption className="sr-only">Enlaces de pago recientes</caption>
               <thead className="sticky top-0 z-10 bg-neutral-900 text-[11px] tracking-wide text-neutral-500 uppercase">
                 <tr>
@@ -425,7 +425,7 @@ export default function PaymentLinksClient({
                       key={link.id}
                       className="border-t border-neutral-800 align-middle hover:bg-neutral-900/60"
                     >
-                      <td className="px-4 py-2">
+                      <td data-label="Acciones" className="px-4 py-2">
                         <div className="flex items-center gap-1">
                           <button
                             type="button"
@@ -485,7 +485,7 @@ export default function PaymentLinksClient({
                           ) : null}
                         </div>
                       </td>
-                      <td className="px-4 py-2 text-xs whitespace-nowrap text-neutral-500">
+                      <td data-label="Creación" className="px-4 py-2 text-xs whitespace-nowrap text-neutral-500">
                         <div className="flex items-center gap-1">
                           <CalendarClock className="size-3" />
                           {new Intl.DateTimeFormat("es-BO", {
@@ -500,10 +500,10 @@ export default function PaymentLinksClient({
                           }).format(new Date(link.createdAt))}
                         </div>
                       </td>
-                      <td className="px-4 py-2 font-semibold whitespace-nowrap">
+                      <td data-label="Monto" className="px-4 py-2 font-semibold whitespace-nowrap">
                         {money(link.total)}
                       </td>
-                      <td className="px-4 py-2">
+                      <td data-label="Estado" className="px-4 py-2">
                         <span
                           className={`inline-flex rounded-full border px-2 py-0.5 text-xs whitespace-nowrap ${displayStatus === "paid" ? "border-emerald-800 bg-emerald-950 text-emerald-300" : displayStatus === "expired" ? "border-red-800 bg-red-950 text-red-300" : displayStatus === "cancelled" ? "border-neutral-700 bg-neutral-900 text-neutral-400" : "border-amber-800 bg-amber-950 text-amber-300"}`}
                         >
@@ -530,7 +530,7 @@ export default function PaymentLinksClient({
                           </p>
                         ) : null}
                       </td>
-                      <td className="max-w-[300px] px-4 py-2 text-xs text-neutral-300">
+                      <td data-label="Detalle" className="max-w-[300px] px-4 py-2 text-xs text-neutral-300">
                         <p className="truncate">
                           {link.items
                             .map((item) => `${item.quantity}× ${item.name}`)

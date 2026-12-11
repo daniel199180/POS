@@ -571,8 +571,8 @@ export default function SalesClient({
 
       <div className="overflow-hidden rounded-md border border-neutral-800 bg-neutral-900">
         <div className="overflow-x-auto">
-          <div className="min-w-[1450px]">
-            <div className="grid grid-cols-[150px_150px_minmax(140px,1fr)_minmax(140px,1fr)_minmax(140px,1fr)_130px_minmax(190px,1fr)_120px_120px_210px] border-b border-neutral-800 bg-neutral-950 px-4 py-3 text-xs font-medium text-neutral-500 uppercase">
+          <div className="responsive-records min-w-[1450px]">
+            <div className="record-heading grid grid-cols-[150px_150px_minmax(140px,1fr)_minmax(140px,1fr)_minmax(140px,1fr)_130px_minmax(190px,1fr)_120px_120px_210px] border-b border-neutral-800 bg-neutral-950 px-4 py-3 text-xs font-medium text-neutral-500 uppercase">
               <span>Orden</span>
               <span>Fecha</span>
               <span>Sucursal</span>
@@ -589,30 +589,30 @@ export default function SalesClient({
               {sales.map((sale) => (
                 <div
                   key={sale.id}
-                  className="grid grid-cols-[150px_150px_minmax(140px,1fr)_minmax(140px,1fr)_minmax(140px,1fr)_130px_minmax(190px,1fr)_120px_120px_210px] items-center border-b border-neutral-800 px-4 py-3 text-sm last:border-b-0 hover:bg-neutral-800/50"
+                  className="record-row grid grid-cols-[150px_150px_minmax(140px,1fr)_minmax(140px,1fr)_minmax(140px,1fr)_130px_minmax(190px,1fr)_120px_120px_210px] items-center border-b border-neutral-800 px-4 py-3 text-sm last:border-b-0 hover:bg-neutral-800/50"
                 >
                   <span className="font-medium text-neutral-100">
                     {sale.saleNumber}
                   </span>
-                  <span className="text-neutral-300">
+                  <span data-label="Fecha" className="text-neutral-300">
                     {formatDateTime(sale.completedAt, timeZone)}
                   </span>
-                  <span className="truncate text-neutral-300">
+                  <span data-label="Sucursal" className="truncate text-neutral-300">
                     {sale.branchName}
                   </span>
-                  <span className="truncate text-neutral-300">
+                  <span data-label="Cajero" className="truncate text-neutral-300">
                     {sale.cashierName}
                   </span>
-                  <span className="truncate text-neutral-300">
+                  <span data-label="Pagador" className="truncate text-neutral-300">
                     {sale.senderName || "-"}
                   </span>
-                  <span className="text-neutral-300">
+                  <span data-label="Pago" className="text-neutral-300">
                     {sale.paymentMethodLabel}
                   </span>
-                  <span className="truncate text-xs font-medium text-amber-300">
+                  <span data-label="Origen" className="truncate text-xs font-medium text-amber-300">
                     {sale.origin?.label || "POS directo"}
                   </span>
-                  <span className="font-semibold">{money(sale.total)}</span>
+                  <span data-label="Total" className="font-semibold">{money(sale.total)}</span>
                   <span
                     className={`w-fit rounded-md border px-2 py-1 text-xs font-medium ${
                       sale.status === "completed"
@@ -622,7 +622,7 @@ export default function SalesClient({
                   >
                     {statusLabels[sale.status] || sale.status}
                   </span>
-                  <div className="flex justify-end gap-2">
+                  <div className="record-actions flex justify-end gap-2">
                     <button
                       type="button"
                       onClick={() => setSelectedSale(sale)}
@@ -796,8 +796,8 @@ export default function SalesClient({
 
               <div className="mt-5 overflow-hidden rounded-md border border-neutral-800">
                 <div className="overflow-x-auto">
-                  <div className="min-w-[670px]">
-                    <div className="grid grid-cols-[minmax(220px,1fr)_120px_90px_120px_120px] border-b border-neutral-800 bg-neutral-900 px-4 py-3 text-xs font-medium text-neutral-500 uppercase">
+                  <div className="responsive-records min-w-[670px]">
+                    <div className="record-heading grid grid-cols-[minmax(220px,1fr)_120px_90px_120px_120px] border-b border-neutral-800 bg-neutral-900 px-4 py-3 text-xs font-medium text-neutral-500 uppercase">
                       <span>Producto</span>
                       <span>SKU</span>
                       <span>Cant.</span>
@@ -808,7 +808,7 @@ export default function SalesClient({
                       {(selectedSale.items || []).map((item) => (
                         <div
                           key={item.id}
-                          className="grid grid-cols-[minmax(220px,1fr)_120px_90px_120px_120px] items-center border-b border-neutral-800 px-4 py-3 text-sm last:border-b-0"
+                          className="record-row grid grid-cols-[minmax(220px,1fr)_120px_90px_120px_120px] items-center border-b border-neutral-800 px-4 py-3 text-sm last:border-b-0"
                         >
                           <div className="min-w-0">
                             <p className="truncate font-medium text-neutral-100">
@@ -820,16 +820,16 @@ export default function SalesClient({
                               </p>
                             ) : null}
                           </div>
-                          <span className="truncate text-neutral-400">
+                          <span data-label="SKU" className="truncate text-neutral-400">
                             {item.productSku}
                           </span>
-                          <span className="text-neutral-300">
+                          <span data-label="Cantidad" className="text-neutral-300">
                             {item.quantity}
                           </span>
-                          <span className="text-neutral-300">
+                          <span data-label="Precio" className="text-neutral-300">
                             {money(item.unitPrice)}
                           </span>
-                          <span className="text-right font-semibold text-neutral-100">
+                          <span data-label="Subtotal" className="text-right font-semibold text-neutral-100">
                             {money(item.subtotal)}
                           </span>
                         </div>

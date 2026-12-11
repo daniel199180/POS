@@ -203,8 +203,8 @@ export default function BranchesManagerClient({ initialBranches, canManage }) {
 
         <div className="overflow-hidden rounded-md border border-neutral-800 bg-neutral-900">
           <div className="overflow-x-auto">
-            <div className="min-w-[760px]">
-              <div className="grid grid-cols-[minmax(220px,1fr)_100px_150px_130px_160px] border-b border-neutral-800 bg-neutral-950 px-4 py-3 text-xs font-medium text-neutral-500 uppercase">
+            <div className="responsive-records min-w-[760px]">
+              <div className="record-heading grid grid-cols-[minmax(220px,1fr)_100px_150px_130px_160px] border-b border-neutral-800 bg-neutral-950 px-4 py-3 text-xs font-medium text-neutral-500 uppercase">
                 <span>Sucursal</span>
                 <span>Codigo</span>
                 <span>Ciudad</span>
@@ -216,7 +216,7 @@ export default function BranchesManagerClient({ initialBranches, canManage }) {
                 {branches.map((branch) => (
                   <div
                     key={branch.id}
-                    className="grid grid-cols-[minmax(220px,1fr)_100px_150px_130px_160px] items-center border-b border-neutral-800 px-4 py-3 text-sm last:border-b-0 hover:bg-neutral-800/50"
+                    className="record-row grid grid-cols-[minmax(220px,1fr)_100px_150px_130px_160px] items-center border-b border-neutral-800 px-4 py-3 text-sm last:border-b-0 hover:bg-neutral-800/50"
                   >
                     <div className="min-w-0">
                       <p className="truncate font-medium text-neutral-100">
@@ -226,10 +226,10 @@ export default function BranchesManagerClient({ initialBranches, canManage }) {
                         {branch.address || "Sin direccion"}
                       </p>
                     </div>
-                    <span className="font-medium text-neutral-300">
+                    <span data-label="Código" className="font-medium text-neutral-300">
                       {branch.code}
                     </span>
-                    <span className="text-neutral-300">{branch.city}</span>
+                    <span data-label="Ciudad" className="text-neutral-300">{branch.city}</span>
                     <span
                       className={`w-fit rounded-md border px-2 py-1 text-xs font-medium ${
                         branch.isActive
@@ -239,7 +239,7 @@ export default function BranchesManagerClient({ initialBranches, canManage }) {
                     >
                       {branch.isActive ? "Activa" : "Inactiva"}
                     </span>
-                    <div className="flex justify-end gap-2">
+                    <div className="record-actions flex justify-end gap-2">
                       {branch.isActive &&
                       CATALOG_BRANCH_CODES.has(
                         String(branch.code).toUpperCase(),

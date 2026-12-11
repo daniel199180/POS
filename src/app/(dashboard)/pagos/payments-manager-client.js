@@ -523,8 +523,8 @@ export default function PaymentsManagerClient({
           }
         />
 
-        <div className="overflow-x-auto rounded-md border border-neutral-800 bg-neutral-900">
-          <div className="grid grid-cols-[minmax(220px,1fr)_150px_130px_120px_140px] border-b border-neutral-800 bg-neutral-950 px-4 py-3 text-xs font-medium text-neutral-500 uppercase">
+        <div className="responsive-records overflow-x-auto rounded-md border border-neutral-800 bg-neutral-900">
+          <div className="record-heading grid grid-cols-[minmax(220px,1fr)_150px_130px_120px_140px] border-b border-neutral-800 bg-neutral-950 px-4 py-3 text-xs font-medium text-neutral-500 uppercase">
             <span>Metodo</span>
             <span>Proveedor</span>
             <span>Orden</span>
@@ -540,7 +540,7 @@ export default function PaymentsManagerClient({
               return (
                 <div
                   key={method.id}
-                  className="grid grid-cols-[minmax(220px,1fr)_150px_130px_120px_140px] items-center border-b border-neutral-800 px-4 py-3 text-sm last:border-b-0 hover:bg-neutral-800/50"
+                  className="record-row grid grid-cols-[minmax(220px,1fr)_150px_130px_120px_140px] items-center border-b border-neutral-800 px-4 py-3 text-sm last:border-b-0 hover:bg-neutral-800/50"
                 >
                   <div className="flex min-w-0 items-center gap-3">
                     <div className="grid size-10 shrink-0 place-items-center rounded-md border border-neutral-800 bg-neutral-950 text-neutral-300">
@@ -555,10 +555,10 @@ export default function PaymentsManagerClient({
                       </p>
                     </div>
                   </div>
-                  <span className="truncate text-neutral-300">
+                  <span data-label="Proveedor" className="truncate text-neutral-300">
                     {providerLabel(method)}
                   </span>
-                  <span className="text-neutral-300">{method.sortOrder}</span>
+                  <span data-label="Orden" className="text-neutral-300">{method.sortOrder}</span>
                   <span
                     className={`w-fit rounded-md border px-2 py-1 text-xs font-medium ${
                       method.isEnabled
@@ -568,7 +568,7 @@ export default function PaymentsManagerClient({
                   >
                     {method.isEnabled ? "Activo" : "Inactivo"}
                   </span>
-                  <div className="flex justify-end gap-2">
+                  <div className="record-actions flex justify-end gap-2">
                     <button
                       type="button"
                       onClick={() => toggleMethod(method)}

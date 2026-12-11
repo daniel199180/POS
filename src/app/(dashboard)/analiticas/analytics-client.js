@@ -311,7 +311,7 @@ export default function AnalyticsClient({
           >
             <CategoryLegend />
             <div className="mt-3 overflow-x-auto">
-              <table className="w-full min-w-[1150px] text-right text-sm">
+              <table className="pos-responsive-table w-full sm:min-w-[1150px] text-right text-sm">
                 <thead className="text-xs text-neutral-500">
                   <tr>
                     <th className="px-3 py-2 text-left">Sucursal</th>
@@ -338,7 +338,7 @@ export default function AnalyticsClient({
                 <tbody>
                   {data.branches.map((branch) => (
                     <tr key={branch.id} className="border-t border-neutral-800">
-                      <td className="min-w-44 px-3 py-3 text-left">
+                      <td data-label="Sucursal" className="sm:min-w-44 px-3 py-3 text-left">
                         <span className="mb-2 block font-medium">
                           {branch.name}
                         </span>
@@ -347,32 +347,32 @@ export default function AnalyticsClient({
                           max={maxBranch}
                         />
                       </td>
-                      <td className="px-3 py-3">{branch.count}</td>
-                      <td className="px-3 py-3 font-semibold whitespace-nowrap">
+                      <td data-label="Ventas" className="px-3 py-3">{branch.count}</td>
+                      <td data-label="Ingresos" className="px-3 py-3 font-semibold whitespace-nowrap">
                         {money(branch.total)}
                       </td>
-                      <td className="px-3 py-3 text-neutral-400">
+                      <td data-label="Participación" className="px-3 py-3 text-neutral-400">
                         {summary.total
                           ? number((branch.total / summary.total) * 100)
                           : 0}
                         %
                       </td>
-                      <td className="px-3 py-3 whitespace-nowrap">
+                      <td data-label="Ticket promedio" className="px-3 py-3 whitespace-nowrap">
                         {money(branch.averageTicket)}
                       </td>
-                      <td className="px-3 py-3 whitespace-nowrap text-emerald-300">
+                      <td data-label="Efectivo" className="px-3 py-3 whitespace-nowrap text-emerald-300">
                         {money(branch.payments.cash)}
                       </td>
-                      <td className="px-3 py-3 whitespace-nowrap text-cyan-300">
+                      <td data-label="QR" className="px-3 py-3 whitespace-nowrap text-cyan-300">
                         {money(branch.payments.qr)}
                       </td>
-                      <td className="px-3 py-3 whitespace-nowrap">
+                      <td data-label="Tarjeta / otros" className="px-3 py-3 whitespace-nowrap">
                         {money(branch.payments.card + branch.payments.other)}
                       </td>
-                      <td className="px-3 py-3 whitespace-nowrap text-amber-300">
+                      <td data-label="Por enlace" className="px-3 py-3 whitespace-nowrap text-amber-300">
                         {money(branch.channels.paymentLink)}
                       </td>
-                      <td className="px-3 py-3 text-neutral-400">
+                      <td data-label="Anuladas" className="px-3 py-3 text-neutral-400">
                         {branch.reversals}
                       </td>
                     </tr>
@@ -442,7 +442,7 @@ export default function AnalyticsClient({
               </p>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[760px] text-right text-sm">
+                <table className="pos-responsive-table w-full sm:min-w-[760px] text-right text-sm">
                   <thead className="text-xs text-neutral-500">
                     <tr>
                       <th className="px-2 py-2 text-left font-medium">
@@ -469,10 +469,10 @@ export default function AnalyticsClient({
                         key={cashier.id}
                         className="border-t border-neutral-800"
                       >
-                        <td className="px-2 py-2 text-left font-medium">
+                        <td data-label="Cajero" className="px-2 py-2 text-left font-medium">
                           {cashier.name}
                         </td>
-                        <td className="px-2 py-2">{cashier.count}</td>
+                        <td data-label="Ventas" className="px-2 py-2">{cashier.count}</td>
                         {[
                           cashier.total,
                           cashier.averageTicket,
@@ -482,6 +482,7 @@ export default function AnalyticsClient({
                           cashier.channels.paymentLink,
                         ].map((amount, index) => (
                           <td
+                            data-label={["Ingresos", "Ticket promedio", "Productos", "Mensualidades", "Personalizados", "Por enlace"][index]}
                             className="px-2 py-2 whitespace-nowrap"
                             key={index}
                           >

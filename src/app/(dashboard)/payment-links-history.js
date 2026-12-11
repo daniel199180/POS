@@ -124,7 +124,7 @@ export default function PaymentLinksHistory({
           </p>
         ) : null}
         <div className="min-h-0 overflow-auto" aria-busy={isLoading}>
-          <table className="w-full min-w-[850px] text-left text-sm">
+          <table className="pos-responsive-table w-full sm:min-w-[850px] text-left text-sm">
             <caption className="sr-only">
               Enlaces de pago de {branchName}
             </caption>
@@ -157,7 +157,7 @@ export default function PaymentLinksHistory({
                     key={link.id}
                     className="border-t border-neutral-800 align-top hover:bg-neutral-900/60"
                   >
-                    <td className="px-4 py-3">
+                    <td data-label="Acciones" className="px-4 py-3">
                       <div className="flex items-center gap-1">
                         <a
                           href={link.sharePath}
@@ -185,13 +185,13 @@ export default function PaymentLinksHistory({
                         ) : null}
                       </div>
                     </td>
-                    <td className="px-4 py-3 text-xs whitespace-nowrap text-neutral-400">
+                    <td data-label="Creación" className="px-4 py-3 text-xs whitespace-nowrap text-neutral-400">
                       {date(link.createdAt, timeZone)}
                     </td>
-                    <td className="px-4 py-3 font-semibold whitespace-nowrap">
+                    <td data-label="Monto" className="px-4 py-3 font-semibold whitespace-nowrap">
                       {money(link.total)}
                     </td>
-                    <td className="px-4 py-3">
+                    <td data-label="Estado" className="px-4 py-3">
                       <span
                         className={`inline-flex rounded-full border px-2 py-0.5 text-xs whitespace-nowrap ${status === "paid" ? "border-emerald-800 bg-emerald-950 text-emerald-300" : status === "expired" ? "border-red-800 bg-red-950 text-red-300" : status === "cancelled" ? "border-neutral-700 bg-neutral-900 text-neutral-400" : "border-amber-800 bg-amber-950 text-amber-300"}`}
                       >
@@ -215,7 +215,7 @@ export default function PaymentLinksHistory({
                         </p>
                       ) : null}
                     </td>
-                    <td className="min-w-44 px-4 py-3 text-xs text-neutral-300">
+                    <td data-label="Detalle" className="sm:min-w-44 px-4 py-3 text-xs text-neutral-300">
                       <p>
                         {link.items
                           .map((item) => `${item.quantity}× ${item.name}`)
@@ -225,10 +225,10 @@ export default function PaymentLinksHistory({
                         <p className="mt-1 text-neutral-500">{link.notes}</p>
                       ) : null}
                     </td>
-                    <td className="px-4 py-3 text-xs whitespace-nowrap text-neutral-400">
+                    <td data-label="Vencimiento" className="px-4 py-3 text-xs whitespace-nowrap text-neutral-400">
                       {date(link.expiresAt)}
                     </td>
-                    <td className="px-4 py-3 text-xs text-neutral-400">
+                    <td data-label="Venta" className="px-4 py-3 text-xs text-neutral-400">
                       {link.saleNumber || "—"}
                     </td>
                   </tr>

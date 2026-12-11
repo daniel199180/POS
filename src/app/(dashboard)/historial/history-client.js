@@ -292,7 +292,7 @@ export default function HistoryClient({
                       </p>
                     ) : null}
                     <div className="overflow-x-auto">
-                      <table className="w-full min-w-[480px] text-left text-sm">
+                      <table className="pos-responsive-table w-full sm:min-w-[480px] text-left text-sm">
                         <thead className="text-xs text-neutral-500">
                           <tr>
                             <th className="px-2 pb-2 font-medium">Campo</th>
@@ -306,17 +306,17 @@ export default function HistoryClient({
                               key={change.field}
                               className="border-t border-neutral-800"
                             >
-                              <td className="w-1/4 px-2 py-2 text-neutral-400">
+                              <td data-label="Campo" className="sm:w-1/4 px-2 py-2 text-neutral-400">
                                 {fields[change.field] || change.field}
                               </td>
-                              <td className="max-w-sm px-2 py-2 break-words whitespace-pre-wrap text-neutral-300">
+                              <td data-label="Antes" className="max-w-sm px-2 py-2 break-words whitespace-pre-wrap text-neutral-300">
                                 {displayValue(
                                   change.before,
                                   change.field,
                                   options,
                                 )}
                               </td>
-                              <td className="max-w-sm px-2 py-2 break-words whitespace-pre-wrap text-neutral-100">
+                              <td data-label="Después" className="max-w-sm px-2 py-2 break-words whitespace-pre-wrap text-neutral-100">
                                 {displayValue(
                                   change.after,
                                   change.field,

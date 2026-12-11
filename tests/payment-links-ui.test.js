@@ -277,15 +277,16 @@ test("POS places the link creator immediately after cash and QR buttons", () => 
   );
   const checkout = html.match(/<aside\b[^>]*>([\s\S]*?)<\/aside>/)?.[1];
   assert.ok(
-    buttons(html).some((button) => button.label === "Cobro personalizado"),
+    buttons(html).some((button) => /aria-label="Cobro personalizado"/.test(button.html)),
   );
   assert.doesNotMatch(html, /placeholder="Nombre del cobro"/);
   assert.ok(checkout);
   assert.deepEqual(
     buttons(checkout)
+      .filter((button) => button.label !== "Seguir agregando")
       .slice(0, 3)
       .map((button) => button.label),
-    ["Efectivo", "QR Simple", "Generar enlace de pago"],
+    ["Efectivo", "QR Simple", "Enlace"],
   );
   assert.ok(
     checkout.indexOf("payment-link-creator") < checkout.indexOf("Recibido"),
@@ -319,9 +320,9 @@ test("POS only renders tabs enabled by the administrator", () => {
   );
   const renderedTabs = buttons(html)
     .filter((button) => /role="tab"/.test(button.html))
-    .map((button) => button.label);
+    .map((button) => button.html.match(/aria-label="([^"]+)"/)?.[1]);
 
-  assert.deepEqual(renderedTabs, ["Ventas del dia"]);
+  assert.deepEqual(renderedTabs, ["Ventas del día"]);
   assert.match(html, /Registro de ventas del dia/);
 });
 

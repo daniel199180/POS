@@ -20,6 +20,7 @@ export default function PaymentLinkCreator({
   error = "",
   onNotesChange,
   onCreate,
+  compact = false,
 }) {
   const [shareError, setShareError] = useState("");
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -102,39 +103,40 @@ export default function PaymentLinkCreator({
   }
 
   return (
-    <div className="mt-3" data-testid="payment-link-creator">
+    <div className={compact ? "min-w-0" : "mt-3"} data-testid="payment-link-creator">
       <button
         type="button"
         onClick={openDialog}
         disabled={Boolean(unavailableReason) || isBusy || isCreating}
+        aria-label={isCreating ? "Generando enlace de pago" : "Generar enlace de pago"}
         title={
           unavailableReason || "Crear un enlace con los productos del carrito"
         }
-        className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-md bg-amber-300 px-3 text-sm font-semibold text-amber-950 transition hover:bg-amber-200 disabled:cursor-not-allowed disabled:bg-neutral-700 disabled:text-neutral-400"
+        className={`${compact ? "flex h-14 flex-col gap-1 px-1 text-[11px]" : "inline-flex h-11 gap-2 px-3 text-sm"} w-full items-center justify-center rounded-md bg-amber-300 font-semibold text-amber-950 transition hover:bg-amber-200 disabled:cursor-not-allowed disabled:bg-neutral-700 disabled:text-neutral-400`}
       >
         {isCreating ? (
-          <Loader2 className="size-4 animate-spin" />
+          <Loader2 className={`${compact ? "size-5" : "size-4"} shrink-0 animate-spin`} />
         ) : (
-          <Link2 className="size-4" />
+          <Link2 className={`${compact ? "size-5" : "size-4"} shrink-0`} />
         )}
-        {isCreating ? "Generando enlace..." : "Generar enlace de pago"}
+        {compact ? (isCreating ? "Creando…" : "Enlace") : (isCreating ? "Generando enlace..." : "Generar enlace de pago")}
       </button>
-      {!unavailableReason ? (
+      {!compact && !unavailableReason ? (
         <p className="mt-2 text-xs text-neutral-500">
           Vigencia: 14 dias. Reserva el stock hasta el pago o vencimiento.
         </p>
       ) : null}
-      {unavailableReason && cart.length > 0 ? (
+      {!compact && unavailableReason && cart.length > 0 ? (
         <p className="mt-2 text-xs text-neutral-500">{unavailableReason}</p>
       ) : null}
 
       {isDialogOpen ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 px-4 py-6">
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/75 px-3 py-3 sm:px-4 sm:py-6">
           <div
             role="dialog"
             aria-modal="true"
             aria-labelledby="payment-link-dialog-title"
-            className="w-full max-w-md rounded-md border border-neutral-800 bg-neutral-950 p-5 shadow-2xl"
+            className="max-h-[calc(100dvh-1.5rem)] w-full max-w-md overflow-y-auto rounded-md border border-neutral-800 bg-neutral-950 p-4 shadow-2xl sm:p-5"
           >
             <div className="flex items-start justify-between gap-4">
               <div>
@@ -219,6 +221,9 @@ export default function PaymentLinkCreator({
                   >
                     {error}
                   </p>
+                ) : null}
+                {compact ? (
+                  <p className="mt-4 text-xs text-neutral-400">Vigencia: 14 días. Reserva el stock hasta el pago o vencimiento.</p>
                 ) : null}
                 <label className="mt-5 block text-sm font-medium text-neutral-300">
                   Nota <span className="text-neutral-500">(opcional)</span>

@@ -357,8 +357,8 @@ export default function UsersManagerClient({
 
         <div className="overflow-hidden rounded-md border border-neutral-800 bg-neutral-900">
           <div className="overflow-x-auto">
-            <div className="min-w-[1210px]">
-              <div className="grid grid-cols-[minmax(190px,1fr)_minmax(210px,1fr)_100px_minmax(190px,1fr)_110px_150px_180px_120px] border-b border-neutral-800 bg-neutral-950 px-4 py-3 text-xs font-medium text-neutral-500 uppercase">
+            <div className="responsive-records min-w-[1210px]">
+              <div className="record-heading grid grid-cols-[minmax(190px,1fr)_minmax(210px,1fr)_100px_minmax(190px,1fr)_110px_150px_180px_120px] border-b border-neutral-800 bg-neutral-950 px-4 py-3 text-xs font-medium text-neutral-500 uppercase">
                 <span>Usuario</span>
                 <span>Correo</span>
                 <span>Rol</span>
@@ -373,7 +373,7 @@ export default function UsersManagerClient({
                 {users.map((user) => (
                   <div
                     key={user.id}
-                    className="grid grid-cols-[minmax(190px,1fr)_minmax(210px,1fr)_100px_minmax(190px,1fr)_110px_150px_180px_120px] items-center border-b border-neutral-800 px-4 py-3 text-sm last:border-b-0 hover:bg-neutral-800/50"
+                    className="record-row grid grid-cols-[minmax(190px,1fr)_minmax(210px,1fr)_100px_minmax(190px,1fr)_110px_150px_180px_120px] items-center border-b border-neutral-800 px-4 py-3 text-sm last:border-b-0 hover:bg-neutral-800/50"
                   >
                     <div className="min-w-0">
                       <p className="truncate font-medium text-neutral-100">
@@ -385,13 +385,13 @@ export default function UsersManagerClient({
                           : user.userId}
                       </p>
                     </div>
-                    <span className="truncate text-neutral-300">
+                    <span data-label="Correo" className="truncate text-neutral-300">
                       {user.email}
                     </span>
-                    <span className="font-medium text-neutral-300">
+                    <span data-label="Rol" className="font-medium text-neutral-300">
                       {roleLabel(user.role)}
                     </span>
-                    <span className="truncate text-neutral-300">
+                    <span data-label="Sucursales" className="truncate text-neutral-300">
                       {branchNames(user, branchById)}
                     </span>
                     <span
@@ -404,7 +404,8 @@ export default function UsersManagerClient({
                       {user.isActive ? "Activo" : "Inactivo"}
                     </span>
                     {user.role === "cashier" ? (
-                      <label className="flex w-fit items-center gap-2 text-xs text-neutral-300">
+                      <label aria-label={`Inventario de ${user.name}`} className="relative flex w-fit flex-wrap items-center gap-2 text-xs text-neutral-300">
+                        <span className="w-full md:hidden">Inventario</span>
                         <input
                           checked={Boolean(user.canIncreaseInventory)}
                           onChange={(event) =>
@@ -430,7 +431,8 @@ export default function UsersManagerClient({
                       </span>
                     )}
                     {user.role === "cashier" ? (
-                      <label className="flex w-fit items-center gap-2 text-xs text-neutral-300">
+                      <label aria-label={`Crear productos para ${user.name}`} className="relative flex w-fit flex-wrap items-center gap-2 text-xs text-neutral-300">
+                        <span className="w-full md:hidden">Crear productos</span>
                         <input
                           checked={Boolean(user.canCreateProducts)}
                           onChange={(event) =>
@@ -455,7 +457,7 @@ export default function UsersManagerClient({
                         No aplica
                       </span>
                     )}
-                    <div className="flex justify-end gap-2">
+                    <div className="record-actions flex justify-end gap-2">
                       <button
                         type="button"
                         onClick={() => editUser(user)}

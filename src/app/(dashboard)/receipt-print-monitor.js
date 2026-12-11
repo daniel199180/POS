@@ -78,7 +78,7 @@ export default function ReceiptPrintMonitor({ defaultBranchId = "" }) {
   return (
     <div
       role={isError ? "alert" : "status"}
-      className={`fixed right-4 bottom-4 z-[80] flex max-w-md items-start gap-3 rounded-lg border p-4 shadow-2xl ${
+      className={`fixed right-3 bottom-[calc(6rem+env(safe-area-inset-bottom))] left-3 z-[80] flex max-w-md items-start gap-3 rounded-lg border p-4 shadow-2xl sm:left-auto xl:bottom-4 ${
         isError
           ? "border-red-800 bg-red-950 text-red-100"
           : "border-emerald-800 bg-emerald-950 text-emerald-100"
