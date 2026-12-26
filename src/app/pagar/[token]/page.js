@@ -1,3 +1,4 @@
+import { getLogoSettings } from "@/lib/pos/settings";
 import PaymentPageClient from "./payment-page-client";
 
 export const metadata = {
@@ -8,6 +9,15 @@ export const metadata = {
 };
 
 export default async function PaymentPage({ params }) {
-  const { token } = await params;
-  return <PaymentPageClient token={token} />;
+  const [{ token }, brand] = await Promise.all([
+    params,
+    getLogoSettings({}).catch(() => null),
+  ]);
+  return (
+    <PaymentPageClient
+      key={token}
+      token={token}
+      companyName={brand?.companyName || "Punto de venta"}
+    />
+  );
 }

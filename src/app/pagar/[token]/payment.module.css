@@ -1,0 +1,167 @@
+.page {
+  display: flex;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.sheet {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 1080px;
+  margin-inline: auto;
+  background: var(--color-white);
+}
+
+.summary {
+  min-width: 0;
+  padding-top: env(safe-area-inset-top);
+}
+
+.details {
+  /* Reserve room for the QR and confirmation when the receipt is long. */
+  max-height: clamp(140px, 100dvh - 552px, 34dvh);
+  overflow-y: auto;
+}
+
+.action,
+.paid {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  padding: 12px 16px max(16px, env(safe-area-inset-bottom));
+  text-align: center;
+}
+
+.action {
+  gap: 12px;
+}
+
+.code {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  width: 100%;
+  min-height: min(252px, 78vw);
+  container-type: size;
+}
+
+.code img {
+  width: min(100%, 340px);
+  width: min(100cqw, 100cqh, 440px);
+  aspect-ratio: 1;
+  -webkit-touch-callout: default;
+}
+
+@media (max-width: 767px) and (max-height: 720px) {
+  .summary header,
+  .summary > div:last-child,
+  .details > div:first-child,
+  .summary article {
+    padding-block: 7px;
+  }
+
+  .action {
+    padding-block: 6px max(10px, env(safe-area-inset-bottom));
+    gap: 6px;
+  }
+
+  .code {
+    min-height: min(228px, 72vw);
+  }
+}
+
+@media (max-width: 767px) and (max-height: 610px) {
+  .summary h1 {
+    font-size: 14px;
+  }
+
+  .summary header img {
+    width: 36px;
+    height: 36px;
+  }
+
+  .summary header,
+  .summary > div:last-child,
+  .details > div:first-child,
+  .summary article {
+    padding-block: 4px;
+  }
+
+  .details > div:first-child {
+    line-height: 1.15;
+  }
+
+  .waiting p:last-child {
+    font-size: 12px;
+  }
+
+  .code {
+    min-height: 220px;
+  }
+}
+
+.saveHint {
+  margin-top: 6px;
+  color: var(--color-muted);
+  font-size: 12px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .saveHint {
+    display: none;
+  }
+}
+
+.waiting {
+  max-width: 360px;
+  text-wrap: balance;
+}
+
+.paid {
+  min-height: 240px;
+  background: #07804b;
+  color: #fff;
+}
+
+@media (min-width: 768px) {
+  .page {
+    padding: clamp(16px, 3dvh, 36px);
+  }
+
+  .sheet {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    border: 1px solid var(--color-line);
+    border-radius: 20px;
+    overflow: clip;
+    box-shadow: 0 8px 32px #00000008;
+  }
+
+  .summary {
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid var(--color-line);
+  }
+
+  .details {
+    flex: 1;
+    max-height: max(300px, 94dvh - 224px);
+  }
+
+  .action,
+  .paid {
+    padding: 24px;
+  }
+
+  .action {
+    gap: 20px;
+  }
+
+  .code {
+    min-height: 288px;
+  }
+}

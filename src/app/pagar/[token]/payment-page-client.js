@@ -7,9 +7,11 @@ import {
   Loader2,
   MapPin,
   QrCode,
-  ShieldCheck,
+  UserRound,
   TriangleAlert,
 } from "lucide-react";
+import PaymentQr from "./payment-qr";
+import styles from "./payment.module.css";
 
 function money(value) {
   return new Intl.NumberFormat("es-BO", {
@@ -18,23 +20,14 @@ function money(value) {
   }).format(value || 0);
 }
 
-function qrSource(value) {
-  if (!value) return "";
-  if (value.startsWith("data:") || value.startsWith("http")) return value;
-  if (value.startsWith("<svg")) {
-    return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(value)}`;
-  }
-  return `data:image/png;base64,${value}`;
-}
-
 function terminalMessage(link) {
   if (link?.status === "cancelled") return "Este enlace fue cancelado.";
-  if (link?.status === "expired") return "Este enlace de pago vencio.";
+  if (link?.status === "expired") return "Este enlace de pago venció.";
   if (link?.status === "failed") return "No se pudo procesar este enlace.";
   return "";
 }
 
-export default function PaymentPageClient({ token }) {
+export default function PaymentPageClient({ token, companyName }) {
   const [link, setLink] = useState(null);
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(true);
@@ -169,164 +162,227 @@ export default function PaymentPageClient({ token }) {
     );
   }
 
-  const expiredLocally =
-    Date.parse(link.expiresAt) <= now && link.status !== "paid";
+  return (
+    <PaymentView
+      link={link}
+      token={token}
+      companyName={companyName}
+      now={now}
+      error={error}
+      logoFailed={logoFailed}
+      onLogoError={() => setLogoFailed(true)}
+      isGenerating={isGenerating}
+      generateQr={generateQr}
+      audioRef={successAudioRef}
+    />
+  );
+}
+
+export function PaymentView({
+  link,
+  token,
+  companyName,
+  now,
+  error,
+  logoFailed,
+  onLogoError,
+  isGenerating,
+  generateQr,
+  audioRef,
+}) {
+  const isPaid = link.status === "paid";
+  const paymentReceived = link.status === "payment_received";
+  const expiredLocally = Date.parse(link.expiresAt) <= now;
   const unavailable =
     terminalMessage(link) ||
     (expiredLocally
-      ? "La vigencia del enlace finalizo. Estamos verificando su estado."
+      ? "La vigencia del enlace finalizó. Estamos verificando su estado."
       : "");
-  const isPaid = link.status === "paid";
-  const paymentReceived = link.status === "payment_received";
-  const showQr = Boolean(link.qrImage) && !isPaid && !expiredLocally;
+  const cashier = link.createdByName?.trim();
+  const showCashier = cashier && !cashier.includes("@") && cashier !== "Cajero";
 
   return (
-    <main className="min-h-[100dvh] bg-canvas px-3 py-4 text-ink sm:px-4 sm:py-12">
+    <main className={styles.page}>
       <audio
-        ref={successAudioRef}
+        ref={audioRef}
         src="/sounds/payment-success.mp3"
         preload="auto"
         playsInline
       />
-      <div className="mx-auto w-full max-w-xl">
-        <div className="mb-3 flex items-center gap-3 sm:mb-5 sm:gap-4">
-          {!logoFailed ? (
-            <div className="grid size-14 shrink-0 place-items-center overflow-hidden rounded-full border border-control bg-white p-1.5 sm:size-20 sm:p-2">
+      <div className={styles.sheet}>
+        <div className={styles.summary}>
+          <header className="border-line flex items-center gap-3 border-b px-3 py-4 sm:px-6 sm:py-6">
+            {!logoFailed && (
               <img
                 src={`/api/public/payment-links/${encodeURIComponent(token)}/logo`}
-                alt="Logo de la institucion"
-                className="size-full object-contain"
-                onError={() => setLogoFailed(true)}
+                alt=""
+                className="size-12 shrink-0 rounded-xl bg-[#fff] object-contain p-1 sm:size-16"
+                onError={onLogoError}
               />
-            </div>
-          ) : null}
-          <div className="flex-1">
-            <p className="text-[10px] font-semibold tracking-[0.14em] text-neutral-700 uppercase sm:text-xs sm:tracking-[0.18em]">
-              Cobro por enlace
-            </p>
-            <h1 className="mt-0.5 text-xl leading-tight font-semibold sm:mt-2 sm:text-2xl">
-              Detalle a pagar
-            </h1>
-          </div>
-          <ShieldCheck className="size-7 shrink-0 text-neutral-700 sm:size-9" />
-        </div>
-
-        <section className="overflow-hidden rounded-xl border border-line bg-white shadow-xl">
-          <div className="border-b border-line px-3 py-3 sm:px-5 sm:py-4">
-            <p className="flex items-center gap-2 text-sm text-neutral-700">
-              <MapPin className="size-4 text-neutral-700" />
-              {link.branchName}
-            </p>
-            <p className="mt-1.5 flex items-center gap-2 text-[11px] text-muted sm:mt-2 sm:text-xs">
-              <Clock3 className="size-4" />
-              Valido hasta {new Date(link.expiresAt).toLocaleString("es-BO")}
-            </p>
-            {link.notes ? (
-              <p className="mt-3 rounded-md border border-line bg-subtle px-3 py-2 text-sm text-neutral-700">
-                {link.notes}
+            )}
+            <div className="min-w-0">
+              <h1 className="text-[17px] leading-tight font-bold tracking-tight text-balance wrap-anywhere sm:text-xl">
+                {companyName}
+              </h1>
+              <p className="text-muted mt-1 text-[10px] font-semibold tracking-[0.14em] uppercase sm:text-xs">
+                Cobro por enlace
               </p>
-            ) : null}
-          </div>
+            </div>
+          </header>
 
-          <div className="space-y-2 p-2.5 sm:p-4">
-            {link.items.map((item) => (
-              <article
-                key={`${item.productId}-${item.name}`}
-                className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 sm:p-4"
-              >
-                <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3 sm:gap-4">
-                  <div className="min-w-0">
-                    <p className="text-sm leading-snug font-semibold break-words text-ink sm:text-base">
-                      {item.name}
-                    </p>
-                    <p className="mt-1 text-[11px] text-emerald-700 sm:text-xs">
+          <div
+            className={styles.details}
+            role="region"
+            aria-label="Detalle del cobro"
+            tabIndex={0}
+          >
+            <div className="border-line space-y-1.5 border-b px-4 py-3 text-[13px] wrap-anywhere sm:px-6 sm:py-5 sm:text-sm">
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5">
+                <p className="flex items-center gap-1.5">
+                  <MapPin
+                    size={15}
+                    className="text-muted shrink-0"
+                    aria-hidden="true"
+                  />
+                  {link.branchName}
+                </p>
+                {showCashier && (
+                  <p className="flex min-w-0 items-center gap-1.5">
+                    <UserRound
+                      size={15}
+                      className="text-muted shrink-0"
+                      aria-hidden="true"
+                    />
+                    <span>
+                      <span className="text-muted">Cajero · </span>
+                      {cashier}
+                    </span>
+                  </p>
+                )}
+              </div>
+              {!isPaid && !paymentReceived && (
+                <p className="text-muted flex items-center gap-1.5 text-xs">
+                  <Clock3 size={15} className="shrink-0" aria-hidden="true" />
+                  Válido hasta{" "}
+                  {new Date(link.expiresAt).toLocaleString("es-BO")}
+                </p>
+              )}
+              {link.notes && (
+                <p className="border-line border-l-2 pl-2 whitespace-pre-line text-neutral-700">
+                  {link.notes}
+                </p>
+              )}
+            </div>
+
+            <div className="divide-line divide-y px-4 sm:px-6">
+              {link.items.map((item, index) => (
+                <article
+                  key={`${item.productId}-${index}`}
+                  className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3 py-3 text-sm sm:py-4 sm:text-base"
+                >
+                  <div className="min-w-0 wrap-anywhere">
+                    <p className="font-semibold">{item.name}</p>
+                    <p className="text-muted mt-0.5 text-xs">
                       {item.quantity} × {money(item.unitPrice)}
                       {item.sku ? ` · ${item.sku}` : ""}
                     </p>
                   </div>
-                  <p className="shrink-0 text-sm font-semibold sm:text-base">
+                  <p className="font-semibold tabular-nums">
                     {money(item.subtotal)}
                   </p>
-                </div>
-              </article>
-            ))}
+                </article>
+              ))}
+            </div>
           </div>
 
-          <div className="border-t border-line p-3 sm:p-5">
-            <div className="flex items-center justify-between text-lg font-semibold sm:text-xl">
-              <span>Total</span>
-              <span>{money(link.total)}</span>
-            </div>
+          <div className="border-line bg-subtle flex items-center justify-between gap-3 border-y px-4 py-2.5 font-semibold sm:px-6 sm:py-4 md:border-b-0">
+            <span className="text-base">
+              Total
+              {link.items.length > 1 && (
+                <span className="text-muted ml-2 text-xs font-normal">
+                  {link.items.length} conceptos
+                </span>
+              )}
+            </span>
+            <span className="text-xl font-bold tracking-tight tabular-nums sm:text-2xl">
+              {money(link.total)}
+            </span>
+          </div>
+        </div>
 
-            {isPaid ? (
-              <div className="mt-4 rounded-lg border border-emerald-300 bg-emerald-50 p-4 text-center sm:mt-5 sm:p-5">
-                <CheckCircle2 className="mx-auto size-10 text-emerald-700 sm:size-12" />
-                <p className="mt-3 text-lg font-semibold text-emerald-800">
-                  Pago confirmado
-                </p>
-                <p className="mt-1 text-sm text-emerald-700">
-                  {link.saleNumber
-                    ? `Venta ${link.saleNumber}`
-                    : "Gracias por tu pago."}
-                </p>
-              </div>
+        {isPaid ? (
+          <section className={styles.paid} role="status">
+            <CheckCircle2
+              aria-hidden="true"
+              className="size-16 sm:size-20"
+              strokeWidth={1.7}
+            />
+            <h2 className="mt-4 text-2xl font-bold tracking-tight sm:text-3xl">
+              Pago confirmado
+            </h2>
+            <p className="mt-2 text-sm font-medium wrap-anywhere sm:text-base">
+              {link.saleNumber
+                ? `Venta ${link.saleNumber}`
+                : "Gracias por tu pago."}
+            </p>
+          </section>
+        ) : (
+          <section className={styles.action} aria-label="Pago por QR">
+            {paymentReceived ? (
+              <p
+                role="status"
+                className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-800"
+              >
+                Pago recibido. El comercio está terminando de registrar la
+                venta.
+              </p>
             ) : unavailable ? (
-              <div className="mt-5 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+              <p
+                role="alert"
+                className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800"
+              >
                 {unavailable}
-              </div>
-            ) : paymentReceived ? (
-              <div className="mt-5 rounded-lg border border-amber-300 bg-amber-50 p-4 text-center text-sm text-amber-800">
-                El pago fue confirmado. El comercio esta terminando de registrar
-                la venta.
-              </div>
-            ) : showQr ? (
-              <div className="mt-5 text-center">
-                <div className="qr-paper mx-auto w-fit rounded-xl bg-white p-3">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    alt="Codigo QR para pagar"
-                    className="size-52 max-w-full object-contain sm:size-64"
-                    src={qrSource(link.qrImage)}
-                  />
-                </div>
-                <p className="mt-3 text-sm text-neutral-600">
-                  Escanea el QR desde la app de tu banco.
+              </p>
+            ) : link.qrImage ? (
+              <PaymentQr key={link.qrId} image={link.qrImage} />
+            ) : link.status === "processing" || link.status === "qr_pending" ? (
+              <div role="status">
+                <Loader2 className="mx-auto mb-3 size-6 animate-spin" />
+                <p className="font-semibold">Esperando confirmación</p>
+                <p className="text-muted mt-1 text-sm">
+                  No cierre esta ventana hasta la confirmación del pago.
                 </p>
-                <div className="mt-2 flex items-center justify-center gap-2 text-xs text-neutral-700">
-                  {isChecking ? (
-                    <Loader2 className="size-4 animate-spin" />
-                  ) : (
-                    <QrCode className="size-4" />
-                  )}
-                  Esperando confirmacion del pago
-                </div>
               </div>
             ) : (
-              <button
-                type="button"
-                onClick={generateQr}
-                disabled={isGenerating}
-                className="mt-4 inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-ink text-sm font-semibold text-white transition hover:bg-neutral-800 disabled:cursor-wait disabled:opacity-60 sm:mt-5 sm:h-13 sm:text-base"
-              >
-                {isGenerating ? (
-                  <Loader2 className="size-5 animate-spin" />
-                ) : (
-                  <QrCode className="size-5" />
-                )}
-                {isGenerating ? "Generando QR..." : "Pagar"}
-              </button>
+              <div className="w-full max-w-sm">
+                <p className="text-muted mb-4 text-sm">
+                  El QR se genera al confirmar que deseas pagar.
+                </p>
+                <button
+                  type="button"
+                  onClick={generateQr}
+                  disabled={isGenerating}
+                  className="bg-ink inline-flex h-12 w-full items-center justify-center gap-2 rounded-md text-base font-semibold text-white transition hover:bg-neutral-800 disabled:cursor-wait disabled:opacity-60"
+                >
+                  {isGenerating ? (
+                    <Loader2 className="size-5 animate-spin" />
+                  ) : (
+                    <QrCode className="size-5" />
+                  )}
+                  {isGenerating ? "Generando QR…" : "Pagar"}
+                </button>
+              </div>
             )}
-
-            {error && !unavailable ? (
-              <p className="mt-4 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
+            {error && !unavailable && (
+              <p
+                role="alert"
+                className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800"
+              >
                 {error}
               </p>
-            ) : null}
-          </div>
-        </section>
-        <p className="mt-4 text-center text-xs text-muted">
-          El QR se genera al confirmar que deseas pagar.
-        </p>
+            )}
+          </section>
+        )}
       </div>
     </main>
   );

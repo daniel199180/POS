@@ -23,6 +23,7 @@ function loadModule(url) {
   });
   const compiled = { exports: {} };
   function requireModule(specifier) {
+    if (specifier.endsWith(".module.css")) return {};
     if (specifier.startsWith(".") || specifier.startsWith("@/")) {
       const path = specifier.endsWith(".js") ? specifier : `${specifier}.js`;
       return loadModule(
@@ -277,7 +278,9 @@ test("POS places the link creator immediately after cash and QR buttons", () => 
   );
   const checkout = html.match(/<aside\b[^>]*>([\s\S]*?)<\/aside>/)?.[1];
   assert.ok(
-    buttons(html).some((button) => /aria-label="Cobro personalizado"/.test(button.html)),
+    buttons(html).some((button) =>
+      /aria-label="Cobro personalizado"/.test(button.html),
+    ),
   );
   assert.doesNotMatch(html, /placeholder="Nombre del cobro"/);
   assert.ok(checkout);
@@ -326,14 +329,61 @@ test("POS only renders tabs enabled by the administrator", () => {
   assert.match(html, /Registro de ventas del dia/);
 });
 
-test("public payment page includes the payment bell and compact mobile styles", () => {
-  const source = readFileSync(
-    new URL("../src/app/pagar/[token]/payment-page-client.js", import.meta.url),
-    "utf8",
+const { PaymentView } = loadModule(
+  new URL("../src/app/pagar/[token]/payment-page-client.js", import.meta.url),
+);
+
+function publicPayment(overrides = {}) {
+  return renderToStaticMarkup(
+    React.createElement(PaymentView, {
+      companyName: "Escuela de prueba",
+      token: "example",
+      now: Date.parse("2026-01-01"),
+      link: {
+        status: "qr_pending",
+        createdByName: "Ana Pérez",
+        notes: "Cuota de enero",
+        items: [],
+        expiresAt: "2026-01-02",
+        qrImage: "example",
+        ...overrides,
+      },
+    }),
   );
-  assert.match(source, /payment-success\.mp3/);
-  assert.match(source, /px-3 py-4/);
-  assert.match(source, /link\.notes/);
+}
+
+test("public payment shows the company, cashier and QR while awaiting payment", () => {
+  const html = publicPayment();
+  assert.match(html, /payment-success\.mp3/);
+  assert.match(html, /Escuela de prueba/);
+  assert.match(html, /Cobro por enlace/);
+  assert.match(html, /Ana Pérez/);
+  assert.match(html, /Cuota de enero/);
+  assert.match(html, /Descargar QR/);
+  assert.match(html, /Esperando confirmación/);
+  assert.match(html, /No cierre esta ventana hasta la confirmación del pago/);
+  assert.doesNotMatch(html, /Detalle a pagar|Pago confirmado|El QR se genera/);
+  assert.doesNotMatch(
+    publicPayment({ createdByName: "ana@example.com" }),
+    /ana@example/,
+  );
+});
+
+test("only the paid state confirms the sale and stale QR images are hidden", () => {
+  for (const status of ["expired", "cancelled", "failed", "payment_received"]) {
+    const html = publicPayment({ status });
+    assert.doesNotMatch(html, /Descargar QR|Pago confirmado|>Pagar</);
+  }
+  const paid = publicPayment({ status: "paid", saleNumber: "SCZ-001" });
+  assert.match(paid, /Pago confirmado/);
+  assert.match(paid, /Venta SCZ-001/);
+  assert.doesNotMatch(
+    paid,
+    /Descargar QR|Esperando confirmación|El QR se genera/,
+  );
+  const open = publicPayment({ status: "open", qrImage: null });
+  assert.match(open, />Pagar</);
+  assert.doesNotMatch(open, /Descargar QR/);
 });
 
 test("payment link notes are sent to the API and persisted", () => {
