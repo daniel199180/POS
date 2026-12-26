@@ -281,7 +281,7 @@ export default function PaymentPageClient({ token }) {
               </div>
             ) : showQr ? (
               <div className="mt-5 text-center">
-                <div className="mx-auto w-fit rounded-xl bg-white p-3">
+                <div className="qr-paper mx-auto w-fit rounded-xl bg-white p-3">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     alt="Codigo QR para pagar"

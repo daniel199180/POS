@@ -41,7 +41,7 @@ export function DailyChart({ rows }) {
               y1={top + plotHeight * (1 - part)}
               x2={width - 16}
               y2={top + plotHeight * (1 - part)}
-              stroke="#e5e5e5"
+              stroke="var(--color-line)"
               strokeDasharray="3 4"
             />
             <text
@@ -49,7 +49,7 @@ export function DailyChart({ rows }) {
               y={top + plotHeight * (1 - part) + 4}
               textAnchor="end"
               fontSize="11"
-              fill="#666666"
+              fill="var(--color-muted)"
             >
               {number(max * part)}
             </text>
@@ -91,13 +91,13 @@ export function DailyChart({ rows }) {
               y={height - 8}
               fontSize="11"
               textAnchor="middle"
-              fill="#666666"
+              fill="var(--color-muted)"
             >
               {dateLabel(rows[index].date).slice(0, 5)}
             </text>
           ) : null,
         )}
-        <text x={left} y={10} fontSize="10" fill="#737373">
+        <text x={left} y={10} fontSize="10" fill="var(--color-muted)">
           Bs
         </text>
       </svg>
@@ -187,14 +187,14 @@ export function HourlyChart({ rows }) {
               x2="712"
               y1={155 - 135 * part}
               y2={155 - 135 * part}
-              stroke="#e5e5e5"
+              stroke="var(--color-line)"
             />
             <text
               x="23"
               y={159 - 135 * part}
               fontSize="10"
               textAnchor="end"
-              fill="#666666"
+              fill="var(--color-muted)"
             >
               {number(max * part)}
             </text>
@@ -222,7 +222,7 @@ export function HourlyChart({ rows }) {
                 y="177"
                 textAnchor="middle"
                 fontSize="10"
-                fill="#666666"
+                fill="var(--color-muted)"
               >
                 {String(row.hour).padStart(2, "0")}:00
               </text>

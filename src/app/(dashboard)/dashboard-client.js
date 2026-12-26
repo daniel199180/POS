@@ -2897,7 +2897,7 @@ export default function DashboardClient({
                     </p>
                   ) : null}
 
-                  <div className="relative rounded-md bg-white p-4">
+                  <div className="qr-paper relative rounded-md bg-white p-4">
                     {qrImageSrc ? (
                       <>
                         <img

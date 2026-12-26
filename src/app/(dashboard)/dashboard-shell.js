@@ -9,6 +9,8 @@ import {
   Link2,
   ChartNoAxesCombined,
   Menu,
+  Moon,
+  Sun,
   Package,
   PanelLeftClose,
   CreditCard,
@@ -20,6 +22,7 @@ import {
   Users,
   X,
 } from "lucide-react";
+import { themeKey } from "@/app/theme";
 import ReceiptPrintMonitor from "./receipt-print-monitor";
 
 const navigation = [
@@ -123,6 +126,31 @@ export default function DashboardShell({ user, profile, settings, children }) {
   const [collapsed, setCollapsed] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
+  const [dark, setDark] = useState(false);
+
+  useEffect(() => {
+    setDark(document.documentElement.dataset.theme === "dark");
+    function syncTheme(event) {
+      if (event.key !== themeKey && event.key !== null) return;
+      const enabled = event.newValue === "dark";
+      document.documentElement.dataset.theme = enabled ? "dark" : "light";
+      setDark(enabled);
+    }
+    window.addEventListener("storage", syncTheme);
+    return () => window.removeEventListener("storage", syncTheme);
+  }, []);
+
+  function toggleTheme() {
+    const theme = dark ? "light" : "dark";
+    document.documentElement.dataset.theme = theme;
+    setDark(!dark);
+    try {
+      localStorage.setItem(themeKey, theme);
+    } catch {
+      // The current tab can still switch themes when storage is blocked.
+    }
+  }
+
   const visibleNavigation = navigation.filter((item) => {
     if (item.superAdminOnly) {
       return profile.role === "super_admin";
@@ -260,6 +288,30 @@ export default function DashboardShell({ user, profile, settings, children }) {
             );
           })}
         </nav>
+        <button
+          type="button"
+          role="switch"
+          aria-label="Modo oscuro"
+          aria-checked={dark}
+          title={dark ? "Activar modo claro" : "Activar modo oscuro"}
+          onClick={toggleTheme}
+          className={`hover:bg-subtle flex h-11 shrink-0 items-center gap-3 rounded-md px-3 text-sm font-medium text-neutral-700 transition-colors ${compact ? "justify-center" : ""}`}
+        >
+          {dark ? <Sun size={19} /> : <Moon size={19} />}
+          {!compact && (
+            <>
+              Modo oscuro
+              <span
+                aria-hidden="true"
+                className={`ml-auto flex h-6 w-11 items-center rounded-full p-[3px] ${dark ? "bg-ink" : "bg-neutral-400"}`}
+              >
+                <span
+                  className={`size-[18px] rounded-full bg-white motion-safe:transition-transform ${dark ? "translate-x-5" : ""}`}
+                />
+              </span>
+            </>
+          )}
+        </button>
         <div
           className={`border-line flex shrink-0 items-center gap-2.5 border-t pt-3 ${compact ? "flex-col" : ""}`}
         >
@@ -301,9 +353,7 @@ export default function DashboardShell({ user, profile, settings, children }) {
       style={{ "--sidebar-width": collapsed ? "76px" : "260px" }}
     >
       <ReceiptPrintMonitor defaultBranchId={profile.branchId || ""} />
-      <aside
-        className="border-line sticky top-0 hidden h-[100dvh] w-(--sidebar-width) shrink-0 self-start border-r bg-white motion-safe:transition-[width] lg:block"
-      >
+      <aside className="border-line sticky top-0 hidden h-[100dvh] w-(--sidebar-width) shrink-0 self-start border-r bg-white motion-safe:transition-[width] lg:block">
         {renderSidebar(false)}
       </aside>
       <div className="min-w-0 flex-1">

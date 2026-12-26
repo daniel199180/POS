@@ -502,7 +502,7 @@ export default function CustomerDisplayClient({ initialSessionId }) {
           >
             {isQrPayment ? (
               <>
-                <div className="relative grid min-h-0 flex-1 place-items-center rounded-md bg-white p-2">
+                <div className="qr-paper relative grid min-h-0 flex-1 place-items-center rounded-md bg-white p-2">
                   {snapshot.qr && qrImageSrc ? (
                     <>
                       <img
