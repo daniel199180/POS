@@ -317,14 +317,14 @@ export default function PaymentLinksClient({
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
       <div className="flex min-h-0 flex-1 flex-col">
-        <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-neutral-800 px-4 py-3">
+        <div className="link-toolbar flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3">
           {isAdmin && branchOptions.length > 0 ? (
-            <label className="flex shrink-0 items-center gap-2 text-xs text-neutral-400">
-              Sucursal
+            <label className="flex min-w-0 max-w-full flex-[0_1_250px] items-center gap-2 text-xs text-neutral-600">
+              <span className="sr-only sm:not-sr-only">Sucursal</span>
               <select
                 value={selectedBranchId}
                 onChange={(event) => setSelectedBranchId(event.target.value)}
-                className="rounded-md border border-neutral-700 bg-neutral-950 px-2 py-2 text-xs text-neutral-200 outline-none focus:border-neutral-400"
+                className="min-w-0 flex-1 rounded-md border border-control bg-white px-2 py-2 text-xs text-ink outline-none focus:border-neutral-700"
               >
                 {branchOptions.map((branch) => (
                   <option key={branch.id} value={branch.id}>
@@ -335,7 +335,7 @@ export default function PaymentLinksClient({
             </label>
           ) : null}
           <div
-            className="flex min-w-0 flex-1 gap-1 overflow-x-auto"
+            className="link-filters flex min-w-0 flex-1 gap-1 overflow-x-auto"
             aria-live="polite"
           >
             {[
@@ -349,7 +349,7 @@ export default function PaymentLinksClient({
                 type="button"
                 aria-pressed={activeFilter === filter}
                 onClick={() => changeFilter(filter)}
-                className={`shrink-0 rounded-md px-3 py-2 text-xs transition ${activeFilter === filter ? "bg-neutral-100 text-neutral-950" : "text-neutral-400 hover:bg-neutral-900 hover:text-neutral-100"}`}
+                className={`shrink-0 rounded-md px-3 py-2 text-xs transition ${activeFilter === filter ? "bg-ink text-white" : "text-neutral-600 hover:bg-subtle hover:text-ink"}`}
               >
                 {label} <strong className="ml-1 text-base">{count}</strong>
               </button>
@@ -360,7 +360,7 @@ export default function PaymentLinksClient({
               <button
                 type="button"
                 onClick={openHistory}
-                className="rounded-md border border-neutral-700 px-3 py-2 text-xs text-neutral-200 hover:bg-neutral-800"
+                className="rounded-md border border-control px-3 py-2 text-xs text-ink hover:bg-subtle"
               >
                 Historial
               </button>
@@ -369,7 +369,7 @@ export default function PaymentLinksClient({
               type="button"
               onClick={() => loadLinks()}
               disabled={isLoading}
-              className="grid size-9 place-items-center rounded-md border border-neutral-800 text-neutral-400 hover:text-white disabled:opacity-50"
+              className="grid size-9 place-items-center rounded-md border border-line text-neutral-600 hover:text-ink disabled:opacity-50"
               aria-label="Actualizar enlaces"
             >
               <RefreshCw
@@ -380,26 +380,26 @@ export default function PaymentLinksClient({
         </div>
 
         {error ? (
-          <p className="m-4 rounded-md border border-red-900 bg-red-950/50 px-3 py-2 text-sm text-red-200">
+          <p className="m-4 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
             {error}
           </p>
         ) : null}
         {message ? (
-          <p className="m-4 rounded-md border border-emerald-900 bg-emerald-950/50 px-3 py-2 text-sm text-emerald-200">
+          <p className="m-4 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
             {message}
           </p>
         ) : null}
 
         <div className="min-h-0 flex-1 overflow-auto">
           {!isLoading && !error && links.length === 0 ? (
-            <p className="p-10 text-center text-sm text-neutral-500">
+            <p className="p-10 text-center text-sm text-muted">
               Todavia no hay enlaces.
             </p>
           ) : null}
           {links.length ? (
             <table className="pos-responsive-table w-full sm:min-w-[760px] text-left text-sm">
               <caption className="sr-only">Enlaces de pago recientes</caption>
-              <thead className="sticky top-0 z-10 bg-neutral-900 text-[11px] tracking-wide text-neutral-500 uppercase">
+              <thead className="sticky top-0 z-10 bg-white text-[11px] tracking-wide text-muted uppercase">
                 <tr>
                   {["Acciones", "Creación", "Monto", "Estado", "Detalle"].map(
                     (heading) => (
@@ -423,14 +423,14 @@ export default function PaymentLinksClient({
                   return (
                     <tr
                       key={link.id}
-                      className="border-t border-neutral-800 align-middle hover:bg-neutral-900/60"
+                      className="border-t border-line align-middle hover:bg-subtle"
                     >
                       <td data-label="Acciones" className="px-4 py-2">
                         <div className="flex items-center gap-1">
                           <button
                             type="button"
                             onClick={() => copyLink(link)}
-                            className="grid size-7 place-items-center rounded text-neutral-400 hover:bg-neutral-800 hover:text-white"
+                            className="grid size-7 place-items-center rounded text-neutral-600 hover:bg-subtle hover:text-ink"
                             aria-label="Copiar enlace"
                           >
                             {copiedId === link.id ? (
@@ -443,7 +443,7 @@ export default function PaymentLinksClient({
                             href={link.sharePath}
                             target="_blank"
                             rel="noreferrer"
-                            className="grid size-7 place-items-center rounded text-neutral-400 hover:bg-neutral-800 hover:text-white"
+                            className="grid size-7 place-items-center rounded text-neutral-600 hover:bg-subtle hover:text-ink"
                             aria-label="Abrir enlace"
                           >
                             <ExternalLink className="size-3.5" />
@@ -453,7 +453,7 @@ export default function PaymentLinksClient({
                               type="button"
                               onClick={() => cancelLink(link)}
                               disabled={cancellingId === link.id}
-                              className="grid size-7 place-items-center rounded text-neutral-500 hover:bg-red-950 hover:text-red-300 disabled:opacity-50"
+                              className="grid size-7 place-items-center rounded text-muted hover:bg-red-100 hover:text-red-700 disabled:opacity-50"
                               aria-label="Cancelar enlace"
                             >
                               {cancellingId === link.id ? (
@@ -468,7 +468,7 @@ export default function PaymentLinksClient({
                               type="button"
                               onClick={() => printLinkReceipt(link)}
                               disabled={printingId === link.id}
-                              className="grid size-7 place-items-center rounded text-cyan-300 hover:bg-cyan-950 disabled:opacity-50"
+                              className="grid size-7 place-items-center rounded text-neutral-700 hover:bg-neutral-200 disabled:opacity-50"
                               aria-label={`Imprimir recibo ${link.saleNumber}`}
                               title={
                                 link.receiptPrintStatus === "failed"
@@ -485,14 +485,14 @@ export default function PaymentLinksClient({
                           ) : null}
                         </div>
                       </td>
-                      <td data-label="Creación" className="px-4 py-2 text-xs whitespace-nowrap text-neutral-500">
+                      <td data-label="Creación" className="px-4 py-2 text-xs whitespace-nowrap text-muted">
                         <div className="flex items-center gap-1">
                           <CalendarClock className="size-3" />
                           {new Intl.DateTimeFormat("es-BO", {
                             timeZone,
                           }).format(new Date(link.createdAt))}
                         </div>
-                        <div className="pl-4 text-[10px] text-neutral-600">
+                        <div className="pl-4 text-[10px] text-muted">
                           {new Intl.DateTimeFormat("es-BO", {
                             timeZone,
                             hour: "2-digit",
@@ -505,7 +505,7 @@ export default function PaymentLinksClient({
                       </td>
                       <td data-label="Estado" className="px-4 py-2">
                         <span
-                          className={`inline-flex rounded-full border px-2 py-0.5 text-xs whitespace-nowrap ${displayStatus === "paid" ? "border-emerald-800 bg-emerald-950 text-emerald-300" : displayStatus === "expired" ? "border-red-800 bg-red-950 text-red-300" : displayStatus === "cancelled" ? "border-neutral-700 bg-neutral-900 text-neutral-400" : "border-amber-800 bg-amber-950 text-amber-300"}`}
+                          className={`inline-flex rounded-full border px-2 py-0.5 text-xs whitespace-nowrap ${displayStatus === "paid" ? "border-emerald-200 bg-emerald-50 text-emerald-700" : displayStatus === "expired" ? "border-red-200 bg-red-50 text-red-700" : displayStatus === "cancelled" ? "border-control bg-white text-neutral-600" : "border-amber-200 bg-amber-50 text-amber-700"}`}
                         >
                           {statusLabel[displayStatus] || displayStatus}
                         </span>
@@ -513,10 +513,10 @@ export default function PaymentLinksClient({
                           <p
                             className={`mt-1 text-[10px] ${
                               link.receiptPrintStatus === "failed"
-                                ? "text-red-300"
+                                ? "text-red-700"
                                 : link.receiptPrintStatus === "printed"
-                                  ? "text-emerald-400"
-                                  : "text-neutral-500"
+                                  ? "text-emerald-700"
+                                  : "text-muted"
                             }`}
                           >
                             Recibo:{" "}
@@ -530,14 +530,14 @@ export default function PaymentLinksClient({
                           </p>
                         ) : null}
                       </td>
-                      <td data-label="Detalle" className="max-w-[300px] px-4 py-2 text-xs text-neutral-300">
+                      <td data-label="Detalle" className="max-w-[300px] px-4 py-2 text-xs text-neutral-700">
                         <p className="truncate">
                           {link.items
                             .map((item) => `${item.quantity}× ${item.name}`)
                             .join(" · ")}
                         </p>
                         {link.notes ? (
-                          <p className="truncate text-neutral-500">
+                          <p className="truncate text-muted">
                             {link.notes}
                           </p>
                         ) : null}
@@ -549,7 +549,7 @@ export default function PaymentLinksClient({
             </table>
           ) : null}
         </div>
-        <div className="flex shrink-0 items-center justify-between border-t border-neutral-800 px-4 py-2 text-xs text-neutral-500">
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-line px-4 py-2 text-xs text-muted">
           <span>
             {links.length
               ? `${(mainPage - 1) * 50 + 1}–${(mainPage - 1) * 50 + links.length} de ${totalLinks}`
@@ -560,7 +560,7 @@ export default function PaymentLinksClient({
               type="button"
               onClick={previousMainPage}
               disabled={mainPage === 1 || isLoading}
-              className="rounded border border-neutral-800 px-2 py-1 disabled:opacity-30"
+              className="rounded border border-line px-2 py-1 disabled:opacity-30"
             >
               Anterior
             </button>
@@ -569,7 +569,7 @@ export default function PaymentLinksClient({
               type="button"
               onClick={nextMainPage}
               disabled={!mainNextCursor || isLoading}
-              className="rounded border border-neutral-800 px-2 py-1 disabled:opacity-30"
+              className="rounded border border-line px-2 py-1 disabled:opacity-30"
             >
               Siguiente
             </button>

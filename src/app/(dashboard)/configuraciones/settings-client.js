@@ -289,43 +289,40 @@ export default function SettingsClient({
   );
 
   return (
-    <section className="mx-auto max-w-5xl space-y-5 px-4 py-5 sm:px-6">
-      <div className="border-b border-neutral-800 pb-4">
-        <p className="text-xs font-medium text-neutral-500 uppercase">
-          Administracion
-        </p>
-        <h1 className="mt-1 text-2xl font-semibold tracking-tight">
-          Configuraciones
-        </h1>
-        <p className="mt-1 text-sm text-neutral-500">
-          Gestiona la identidad visual y las integraciones del punto de venta.
-        </p>
-      </div>
+    <section className="sie-page space-y-5">
+      <header className="sie-top">
+        <div>
+          <h1>Configuraciones</h1>
+          <p className="mt-1 text-sm text-muted">
+            Gestiona la identidad visual y las integraciones del punto de venta.
+          </p>
+        </div>
+      </header>
 
       {!canManage ? (
-        <div className="rounded-md border border-yellow-900 bg-yellow-950 px-4 py-3 text-sm text-yellow-200">
+        <div className="rounded-md border border-yellow-200 bg-yellow-50 px-4 py-3 text-sm text-yellow-800">
           Solo un administrador puede editar configuraciones.
         </div>
       ) : null}
 
       {message ? (
-        <div className="rounded-md border border-emerald-900 bg-emerald-950 px-4 py-3 text-sm text-emerald-200">
+        <div className="rounded-md border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
           {message}
         </div>
       ) : null}
 
       {error ? (
-        <div className="rounded-md border border-red-900 bg-red-950 px-4 py-3 text-sm text-red-200">
+        <div className="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
           {error}
         </div>
       ) : null}
 
       <div className="grid gap-5 lg:grid-cols-[360px_1fr]">
-        <div className="rounded-md border border-neutral-800 bg-neutral-900 p-4">
-          <p className="text-xs font-medium text-neutral-500 uppercase">
+        <div className="rounded-card border border-line bg-white p-4">
+          <p className="text-xs font-medium text-muted uppercase">
             Vista previa
           </p>
-          <div className="mt-4 grid aspect-square place-items-center rounded-md border border-neutral-800 bg-neutral-950 p-6">
+          <div className="mt-4 grid aspect-square place-items-center rounded-md border border-line bg-canvas p-6">
             {displayLogoUrl ? (
               <img
                 src={displayLogoUrl}
@@ -333,14 +330,14 @@ export default function SettingsClient({
                 className="max-h-full max-w-full object-contain"
               />
             ) : (
-              <div className="text-center text-neutral-500">
+              <div className="text-center text-muted">
                 <Image className="mx-auto size-12" />
                 <p className="mt-3 text-sm">Sin logo configurado</p>
               </div>
             )}
           </div>
           {logo ? (
-            <div className="mt-4 space-y-1 text-sm text-neutral-400">
+            <div className="mt-4 space-y-1 text-sm text-neutral-600">
               <p className="truncate">Archivo: {logo.name}</p>
               <p>Tamano: {formatFileSize(logo.size)}</p>
             </div>
@@ -349,16 +346,16 @@ export default function SettingsClient({
 
         <form
           onSubmit={saveBrandSettings}
-          className="rounded-md border border-neutral-800 bg-neutral-900 p-4"
+          className="rounded-card border border-line bg-white p-4"
         >
           <div>
-            <p className="text-xs font-medium text-neutral-500 uppercase">
+            <p className="text-xs font-medium text-muted uppercase">
               Identidad de la empresa
             </p>
             <h2 className="mt-1 text-lg font-semibold">Nombre y logo</h2>
           </div>
 
-          <label className="mt-5 block text-sm font-medium text-neutral-300">
+          <label className="mt-5 block text-sm font-medium text-neutral-700">
             Nombre de la empresa
             <input
               type="text"
@@ -367,23 +364,23 @@ export default function SettingsClient({
               required
               onChange={(event) => setCompanyName(event.target.value)}
               disabled={!canManage || isSaving || isDeleting}
-              className="mt-2 block h-11 w-full rounded-md border border-neutral-800 bg-neutral-950 px-3 text-sm text-neutral-200 disabled:cursor-not-allowed disabled:opacity-60"
+              className="mt-2 block h-11 w-full rounded-md border border-line bg-canvas px-3 text-sm text-ink disabled:cursor-not-allowed disabled:opacity-60"
               placeholder="Nombre que aparecerá en los recibos"
             />
           </label>
 
-          <label className="mt-4 block text-sm font-medium text-neutral-300">
+          <label className="mt-4 block text-sm font-medium text-neutral-700">
             Archivo de imagen
             <input
               type="file"
               accept={allowedTypes}
               onChange={handleFileChange}
               disabled={!canManage || isSaving || isDeleting}
-              className="mt-2 block w-full rounded-md border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm text-neutral-300 file:mr-3 file:rounded-md file:border-0 file:bg-neutral-100 file:px-3 file:py-2 file:text-sm file:font-semibold file:text-neutral-950 disabled:cursor-not-allowed disabled:opacity-60"
+              className="mt-2 block w-full rounded-md border border-control bg-white px-3 py-2 text-sm text-neutral-700 file:mr-3 file:rounded-md file:border-0 file:bg-ink file:px-3 file:py-2 file:text-sm file:font-semibold file:text-white disabled:cursor-not-allowed disabled:opacity-60"
             />
           </label>
 
-          <div className="mt-4 rounded-md border border-neutral-800 bg-neutral-950 px-3 py-3 text-sm text-neutral-500">
+          <div className="mt-4 rounded-md border border-line bg-canvas px-3 py-3 text-sm text-muted">
             Formatos permitidos: PNG, JPG o WEBP. Tamano maximo:{" "}
             {formatFileSize(settings.maxLogoSize)}.
           </div>
@@ -399,7 +396,7 @@ export default function SettingsClient({
                 isSaving ||
                 isDeleting
               }
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-neutral-100 px-4 text-sm font-semibold text-neutral-950 transition hover:bg-white disabled:cursor-not-allowed disabled:bg-neutral-700 disabled:text-neutral-400"
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-ink px-4 text-sm font-semibold text-white transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:bg-neutral-200 disabled:text-neutral-600"
             >
               {isSaving ? (
                 <Loader2 className="size-4 animate-spin" />
@@ -415,7 +412,7 @@ export default function SettingsClient({
               type="button"
               onClick={removeLogo}
               disabled={!canManage || !logo || isSaving || isDeleting}
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-md border border-neutral-800 px-4 text-sm font-semibold text-neutral-300 transition hover:border-red-500 hover:text-red-200 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-md border border-line px-4 text-sm font-semibold text-neutral-700 transition hover:border-red-300 hover:text-red-800 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {isDeleting ? (
                 <Loader2 className="size-4 animate-spin" />
@@ -430,18 +427,18 @@ export default function SettingsClient({
 
       <form
         onSubmit={saveTimeZone}
-        className="rounded-md border border-neutral-800 bg-neutral-900 p-4"
+        className="rounded-card border border-line bg-white p-4"
       >
         <div className="flex items-start gap-3">
-          <div className="grid size-10 shrink-0 place-items-center rounded-md bg-violet-950 text-violet-300">
+          <div className="grid size-10 shrink-0 place-items-center rounded-md bg-subtle text-neutral-700">
             <Clock3 className="size-5" />
           </div>
           <div>
-            <p className="text-xs font-medium text-neutral-500 uppercase">
+            <p className="text-xs font-medium text-muted uppercase">
               Reloj del POS
             </p>
             <h2 className="mt-1 text-lg font-semibold">Zona horaria</h2>
-            <p className="mt-1 text-sm text-neutral-500">
+            <p className="mt-1 text-sm text-muted">
               Define la zona horaria que usará el reloj visible en el punto de
               venta.
             </p>
@@ -449,13 +446,13 @@ export default function SettingsClient({
         </div>
 
         <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end">
-          <label className="block flex-1 text-sm font-medium text-neutral-300">
+          <label className="block flex-1 text-sm font-medium text-neutral-700">
             Zona horaria
             <select
               value={timeZone}
               onChange={(event) => setTimeZone(event.target.value)}
               disabled={!canManage || isSavingTimeZone}
-              className="mt-2 block h-11 w-full rounded-md border border-neutral-800 bg-neutral-950 px-3 text-sm text-neutral-200 disabled:cursor-not-allowed disabled:opacity-60"
+              className="mt-2 block h-11 w-full rounded-md border border-line bg-canvas px-3 text-sm text-ink disabled:cursor-not-allowed disabled:opacity-60"
             >
               {(initialTimeZone?.options || []).map((option) => (
                 <option key={option.value} value={option.value}>
@@ -467,7 +464,7 @@ export default function SettingsClient({
           <button
             type="submit"
             disabled={!canManage || isSavingTimeZone}
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-neutral-100 px-4 text-sm font-semibold text-neutral-950 transition hover:bg-white disabled:cursor-not-allowed disabled:bg-neutral-700 disabled:text-neutral-400"
+            className="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-ink px-4 text-sm font-semibold text-white transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:bg-neutral-200 disabled:text-neutral-600"
           >
             {isSavingTimeZone ? (
               <Loader2 className="size-4 animate-spin" />
@@ -486,18 +483,18 @@ export default function SettingsClient({
       />
 
       {canManageMcp && mcpSettings ? (
-        <section className="rounded-md border border-neutral-800 bg-neutral-900 p-4">
+        <section className="rounded-card border border-line bg-white p-4">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="flex items-start gap-3">
-              <div className="grid size-10 shrink-0 place-items-center rounded-md bg-violet-950 text-violet-300">
+              <div className="grid size-10 shrink-0 place-items-center rounded-md bg-subtle text-neutral-700">
                 <ShieldCheck className="size-5" />
               </div>
               <div>
-                <p className="text-xs font-medium text-neutral-500 uppercase">
+                <p className="text-xs font-medium text-muted uppercase">
                   Integración segura
                 </p>
                 <h2 className="mt-1 text-lg font-semibold">MCP del POS</h2>
-                <p className="mt-1 max-w-2xl text-sm text-neutral-500">
+                <p className="mt-1 max-w-2xl text-sm text-muted">
                   Permite a un agente consultar reportes diarios en modo solo
                   lectura. Solo los superadministradores pueden gestionarlo.
                 </p>
@@ -506,8 +503,8 @@ export default function SettingsClient({
             <span
               className={
                 mcpSettings.active
-                  ? "inline-flex items-center gap-2 rounded-md border border-emerald-900 bg-emerald-950 px-3 py-1.5 text-xs font-medium text-emerald-200"
-                  : "inline-flex items-center gap-2 rounded-md border border-neutral-700 bg-neutral-950 px-3 py-1.5 text-xs font-medium text-neutral-400"
+                  ? "inline-flex items-center gap-2 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-800"
+                  : "inline-flex items-center gap-2 rounded-md border border-control bg-canvas px-3 py-1.5 text-xs font-medium text-neutral-600"
               }
             >
               <span className="size-2 rounded-full bg-current" />
@@ -516,14 +513,14 @@ export default function SettingsClient({
           </div>
 
           <div className="mt-5 grid gap-3 lg:grid-cols-[1fr_auto]">
-            <div className="rounded-md border border-neutral-800 bg-neutral-950 px-3 py-3">
-              <p className="text-xs font-medium text-neutral-500 uppercase">
+            <div className="rounded-md border border-line bg-canvas px-3 py-3">
+              <p className="text-xs font-medium text-muted uppercase">
                 Endpoint
               </p>
-              <p className="mt-1 font-mono text-sm break-all text-neutral-200">
+              <p className="mt-1 font-mono text-sm break-all text-ink">
                 {mcpEndpoint}
               </p>
-              <p className="mt-2 text-xs text-neutral-500">
+              <p className="mt-2 text-xs text-muted">
                 Fuente actual: {mcpSettings.source}. Token:{" "}
                 {mcpSettings.tokenPrefix || "sin configurar"}.
               </p>
@@ -535,7 +532,7 @@ export default function SettingsClient({
                 disabled={
                   isMcpBusy || (!mcpSettings.enabled && !mcpSettings.configured)
                 }
-                className="inline-flex h-11 items-center justify-center gap-2 rounded-md border border-neutral-700 px-4 text-sm font-semibold text-neutral-200 transition hover:border-neutral-400 hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-md border border-control px-4 text-sm font-semibold text-ink transition hover:border-neutral-700 hover:bg-subtle disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {isMcpBusy ? (
                   <Loader2 className="size-4 animate-spin" />
@@ -548,7 +545,7 @@ export default function SettingsClient({
                 type="button"
                 onClick={() => updateMcp({ enabled: true, rotateToken: true })}
                 disabled={isMcpBusy}
-                className="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-neutral-100 px-4 text-sm font-semibold text-neutral-950 transition hover:bg-white disabled:cursor-not-allowed disabled:bg-neutral-700 disabled:text-neutral-400"
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-ink px-4 text-sm font-semibold text-white transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:bg-neutral-200 disabled:text-neutral-600"
               >
                 {isMcpBusy ? (
                   <Loader2 className="size-4 animate-spin" />
@@ -561,8 +558,8 @@ export default function SettingsClient({
           </div>
 
           {mcpToken ? (
-            <div className="mt-3 rounded-md border border-amber-900 bg-amber-950/40 p-3">
-              <p className="text-sm font-semibold text-amber-100">
+            <div className="mt-3 rounded-md border border-amber-200 bg-amber-50 p-3">
+              <p className="text-sm font-semibold text-amber-800">
                 Token nuevo: cópialo ahora
               </p>
               <div className="mt-2 flex gap-2">
@@ -570,46 +567,46 @@ export default function SettingsClient({
                   readOnly
                   type="text"
                   value={mcpToken}
-                  className="h-11 min-w-0 flex-1 rounded-md border border-amber-900 bg-neutral-950 px-3 font-mono text-xs text-amber-100 outline-none"
+                  className="h-11 min-w-0 flex-1 rounded-md border border-amber-200 bg-white px-3 font-mono text-xs text-amber-800 outline-none"
                 />
                 <button
                   type="button"
                   onClick={() => copyText(mcpToken, "Token copiado.")}
-                  className="inline-flex h-11 shrink-0 items-center gap-2 rounded-md border border-amber-800 px-3 text-sm font-semibold text-amber-100 transition hover:bg-amber-900/50"
+                  className="inline-flex h-11 shrink-0 items-center gap-2 rounded-md border border-amber-200 px-3 text-sm font-semibold text-amber-800 transition hover:bg-amber-100"
                 >
                   <Copy className="size-4" />
                   Copiar
                 </button>
               </div>
-              <p className="mt-2 text-xs text-amber-200/70">
+              <p className="mt-2 text-xs text-amber-800">
                 Después de salir o recargar esta pantalla, el token completo no
                 volverá a estar disponible.
               </p>
             </div>
           ) : null}
 
-          <div className="mt-3 rounded-md border border-neutral-800 bg-neutral-950 p-3">
+          <div className="mt-3 rounded-md border border-line bg-canvas p-3">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2">
-                <KeyRound className="size-4 text-neutral-400" />
-                <p className="text-sm font-medium text-neutral-200">
+                <KeyRound className="size-4 text-neutral-600" />
+                <p className="text-sm font-medium text-ink">
                   Configuración para el agente
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => copyText(mcpConfig, "Configuración copiada.")}
-                className="inline-flex h-9 items-center gap-2 rounded-md border border-neutral-700 px-3 text-xs font-semibold text-neutral-300 transition hover:border-neutral-400 hover:text-neutral-100"
+                className="inline-flex h-9 items-center gap-2 rounded-md border border-control px-3 text-xs font-semibold text-neutral-700 transition hover:border-neutral-700 hover:text-ink"
               >
                 <Copy className="size-3.5" />
                 Copiar configuración
               </button>
             </div>
-            <pre className="mt-3 overflow-x-auto rounded-md border border-neutral-800 bg-neutral-900 p-3 text-xs break-all whitespace-pre-wrap text-neutral-400">
+            <pre className="mt-3 overflow-x-auto rounded-card border border-line bg-white p-3 text-xs break-all whitespace-pre-wrap text-neutral-600">
               {mcpConfig}
             </pre>
-            <p className="mt-2 flex items-center gap-2 text-xs text-neutral-500">
-              <Check className="size-3.5 text-emerald-400" />
+            <p className="mt-2 flex items-center gap-2 text-xs text-muted">
+              <Check className="size-3.5 text-emerald-700" />
               La configuración usa la variable segura AGENT_REPORT_TOKEN y no
               expone el token en este bloque.
             </p>

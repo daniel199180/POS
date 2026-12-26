@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, Store } from "lucide-react";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -36,7 +36,7 @@ export default function LoginPage() {
 
       if (!response.ok) {
         const data = await response.json().catch(() => ({}));
-        throw new Error(data.message || "No se pudo iniciar sesion.");
+        throw new Error(data.message || "No se pudo iniciar sesión.");
       }
 
       router.replace("/");
@@ -48,29 +48,25 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-neutral-950 px-6 py-12 text-neutral-100">
-      <section className="w-full max-w-sm">
-        <div className="mb-8">
-          <p className="text-xs font-medium tracking-[0.18em] text-neutral-400 uppercase">
-            POS V1
-          </p>
-          <h1 className="mt-3 text-3xl font-semibold tracking-tight">
-            Iniciar sesion
-          </h1>
-          <p className="mt-3 text-sm leading-6 text-neutral-400">
-            Accede para entrar al area privada del punto de venta.
-          </p>
+    <main className="flex min-h-[100dvh] items-center justify-center px-4 py-6">
+      <section className="rounded-card border-line w-full max-w-[400px] border bg-white p-6 sm:p-8">
+        <div className="mb-[22px] flex flex-col items-center gap-3.5 text-center">
+          <span className="rounded-card bg-ink grid size-14 place-items-center text-white">
+            <Store size={26} strokeWidth={1.8} />
+          </span>
+          <div>
+            <h1 className="text-xl font-bold">POS V1</h1>
+            <p className="text-muted mt-1 text-[13px]">
+              Inicia sesión para acceder al punto de venta.
+            </p>
+          </div>
         </div>
-
         {isMounted ? (
-          <form
-            onSubmit={handleSubmit}
-            className="rounded-md border border-neutral-800 bg-neutral-900 p-6 shadow-sm shadow-black/20"
-          >
+          <form onSubmit={handleSubmit}>
             <div className="space-y-5">
               <label className="block">
-                <span className="text-sm font-medium text-neutral-300">
-                  Email
+                <span className="text-ink text-sm font-medium">
+                  Correo electrónico
                 </span>
                 <input
                   type="email"
@@ -78,15 +74,13 @@ export default function LoginPage() {
                   onChange={(event) => setEmail(event.target.value)}
                   autoComplete="email"
                   required
-                  className="mt-2 w-full rounded-md border border-neutral-700 bg-neutral-950 px-3 py-2.5 text-sm text-neutral-100 transition outline-none placeholder:text-neutral-500 focus:border-neutral-300 focus:ring-2 focus:ring-white/10"
+                  className="border-control text-ink placeholder:text-muted mt-2 h-11 w-full rounded-md border bg-white px-3 py-2.5 text-sm"
                   placeholder="usuario@empresa.com"
                 />
               </label>
 
               <label className="block">
-                <span className="text-sm font-medium text-neutral-300">
-                  Contrasena
-                </span>
+                <span className="text-ink text-sm font-medium">Contraseña</span>
                 <div className="relative mt-2">
                   <input
                     type={showPassword ? "text" : "password"}
@@ -94,17 +88,17 @@ export default function LoginPage() {
                     onChange={(event) => setPassword(event.target.value)}
                     autoComplete="current-password"
                     required
-                    className="w-full rounded-md border border-neutral-700 bg-neutral-950 px-3 py-2.5 pr-24 text-sm text-neutral-100 transition outline-none placeholder:text-neutral-500 focus:border-neutral-300 focus:ring-2 focus:ring-white/10"
+                    className="border-control text-ink placeholder:text-muted h-11 w-full rounded-md border bg-white px-3 py-2.5 pr-24 text-sm"
                     placeholder="********"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword((current) => !current)}
                     aria-label={
-                      showPassword ? "Ocultar contrasena" : "Mostrar contrasena"
+                      showPassword ? "Ocultar contraseña" : "Mostrar contraseña"
                     }
                     aria-pressed={showPassword}
-                    className="absolute inset-y-0 right-1 flex min-w-20 items-center justify-center gap-1.5 rounded-md px-2 text-xs font-medium text-neutral-300 transition hover:bg-neutral-800 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-300"
+                    className="text-ink hover:bg-subtle absolute inset-y-0 right-1 flex min-w-20 items-center justify-center gap-1.5 rounded-md px-2 text-xs font-medium transition"
                   >
                     {showPassword ? (
                       <EyeOff aria-hidden="true" size={18} strokeWidth={1.8} />
@@ -118,7 +112,7 @@ export default function LoginPage() {
             </div>
 
             {error && (
-              <p className="mt-5 rounded-md border border-red-900/70 bg-red-950/50 px-3 py-2 text-sm text-red-200">
+              <p className="mt-5 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
                 {error}
               </p>
             )}
@@ -126,21 +120,18 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="mt-6 w-full rounded-md bg-neutral-100 px-4 py-2.5 text-sm font-medium text-neutral-950 transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-60"
+              className="bg-ink mt-[22px] h-11 w-full rounded-md px-4 text-sm font-semibold text-white transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {isSubmitting ? "Ingresando..." : "Ingresar"}
+              {isSubmitting ? "Ingresando..." : "Iniciar sesión"}
             </button>
           </form>
         ) : (
-          <div
-            aria-hidden="true"
-            className="rounded-md border border-neutral-800 bg-neutral-900 p-6 shadow-sm shadow-black/20"
-          >
+          <div aria-hidden="true" className="animate-pulse">
             <div className="space-y-5">
-              <div className="h-[83px] rounded-md bg-neutral-950" />
-              <div className="h-[83px] rounded-md bg-neutral-950" />
+              <div className="bg-subtle h-[83px] rounded-md" />
+              <div className="bg-subtle h-[83px] rounded-md" />
             </div>
-            <div className="mt-6 h-10 rounded-md bg-neutral-100" />
+            <div className="bg-subtle mt-6 h-10 rounded-md" />
           </div>
         )}
       </section>

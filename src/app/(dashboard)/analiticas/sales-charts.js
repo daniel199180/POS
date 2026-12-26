@@ -41,7 +41,7 @@ export function DailyChart({ rows }) {
               y1={top + plotHeight * (1 - part)}
               x2={width - 16}
               y2={top + plotHeight * (1 - part)}
-              stroke="#303030"
+              stroke="#e5e5e5"
               strokeDasharray="3 4"
             />
             <text
@@ -49,7 +49,7 @@ export function DailyChart({ rows }) {
               y={top + plotHeight * (1 - part) + 4}
               textAnchor="end"
               fontSize="11"
-              fill="#a3a3a3"
+              fill="#666666"
             >
               {number(max * part)}
             </text>
@@ -91,7 +91,7 @@ export function DailyChart({ rows }) {
               y={height - 8}
               fontSize="11"
               textAnchor="middle"
-              fill="#a3a3a3"
+              fill="#666666"
             >
               {dateLabel(rows[index].date).slice(0, 5)}
             </text>
@@ -102,7 +102,7 @@ export function DailyChart({ rows }) {
         </text>
       </svg>
       <CategoryLegend />
-      <details className="mt-3 text-xs text-neutral-400">
+      <details className="mt-3 text-xs text-neutral-600">
         <summary className="cursor-pointer">Ver importes por día</summary>
         <div className="mt-2 max-h-64 overflow-auto">
           <table className="w-full text-right">
@@ -120,7 +120,7 @@ export function DailyChart({ rows }) {
             </thead>
             <tbody>
               {rows.map((row) => (
-                <tr key={row.date} className="border-t border-neutral-800">
+                <tr key={row.date} className="border-t border-line">
                   <td className="p-2 text-left">{dateLabel(row.date)}</td>
                   <td className="p-2">{row.count}</td>
                   {categories.map((category) => (
@@ -128,7 +128,7 @@ export function DailyChart({ rows }) {
                       {money(row.categories[category.key])}
                     </td>
                   ))}
-                  <td className="p-2 whitespace-nowrap text-neutral-100">
+                  <td className="p-2 whitespace-nowrap text-ink">
                     {money(row.total)}
                   </td>
                 </tr>
@@ -147,15 +147,15 @@ export function Distribution({ entries, total }) {
       {entries.map((entry) => (
         <div key={entry.name}>
           <div className="mb-1.5 flex items-center justify-between gap-2 text-xs">
-            <span className="text-neutral-300">{entry.name}</span>
+            <span className="text-neutral-700">{entry.name}</span>
             <span className="font-medium whitespace-nowrap">
               {money(entry.value)}{" "}
-              <span className="ml-1 font-normal text-neutral-500">
+              <span className="ml-1 font-normal text-muted">
                 {total ? number((entry.value / total) * 100) : 0}%
               </span>
             </span>
           </div>
-          <div className="h-2 rounded bg-neutral-800">
+          <div className="h-2 rounded bg-subtle">
             <div
               className="h-full rounded"
               style={{
@@ -187,14 +187,14 @@ export function HourlyChart({ rows }) {
               x2="712"
               y1={155 - 135 * part}
               y2={155 - 135 * part}
-              stroke="#303030"
+              stroke="#e5e5e5"
             />
             <text
               x="23"
               y={159 - 135 * part}
               fontSize="10"
               textAnchor="end"
-              fill="#a3a3a3"
+              fill="#666666"
             >
               {number(max * part)}
             </text>
@@ -214,7 +214,7 @@ export function HourlyChart({ rows }) {
               width="19"
               height={(row.count / max) * 135}
               rx="2"
-              fill="#a78bfa"
+              fill="#7550b1"
             />
             {row.hour % 3 === 0 ? (
               <text
@@ -222,7 +222,7 @@ export function HourlyChart({ rows }) {
                 y="177"
                 textAnchor="middle"
                 fontSize="10"
-                fill="#a3a3a3"
+                fill="#666666"
               >
                 {String(row.hour).padStart(2, "0")}:00
               </text>
@@ -230,7 +230,7 @@ export function HourlyChart({ rows }) {
           </g>
         ))}
       </svg>
-      <details className="text-xs text-neutral-400">
+      <details className="text-xs text-neutral-600">
         <summary className="cursor-pointer">
           Ver ventas e ingresos por hora
         </summary>

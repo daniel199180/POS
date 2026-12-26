@@ -323,37 +323,30 @@ export default function StaticQrsManager({
   }
 
   return (
-    <div className="flex min-h-full flex-col gap-4 p-4 lg:p-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <div className="grid size-10 place-items-center rounded-md bg-violet-400/15 text-violet-300">
-            <QrCode className="size-5" />
-          </div>
-          <div>
-            <h1 className="text-xl font-semibold text-neutral-100">
-              QR estáticos
-            </h1>
-            <p className="text-sm text-neutral-500">{total} QR registrados</p>
-          </div>
+    <div className="sie-page flex min-h-full flex-col gap-5">
+      <header className="sie-top">
+        <div>
+          <h1>QR estáticos</h1>
+          <p>{total} QR registrados</p>
         </div>
         <button
           type="button"
           onClick={() => loadQrs()}
           disabled={isLoading}
-          className="inline-flex h-10 items-center gap-2 rounded-md border border-neutral-700 px-3 text-sm font-semibold text-neutral-200 hover:bg-neutral-800 disabled:opacity-50"
+          className="inline-flex h-10 items-center gap-2 rounded-md border border-control px-3 text-sm font-semibold text-ink hover:bg-subtle disabled:opacity-50"
         >
           <RefreshCw className={`size-4 ${isLoading ? "animate-spin" : ""}`} />
           Actualizar
         </button>
-      </div>
+      </header>
 
-      <div className="grid gap-3 rounded-lg border border-neutral-800 bg-neutral-900/50 p-3 md:grid-cols-4">
-        <label className="text-xs font-medium text-neutral-400">
+      <div className="grid gap-3 rounded-card border border-line bg-white p-3 md:grid-cols-4">
+        <label className="text-xs font-medium text-neutral-600">
           Sucursal
           <select
             value={filters.branchId}
             onChange={(event) => updateFilter("branchId", event.target.value)}
-            className="mt-1 h-10 w-full rounded-md border border-neutral-700 bg-neutral-950 px-3 text-sm text-neutral-100 outline-none focus:border-violet-400"
+            className="mt-1 h-10 w-full rounded-md border border-control bg-white px-3 text-sm text-ink outline-none focus:border-ink"
           >
             <option value="">Todas las sucursales</option>
             {branchOptions.map((branch) => (
@@ -363,14 +356,14 @@ export default function StaticQrsManager({
             ))}
           </select>
         </label>
-        <label className="text-xs font-medium text-neutral-400">
+        <label className="text-xs font-medium text-neutral-600">
           QR estático creado por
           <select
             value={filters.createdByUserId}
             onChange={(event) =>
               updateFilter("createdByUserId", event.target.value)
             }
-            className="mt-1 h-10 w-full rounded-md border border-neutral-700 bg-neutral-950 px-3 text-sm text-neutral-100 outline-none focus:border-violet-400"
+            className="mt-1 h-10 w-full rounded-md border border-control bg-white px-3 text-sm text-ink outline-none focus:border-ink"
           >
             <option value="">Todas las personas</option>
             {creatorOptions.map((creator) => (
@@ -380,24 +373,24 @@ export default function StaticQrsManager({
             ))}
           </select>
         </label>
-        <label className="text-xs font-medium text-neutral-400">
+        <label className="text-xs font-medium text-neutral-600">
           Estado
           <select
             value={filters.status}
             onChange={(event) => updateFilter("status", event.target.value)}
-            className="mt-1 h-10 w-full rounded-md border border-neutral-700 bg-neutral-950 px-3 text-sm text-neutral-100 outline-none focus:border-violet-400"
+            className="mt-1 h-10 w-full rounded-md border border-control bg-white px-3 text-sm text-ink outline-none focus:border-ink"
           >
             <option value="">Todos</option>
             <option value="active">Activos</option>
             <option value="cancelled">Deshabilitados</option>
           </select>
         </label>
-        <label className="text-xs font-medium text-neutral-400">
+        <label className="text-xs font-medium text-neutral-600">
           Visibilidad
           <select
             value={filters.archived}
             onChange={(event) => updateFilter("archived", event.target.value)}
-            className="mt-1 h-10 w-full rounded-md border border-neutral-700 bg-neutral-950 px-3 text-sm text-neutral-100 outline-none focus:border-violet-400"
+            className="mt-1 h-10 w-full rounded-md border border-control bg-white px-3 text-sm text-ink outline-none focus:border-ink"
           >
             <option value="false">Visibles</option>
             <option value="true">Archivados</option>
@@ -409,7 +402,7 @@ export default function StaticQrsManager({
       {error ? (
         <p
           role="alert"
-          className="rounded-md border border-red-900 bg-red-950/50 px-3 py-2 text-sm text-red-200"
+          className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800"
         >
           {error}
         </p>
@@ -419,25 +412,25 @@ export default function StaticQrsManager({
         {qrs.map((qr) => (
           <article
             key={qr.id}
-            className="w-full rounded-md border border-neutral-800 bg-neutral-950 p-4"
+            className="w-full rounded-md border border-line bg-canvas p-4"
           >
             <div className="flex flex-wrap items-center gap-4">
               <div className="flex min-w-0 basis-full flex-1 flex-wrap items-baseline gap-x-3 gap-y-1 sm:basis-auto">
-                <h2 className="truncate font-semibold text-neutral-100">
+                <h2 className="truncate font-semibold text-ink">
                   {qr.description}
                 </h2>
-                <p className="text-xs text-neutral-500">
+                <p className="text-xs text-muted">
                   Creado {date(qr.createdAt, timeZone)}
                 </p>
               </div>
-              <span className="inline-flex shrink-0 items-center gap-2 text-xs font-medium text-neutral-400">
+              <span className="inline-flex shrink-0 items-center gap-2 text-xs font-medium text-neutral-600">
                 Pagos
-                <span className="grid min-w-6 place-items-center rounded-full border border-violet-800 bg-violet-950 px-1.5 py-0.5 font-semibold text-violet-200">
+                <span className="grid min-w-6 place-items-center rounded-full border border-line bg-subtle px-1.5 py-0.5 font-semibold text-neutral-700">
                   {qr.paymentsCount}
                 </span>
               </span>
               <span
-                className={`shrink-0 rounded-full border px-2 py-1 text-[11px] ${qr.archived ? "border-violet-800 bg-violet-950 text-violet-300" : qr.status === "cancelled" ? "border-neutral-700 bg-neutral-900 text-neutral-500" : "border-emerald-800 bg-emerald-950 text-emerald-300"}`}
+                className={`shrink-0 rounded-full border px-2 py-1 text-[11px] ${qr.archived ? "border-line bg-subtle text-neutral-700" : qr.status === "cancelled" ? "border-control bg-white text-muted" : "border-emerald-200 bg-emerald-50 text-emerald-700"}`}
               >
                 {qr.archived
                   ? "Archivado"
@@ -449,14 +442,14 @@ export default function StaticQrsManager({
                 <button
                   type="button"
                   onClick={() => downloadQr(qr)}
-                  className="inline-flex h-9 items-center gap-1.5 rounded border border-neutral-700 px-3 text-xs font-semibold text-neutral-200 hover:bg-neutral-800"
+                  className="inline-flex h-9 items-center gap-1.5 rounded border border-control px-3 text-xs font-semibold text-ink hover:bg-subtle"
                 >
                   <Download className="size-3.5" /> Descargar QR
                 </button>
                 <button
                   type="button"
                   onClick={() => openDetails(qr)}
-                  className="inline-flex h-9 items-center gap-1.5 rounded border border-violet-800 px-3 text-xs font-semibold text-violet-200 hover:bg-violet-950"
+                  className="inline-flex h-9 items-center gap-1.5 rounded border border-line px-3 text-xs font-semibold text-neutral-700 hover:bg-neutral-200"
                 >
                   <Eye className="size-3.5" /> Consultar pagos
                 </button>
@@ -465,7 +458,7 @@ export default function StaticQrsManager({
                     type="button"
                     onClick={() => requestArchive(qr)}
                     disabled={isArchiving}
-                    className="inline-flex h-9 items-center gap-1.5 rounded border border-neutral-700 px-3 text-xs font-semibold text-neutral-300 hover:bg-neutral-800 disabled:opacity-50"
+                    className="inline-flex h-9 items-center gap-1.5 rounded border border-control px-3 text-xs font-semibold text-neutral-700 hover:bg-subtle disabled:opacity-50"
                   >
                     <Archive className="size-3.5" /> Archivar
                   </button>
@@ -475,13 +468,13 @@ export default function StaticQrsManager({
           </article>
         ))}
         {!qrs.length && !isLoading ? (
-          <p className="rounded-md border border-neutral-800 px-4 py-12 text-center text-sm text-neutral-500">
+          <p className="rounded-md border border-line px-4 py-12 text-center text-sm text-muted">
             No hay QR estáticos que coincidan con los filtros.
           </p>
         ) : null}
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-neutral-800 pt-4 text-sm text-neutral-500">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4 text-sm text-muted">
         <span>
           Página {page} de {totalPages}
         </span>
@@ -490,7 +483,7 @@ export default function StaticQrsManager({
             type="button"
             onClick={() => goToPage(page - 1)}
             disabled={page <= 1 || isLoading}
-            className="h-9 rounded-md border border-neutral-700 px-3 font-semibold text-neutral-200 hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-40"
+            className="h-9 rounded-md border border-control px-3 font-semibold text-ink hover:bg-subtle disabled:cursor-not-allowed disabled:opacity-40"
           >
             Anterior
           </button>
@@ -498,29 +491,29 @@ export default function StaticQrsManager({
             type="button"
             onClick={() => goToPage(page + 1)}
             disabled={page >= totalPages || isLoading}
-            className="h-9 rounded-md border border-neutral-700 px-3 font-semibold text-neutral-200 hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-40"
+            className="h-9 rounded-md border border-control px-3 font-semibold text-ink hover:bg-subtle disabled:cursor-not-allowed disabled:opacity-40"
           >
             Siguiente
           </button>
         </div>
       </div>
 
-      <section className="rounded-lg border border-neutral-800 bg-neutral-950 p-4 lg:p-5">
+      <section className="rounded-lg border border-line bg-canvas p-4 lg:p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-lg font-semibold text-neutral-100">
+            <h2 className="text-lg font-semibold text-ink">
               Pagos de QR estáticos
             </h2>
-            <p className="mt-1 text-sm text-neutral-500">
+            <p className="mt-1 text-sm text-muted">
               Todos los pagos recibidos mediante QR estáticos.
             </p>
           </div>
-          <label className="text-xs font-medium text-neutral-400">
+          <label className="text-xs font-medium text-neutral-600">
             Filtrar por QR estático
             <select
               value={paymentFilters.staticQrId}
               onChange={(event) => updatePaymentFilter(event.target.value)}
-              className="mt-1 h-10 min-w-64 rounded-md border border-neutral-700 bg-neutral-950 px-3 text-sm text-neutral-100 outline-none focus:border-violet-400"
+              className="mt-1 h-10 min-w-64 rounded-md border border-control bg-white px-3 text-sm text-ink outline-none focus:border-ink"
             >
               <option value="">Todos los QR estáticos</option>
               {qrOptions.map((qr) => (
@@ -531,9 +524,9 @@ export default function StaticQrsManager({
             </select>
           </label>
         </div>
-        <div className="mt-4 overflow-x-auto rounded-md border border-neutral-800">
+        <div className="mt-4 overflow-x-auto rounded-md border border-line">
           <table className="pos-responsive-table w-full sm:min-w-[900px] text-left text-xs">
-            <thead className="bg-neutral-900 text-neutral-500">
+            <thead className="bg-white text-muted">
               <tr>
                 {[
                   "Fecha",
@@ -552,26 +545,26 @@ export default function StaticQrsManager({
             </thead>
             <tbody>
               {staticPayments.map((payment) => (
-                <tr key={payment.id} className="border-t border-neutral-800">
-                  <td data-label="Fecha" className="px-3 py-3 text-neutral-400">
+                <tr key={payment.id} className="border-t border-line">
+                  <td data-label="Fecha" className="px-3 py-3 text-neutral-600">
                     {date(payment.paidAt, timeZone)}
                   </td>
-                  <td data-label="QR estático" className="px-3 py-3 font-semibold text-neutral-100">
+                  <td data-label="QR estático" className="px-3 py-3 font-semibold text-ink">
                     {payment.staticQrDescription}
                   </td>
-                  <td data-label="Sucursal" className="px-3 py-3 text-neutral-400">
+                  <td data-label="Sucursal" className="px-3 py-3 text-neutral-600">
                     {payment.staticQrBranchName}
                   </td>
-                  <td data-label="Monto" className="px-3 py-3 font-semibold text-emerald-300">
+                  <td data-label="Monto" className="px-3 py-3 font-semibold text-emerald-700">
                     {money(payment.amount)}
                   </td>
-                  <td data-label="Pagador" className="px-3 py-3 text-neutral-200">
+                  <td data-label="Pagador" className="px-3 py-3 text-ink">
                     {payment.senderName || "—"}
                   </td>
-                  <td data-label="Banco" className="px-3 py-3 text-neutral-400">
+                  <td data-label="Banco" className="px-3 py-3 text-neutral-600">
                     {payment.bankName || "—"}
                   </td>
-                  <td data-label="Referencia" className="px-3 py-3 text-neutral-500">
+                  <td data-label="Referencia" className="px-3 py-3 text-muted">
                     {payment.bankOrder || payment.providerPaymentId}
                   </td>
                 </tr>
@@ -580,7 +573,7 @@ export default function StaticQrsManager({
                 <tr>
                   <td
                     colSpan={7}
-                    className="px-3 py-10 text-center text-neutral-500"
+                    className="px-3 py-10 text-center text-muted"
                   >
                     No hay pagos registrados para este filtro.
                   </td>
@@ -589,7 +582,7 @@ export default function StaticQrsManager({
             </tbody>
           </table>
         </div>
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-sm text-neutral-500">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-sm text-muted">
           <span>
             {paymentsTotal} pagos · Página {paymentsPage} de{" "}
             {paymentsTotalPages}
@@ -599,7 +592,7 @@ export default function StaticQrsManager({
               type="button"
               onClick={() => goToPaymentPage(paymentsPage - 1)}
               disabled={paymentsPage <= 1 || isPaymentsLoading}
-              className="h-9 rounded-md border border-neutral-700 px-3 font-semibold text-neutral-200 hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-40"
+              className="h-9 rounded-md border border-control px-3 font-semibold text-ink hover:bg-subtle disabled:cursor-not-allowed disabled:opacity-40"
             >
               Anterior
             </button>
@@ -607,7 +600,7 @@ export default function StaticQrsManager({
               type="button"
               onClick={() => goToPaymentPage(paymentsPage + 1)}
               disabled={paymentsPage >= paymentsTotalPages || isPaymentsLoading}
-              className="h-9 rounded-md border border-neutral-700 px-3 font-semibold text-neutral-200 hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-40"
+              className="h-9 rounded-md border border-control px-3 font-semibold text-ink hover:bg-subtle disabled:cursor-not-allowed disabled:opacity-40"
             >
               Siguiente
             </button>
@@ -616,14 +609,14 @@ export default function StaticQrsManager({
       </section>
 
       {selectedQr ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 px-4 py-6">
-          <div className="flex max-h-[90dvh] w-full max-w-4xl flex-col overflow-hidden rounded-xl border border-neutral-700 bg-neutral-950 shadow-2xl">
-            <div className="flex shrink-0 items-start justify-between gap-4 border-b border-neutral-800 px-5 py-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 px-4 py-6">
+          <div className="flex max-h-[90dvh] w-full max-w-4xl flex-col overflow-hidden rounded-xl border border-control bg-canvas shadow-2xl">
+            <div className="flex shrink-0 items-start justify-between gap-4 border-b border-line px-5 py-4">
               <div>
-                <h2 className="text-xl font-semibold text-neutral-100">
+                <h2 className="text-xl font-semibold text-ink">
                   {selectedQr.description}
                 </h2>
-                <p className="mt-1 text-xs text-neutral-500">
+                <p className="mt-1 text-xs text-muted">
                   {selectedQr.branchName} · {selectedQr.qrId}
                 </p>
               </div>
@@ -631,14 +624,14 @@ export default function StaticQrsManager({
                 type="button"
                 onClick={() => setSelectedQr(null)}
                 aria-label="Cerrar detalle del QR"
-                className="grid size-9 place-items-center rounded-md text-neutral-400 hover:bg-neutral-800 hover:text-white"
+                className="grid size-9 place-items-center rounded-md text-neutral-600 hover:bg-subtle hover:text-ink"
               >
                 <X className="size-5" />
               </button>
             </div>
             <div className="min-h-0 flex-1 overflow-auto p-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-sm font-semibold text-neutral-100">
+                <p className="text-sm font-semibold text-ink">
                   Pagos del día: {detailPaymentsTotal}
                 </p>
                 <div className="flex gap-2">
@@ -647,7 +640,7 @@ export default function StaticQrsManager({
                       type="button"
                       onClick={checkPayments}
                       disabled={isChecking}
-                      className="inline-flex h-9 items-center gap-1.5 rounded-md bg-violet-400 px-3 text-xs font-semibold text-violet-950 hover:bg-violet-300 disabled:opacity-50"
+                      className="inline-flex h-9 items-center gap-1.5 rounded-md bg-ink px-3 text-xs font-semibold text-white hover:bg-neutral-800 disabled:opacity-50"
                     >
                       {isChecking ? (
                         <Loader2 className="size-3.5 animate-spin" />
@@ -662,7 +655,7 @@ export default function StaticQrsManager({
                       type="button"
                       onClick={() => requestArchive(selectedQr)}
                       disabled={isArchiving}
-                      className="inline-flex h-9 items-center gap-1.5 rounded-md border border-neutral-700 px-3 text-xs font-semibold text-neutral-300 hover:bg-neutral-800 disabled:opacity-50"
+                      className="inline-flex h-9 items-center gap-1.5 rounded-md border border-control px-3 text-xs font-semibold text-neutral-700 hover:bg-subtle disabled:opacity-50"
                     >
                       {isArchiving ? (
                         <Loader2 className="size-3.5 animate-spin" />
@@ -674,9 +667,9 @@ export default function StaticQrsManager({
                   ) : null}
                 </div>
               </div>
-              <div className="mt-3 overflow-x-auto rounded-md border border-neutral-800">
+              <div className="mt-3 overflow-x-auto rounded-md border border-line">
                 <table className="pos-responsive-table w-full sm:min-w-[650px] text-left text-xs">
-                  <thead className="bg-neutral-900 text-neutral-500">
+                  <thead className="bg-white text-muted">
                     <tr>
                       {["Fecha", "Monto", "Pagador", "Banco", "Referencia"].map(
                         (heading) => (
@@ -691,21 +684,21 @@ export default function StaticQrsManager({
                     {payments.map((payment) => (
                       <tr
                         key={payment.id}
-                        className="border-t border-neutral-800"
+                        className="border-t border-line"
                       >
-                        <td data-label="Fecha" className="px-3 py-3 text-neutral-400">
+                        <td data-label="Fecha" className="px-3 py-3 text-neutral-600">
                           {date(payment.paidAt, timeZone)}
                         </td>
-                        <td data-label="Monto" className="px-3 py-3 font-semibold text-emerald-300">
+                        <td data-label="Monto" className="px-3 py-3 font-semibold text-emerald-700">
                           {money(payment.amount)}
                         </td>
-                        <td data-label="Pagador" className="px-3 py-3 text-neutral-200">
+                        <td data-label="Pagador" className="px-3 py-3 text-ink">
                           {payment.senderName || "—"}
                         </td>
-                        <td data-label="Banco" className="px-3 py-3 text-neutral-400">
+                        <td data-label="Banco" className="px-3 py-3 text-neutral-600">
                           {payment.bankName || "—"}
                         </td>
-                        <td data-label="Referencia" className="px-3 py-3 text-neutral-500">
+                        <td data-label="Referencia" className="px-3 py-3 text-muted">
                           {payment.bankOrder || payment.providerPaymentId}
                         </td>
                       </tr>
@@ -714,7 +707,7 @@ export default function StaticQrsManager({
                       <tr>
                         <td
                           colSpan={5}
-                          className="px-3 py-10 text-center text-neutral-500"
+                          className="px-3 py-10 text-center text-muted"
                         >
                           No hay pagos registrados hoy.
                         </td>
@@ -723,7 +716,7 @@ export default function StaticQrsManager({
                   </tbody>
                 </table>
               </div>
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-neutral-500">
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
                 <span>
                   {detailPaymentsDate
                     ? `Fecha: ${dateOnly(`${detailPaymentsDate}T12:00:00Z`, timeZone)}`
@@ -735,7 +728,7 @@ export default function StaticQrsManager({
                     type="button"
                     onClick={() => loadPaymentsPage(detailPaymentsPage - 1)}
                     disabled={detailPaymentsPage <= 1 || isChecking}
-                    className="h-8 rounded border border-neutral-700 px-3 font-semibold text-neutral-200 hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-40"
+                    className="h-8 rounded border border-control px-3 font-semibold text-ink hover:bg-subtle disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     Anterior
                   </button>
@@ -746,23 +739,23 @@ export default function StaticQrsManager({
                       detailPaymentsPage >= detailPaymentsTotalPages ||
                       isChecking
                     }
-                    className="h-8 rounded border border-neutral-700 px-3 font-semibold text-neutral-200 hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-40"
+                    className="h-8 rounded border border-control px-3 font-semibold text-ink hover:bg-subtle disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     Siguiente
                   </button>
                 </div>
               </div>
               {selectedQr.lastError ? (
-                <p className="mt-3 rounded-md border border-amber-900 bg-amber-950/40 px-3 py-2 text-xs text-amber-200">
+                <p className="mt-3 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
                   {selectedQr.lastError}
                 </p>
               ) : null}
             </div>
-            <div className="flex shrink-0 justify-end border-t border-neutral-800 px-5 py-3">
+            <div className="flex shrink-0 justify-end border-t border-line px-5 py-3">
               <button
                 type="button"
                 onClick={() => setSelectedQr(null)}
-                className="h-10 rounded-md border border-neutral-700 px-4 text-sm font-semibold text-neutral-200 hover:bg-neutral-800"
+                className="h-10 rounded-md border border-control px-4 text-sm font-semibold text-ink hover:bg-subtle"
               >
                 Cerrar
               </button>
@@ -771,12 +764,12 @@ export default function StaticQrsManager({
         </div>
       ) : null}
       {qrToArchive ? (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/75 px-4 py-6">
-          <div className="w-full max-w-md rounded-xl border border-neutral-700 bg-neutral-950 p-5 shadow-2xl">
-            <h2 className="text-lg font-semibold text-neutral-100">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/45 px-4 py-6">
+          <div className="w-full max-w-md rounded-xl border border-control bg-canvas p-5 shadow-2xl">
+            <h2 className="text-lg font-semibold text-ink">
               Archivar QR estático
             </h2>
-            <p className="mt-2 text-sm text-neutral-400">
+            <p className="mt-2 text-sm text-neutral-600">
               ¿Quieres archivar “{qrToArchive.description}”? Se conservará con
               sus pagos, pero dejará de aparecer en este panel.
             </p>
@@ -785,7 +778,7 @@ export default function StaticQrsManager({
                 type="button"
                 onClick={() => setQrToArchive(null)}
                 disabled={isArchiving}
-                className="h-10 rounded-md border border-neutral-700 px-4 text-sm font-semibold text-neutral-200 hover:bg-neutral-800 disabled:opacity-50"
+                className="h-10 rounded-md border border-control px-4 text-sm font-semibold text-ink hover:bg-subtle disabled:opacity-50"
               >
                 Cancelar
               </button>
@@ -793,7 +786,7 @@ export default function StaticQrsManager({
                 type="button"
                 onClick={archiveQr}
                 disabled={isArchiving}
-                className="inline-flex h-10 items-center gap-2 rounded-md bg-violet-400 px-4 text-sm font-semibold text-violet-950 hover:bg-violet-300 disabled:opacity-50"
+                className="inline-flex h-10 items-center gap-2 rounded-md bg-ink px-4 text-sm font-semibold text-white hover:bg-neutral-800 disabled:opacity-50"
               >
                 {isArchiving ? (
                   <Loader2 className="size-4 animate-spin" />

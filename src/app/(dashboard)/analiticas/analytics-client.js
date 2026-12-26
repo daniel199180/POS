@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ChartNoAxesCombined, RefreshCw } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 import { localReportDate, shiftReportDate } from "@/lib/pos/report-dates";
 import {
   buttonClass,
@@ -22,7 +22,7 @@ import { DailyChart, Distribution, HourlyChart } from "./sales-charts";
 function Change({ value }) {
   return (
     <p
-      className={`mt-1 text-xs ${value === null ? "text-neutral-500" : value >= 0 ? "text-emerald-300" : "text-amber-300"}`}
+      className={`mt-1 text-xs ${value === null ? "text-muted" : value >= 0 ? "text-emerald-700" : "text-amber-700"}`}
     >
       {value === null
         ? "Sin base en el período anterior"
@@ -61,15 +61,11 @@ export default function AnalyticsClient({
   );
 
   return (
-    <section className="mx-auto w-full max-w-[1600px] space-y-4 p-4 sm:p-6">
-      <header className="flex flex-wrap items-center justify-between gap-3">
+    <section className="sie-page space-y-5">
+      <header className="sie-top">
         <div>
-          <p className="text-xs text-violet-300">ADMINISTRACIÓN</p>
-          <h1 className="mt-1 flex items-center gap-2 text-2xl font-semibold">
-            <ChartNoAxesCombined className="size-6" />
-            Analíticas de ventas
-          </h1>
-          <p className="mt-1 text-sm text-neutral-400">
+          <h1>Analíticas de ventas</h1>
+          <p className="mt-1 text-sm text-neutral-600">
             Compara sucursales, identifica qué genera ingresos y revisa la
             actividad de cada cajero.
           </p>
@@ -89,7 +85,7 @@ export default function AnalyticsClient({
           event.preventDefault();
           setFilters({ ...draft });
         }}
-        className="rounded-lg border border-neutral-800 bg-neutral-900 p-3"
+        className="rounded-card border border-line bg-white p-3"
       >
         <div className="mb-3 flex flex-wrap gap-2">
           {[
@@ -109,7 +105,7 @@ export default function AnalyticsClient({
           ))}
         </div>
         <div className="grid items-end gap-3 sm:grid-cols-2 xl:grid-cols-5">
-          <label className="text-xs text-neutral-400">
+          <label className="text-xs text-neutral-600">
             Desde
             <input
               type="date"
@@ -119,7 +115,7 @@ export default function AnalyticsClient({
               onChange={(event) => setField("dateFrom", event.target.value)}
             />
           </label>
-          <label className="text-xs text-neutral-400">
+          <label className="text-xs text-neutral-600">
             Hasta
             <input
               type="date"
@@ -130,7 +126,7 @@ export default function AnalyticsClient({
               onChange={(event) => setField("dateTo", event.target.value)}
             />
           </label>
-          <label className="text-xs text-neutral-400">
+          <label className="text-xs text-neutral-600">
             Sucursal
             <select
               value={draft.branchId}
@@ -146,7 +142,7 @@ export default function AnalyticsClient({
               ))}
             </select>
           </label>
-          <label className="text-xs text-neutral-400">
+          <label className="text-xs text-neutral-600">
             Cajero
             <select
               value={draft.cashierId}
@@ -163,7 +159,7 @@ export default function AnalyticsClient({
             </select>
           </label>
           <button
-            className={`${buttonClass} bg-neutral-100 text-neutral-950`}
+            className={`${buttonClass} bg-ink text-white`}
             disabled={loading}
           >
             Aplicar filtros
@@ -173,7 +169,7 @@ export default function AnalyticsClient({
       <ReportState loading={loading} error={error} />
       {data ? (
         <>
-          <div className="flex flex-wrap justify-between gap-2 text-xs text-neutral-400">
+          <div className="flex flex-wrap justify-between gap-2 text-xs text-neutral-600">
             <span>
               {dateLabel(data.range.dateFrom)} – {dateLabel(data.range.dateTo)}{" "}
               · Comparado con {dateLabel(data.range.previousFrom)} –{" "}
@@ -185,50 +181,50 @@ export default function AnalyticsClient({
             </span>
           </div>
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            <div className="rounded-lg border border-violet-800 bg-violet-950/30 p-4">
-              <p className="text-xs text-violet-200">Ingresos cobrados</p>
+            <div className="rounded-lg border border-line bg-subtle p-4">
+              <p className="text-xs text-neutral-700">Ingresos cobrados</p>
               <p className="mt-1 text-2xl font-semibold tabular-nums">
                 {money(summary.total)}
               </p>
               <Change value={summary.revenueChange} />
             </div>
-            <div className="rounded-lg border border-neutral-800 bg-neutral-900 p-4">
-              <p className="text-xs text-neutral-400">Ventas completadas</p>
+            <div className="rounded-card border border-line bg-white p-4">
+              <p className="text-xs text-neutral-600">Ventas completadas</p>
               <p className="mt-1 text-2xl font-semibold tabular-nums">
                 {number(summary.count)}
               </p>
               <Change value={summary.countChange} />
             </div>
-            <div className="rounded-lg border border-neutral-800 bg-neutral-900 p-4">
-              <p className="text-xs text-neutral-400">Ticket promedio</p>
+            <div className="rounded-card border border-line bg-white p-4">
+              <p className="text-xs text-neutral-600">Ticket promedio</p>
               <p className="mt-1 text-2xl font-semibold tabular-nums">
                 {money(summary.averageTicket)}
               </p>
               <Change value={summary.ticketChange} />
             </div>
-            <div className="rounded-lg border border-neutral-800 bg-neutral-900 p-4">
-              <p className="text-xs text-neutral-400">
+            <div className="rounded-card border border-line bg-white p-4">
+              <p className="text-xs text-neutral-600">
                 Ventas anuladas / devueltas
               </p>
               <p className="mt-1 text-2xl font-semibold tabular-nums">
                 {number(summary.reversals)}{" "}
-                <span className="text-sm text-neutral-400">
+                <span className="text-sm text-neutral-600">
                   ({number(summary.reversalRate)}%)
                 </span>
               </p>
-              <p className="mt-1 text-xs text-neutral-500">
+              <p className="mt-1 text-xs text-muted">
                 {money(summary.reversedTotal)} excluidos de ingresos
               </p>
             </div>
           </div>
           {!summary.count ? (
-            <p className="rounded-md border border-neutral-700 bg-neutral-900 p-4 text-sm text-neutral-400">
+            <p className="rounded-md border border-control bg-white p-4 text-sm text-neutral-600">
               No hay ventas completadas en este período con los filtros
               seleccionados.
             </p>
           ) : null}
           {summary.incompleteSales ? (
-            <p className="rounded-md border border-amber-900 bg-amber-950/30 p-3 text-xs text-amber-200">
+            <p className="rounded-md border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
               {summary.incompleteSales} ventas tienen detalle faltante o
               inconsistente. Los totales se toman de la venta; los importes sin
               detalle se muestran aparte.
@@ -263,20 +259,20 @@ export default function AnalyticsClient({
                   {
                     name: "Efectivo",
                     value: summary.payments.cash,
-                    color: "#34d399",
+                    color: "#15805b",
                   },
-                  { name: "QR", value: summary.payments.qr, color: "#22d3ee" },
+                  { name: "QR", value: summary.payments.qr, color: "#0369a1" },
                   {
                     name: "Tarjeta",
                     value: summary.payments.card,
-                    color: "#a78bfa",
+                    color: "#7550b1",
                   },
                   ...(summary.payments.other
                     ? [
                         {
                           name: "Otros",
                           value: summary.payments.other,
-                          color: "#a3a3a3",
+                          color: "#666666",
                         },
                       ]
                     : []),
@@ -299,7 +295,7 @@ export default function AnalyticsClient({
                 {
                   name: "Enlace de pago",
                   value: summary.channels.paymentLink,
-                  color: "#fbbf24",
+                  color: "#b45309",
                 },
               ]}
               total={summary.total}
@@ -312,7 +308,7 @@ export default function AnalyticsClient({
             <CategoryLegend />
             <div className="mt-3 overflow-x-auto">
               <table className="pos-responsive-table w-full sm:min-w-[1150px] text-right text-sm">
-                <thead className="text-xs text-neutral-500">
+                <thead className="text-xs text-muted">
                   <tr>
                     <th className="px-3 py-2 text-left">Sucursal</th>
                     {[
@@ -337,7 +333,7 @@ export default function AnalyticsClient({
                 </thead>
                 <tbody>
                   {data.branches.map((branch) => (
-                    <tr key={branch.id} className="border-t border-neutral-800">
+                    <tr key={branch.id} className="border-t border-line">
                       <td data-label="Sucursal" className="sm:min-w-44 px-3 py-3 text-left">
                         <span className="mb-2 block font-medium">
                           {branch.name}
@@ -351,7 +347,7 @@ export default function AnalyticsClient({
                       <td data-label="Ingresos" className="px-3 py-3 font-semibold whitespace-nowrap">
                         {money(branch.total)}
                       </td>
-                      <td data-label="Participación" className="px-3 py-3 text-neutral-400">
+                      <td data-label="Participación" className="px-3 py-3 text-neutral-600">
                         {summary.total
                           ? number((branch.total / summary.total) * 100)
                           : 0}
@@ -360,19 +356,19 @@ export default function AnalyticsClient({
                       <td data-label="Ticket promedio" className="px-3 py-3 whitespace-nowrap">
                         {money(branch.averageTicket)}
                       </td>
-                      <td data-label="Efectivo" className="px-3 py-3 whitespace-nowrap text-emerald-300">
+                      <td data-label="Efectivo" className="px-3 py-3 whitespace-nowrap text-emerald-700">
                         {money(branch.payments.cash)}
                       </td>
-                      <td data-label="QR" className="px-3 py-3 whitespace-nowrap text-cyan-300">
+                      <td data-label="QR" className="px-3 py-3 whitespace-nowrap text-neutral-700">
                         {money(branch.payments.qr)}
                       </td>
                       <td data-label="Tarjeta / otros" className="px-3 py-3 whitespace-nowrap">
                         {money(branch.payments.card + branch.payments.other)}
                       </td>
-                      <td data-label="Por enlace" className="px-3 py-3 whitespace-nowrap text-amber-300">
+                      <td data-label="Por enlace" className="px-3 py-3 whitespace-nowrap text-amber-700">
                         {money(branch.channels.paymentLink)}
                       </td>
-                      <td data-label="Anuladas" className="px-3 py-3 text-neutral-400">
+                      <td data-label="Anuladas" className="px-3 py-3 text-neutral-600">
                         {branch.reversals}
                       </td>
                     </tr>
@@ -387,13 +383,13 @@ export default function AnalyticsClient({
               description="Los 10 principales del catálogo, ordenados por ingreso. Excluye mensualidades y cobros personalizados."
             >
               {!data.products.length ? (
-                <p className="py-8 text-center text-sm text-neutral-500">
+                <p className="py-8 text-center text-sm text-muted">
                   No hay ventas de productos en este período.
                 </p>
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-right text-sm">
-                    <thead className="text-xs text-neutral-500">
+                    <thead className="text-xs text-muted">
                       <tr>
                         <th className="pb-2 text-left font-medium">Producto</th>
                         <th className="px-3 pb-2 font-medium">Cantidad</th>
@@ -403,19 +399,19 @@ export default function AnalyticsClient({
                     <tbody>
                       {data.products.map((product) => (
                         <tr
-                          className="border-t border-neutral-800"
+                          className="border-t border-line"
                           key={product.id}
                         >
                           <td className="py-2 text-left">
                             <p className="font-medium">{product.name}</p>
-                            <p className="text-xs text-neutral-500">
+                            <p className="text-xs text-muted">
                               {product.sku}
                             </p>
                           </td>
                           <td className="px-3 py-2">
                             {number(product.quantity)}
                           </td>
-                          <td className="py-2 whitespace-nowrap text-emerald-300">
+                          <td className="py-2 whitespace-nowrap text-emerald-700">
                             {money(product.total)}
                           </td>
                         </tr>
@@ -437,13 +433,13 @@ export default function AnalyticsClient({
             description="Volumen de cobros e ingresos registrados por usuario. El volumen depende también de sus turnos y sucursales."
           >
             {!data.cashiers.length ? (
-              <p className="text-sm text-neutral-500">
+              <p className="text-sm text-muted">
                 Sin actividad para mostrar.
               </p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="pos-responsive-table w-full sm:min-w-[760px] text-right text-sm">
-                  <thead className="text-xs text-neutral-500">
+                  <thead className="text-xs text-muted">
                     <tr>
                       <th className="px-2 py-2 text-left font-medium">
                         Cajero
@@ -467,7 +463,7 @@ export default function AnalyticsClient({
                     {data.cashiers.map((cashier) => (
                       <tr
                         key={cashier.id}
-                        className="border-t border-neutral-800"
+                        className="border-t border-line"
                       >
                         <td data-label="Cajero" className="px-2 py-2 text-left font-medium">
                           {cashier.name}
@@ -496,7 +492,7 @@ export default function AnalyticsClient({
               </div>
             )}
           </Panel>
-          <p className="text-xs leading-relaxed text-neutral-500">
+          <p className="text-xs leading-relaxed text-muted">
             Los ingresos incluyen únicamente ventas completadas en el POS. Las
             anulaciones se agrupan por la fecha original de la venta. El ticket
             promedio es ingresos / ventas completadas. Estos importes no

@@ -330,10 +330,10 @@ export default function CustomerDisplayClient({ initialSessionId }) {
 
   if (!initialSessionId) {
     return (
-      <main className="grid min-h-[100dvh] place-items-center bg-neutral-950 px-6 text-neutral-100">
+      <main className="grid min-h-[100dvh] place-items-center bg-canvas px-6 text-ink">
         <div className="max-w-xl text-center">
-          <Monitor className="mx-auto size-12 text-neutral-500" />
-          <p className="mt-3 text-neutral-400">
+          <Monitor className="mx-auto size-12 text-muted" />
+          <p className="mt-3 text-neutral-600">
             Abre esta pantalla desde el punto de venta del cajero.
           </p>
         </div>
@@ -354,17 +354,17 @@ export default function CustomerDisplayClient({ initialSessionId }) {
 
   if (greenOverlay) {
     return (
-      <main className="grid min-h-[100dvh] place-items-center bg-emerald-950 px-5 py-8 text-emerald-50 sm:px-8">
+      <main className="grid min-h-[100dvh] place-items-center bg-emerald-50 px-5 py-8 text-emerald-800 sm:px-8">
         <audio
           ref={successAudioRef}
           src="/sounds/payment-success.mp3"
           preload="auto"
         />
         <div className="text-center">
-          <div className="mx-auto grid size-20 place-items-center rounded-full border border-emerald-700 bg-emerald-900 sm:size-28">
+          <div className="mx-auto grid size-20 place-items-center rounded-full border border-emerald-300 bg-emerald-100 sm:size-28">
             <CircleCheck className="size-11 sm:size-16" />
           </div>
-          <p className="mt-6 text-xs font-semibold tracking-[0.22em] text-emerald-200 uppercase sm:mt-8 sm:text-sm sm:tracking-[0.28em]">
+          <p className="mt-6 text-xs font-semibold tracking-[0.22em] text-emerald-800 uppercase sm:mt-8 sm:text-sm sm:tracking-[0.28em]">
             Pago exitoso
           </p>
           <h1 className="mt-4 text-3xl font-semibold sm:text-5xl">
@@ -374,7 +374,7 @@ export default function CustomerDisplayClient({ initialSessionId }) {
             {money(greenOverlay.total)}
           </p>
           {greenOverlay.saleNumber ? (
-            <p className="mt-6 text-lg text-emerald-200">
+            <p className="mt-6 text-lg text-emerald-800">
               Venta {greenOverlay.saleNumber}
             </p>
           ) : null}
@@ -384,7 +384,7 @@ export default function CustomerDisplayClient({ initialSessionId }) {
   }
 
   return (
-    <main className="min-h-[100dvh] overflow-y-auto bg-neutral-950 p-3 text-neutral-100 sm:p-4 lg:h-[100dvh] lg:overflow-hidden lg:p-6">
+    <main className="min-h-[100dvh] overflow-y-auto bg-canvas p-3 text-ink sm:p-4 lg:h-[100dvh] lg:overflow-hidden lg:p-6">
       <audio
         ref={successAudioRef}
         src="/sounds/payment-success.mp3"
@@ -397,10 +397,10 @@ export default function CustomerDisplayClient({ initialSessionId }) {
             : "lg:grid-cols-2"
         }`}
       >
-        <div className="flex min-h-[24rem] flex-col rounded-md border border-neutral-800 bg-neutral-950 lg:min-h-0">
-          <div className="flex shrink-0 items-center justify-between gap-3 border-b border-neutral-800 px-3 py-3 sm:gap-4 sm:px-5 sm:py-4">
+        <div className="flex min-h-[24rem] flex-col rounded-md border border-line bg-canvas lg:min-h-0">
+          <div className="flex shrink-0 items-center justify-between gap-3 border-b border-line px-3 py-3 sm:gap-4 sm:px-5 sm:py-4">
             <div className="min-w-0">
-              <p className="truncate text-sm font-semibold text-neutral-400">
+              <p className="truncate text-sm font-semibold text-neutral-600">
                 {snapshot.cashier.name || "Cajero"}
               </p>
               <h1 className="mt-1 text-xl font-semibold sm:text-2xl">
@@ -411,8 +411,8 @@ export default function CustomerDisplayClient({ initialSessionId }) {
               <span
                 className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-2 text-[11px] font-medium sm:gap-2 sm:px-3 sm:text-xs ${
                   isConnected
-                    ? "border-emerald-900 bg-emerald-950 text-emerald-200"
-                    : "border-neutral-800 bg-neutral-900 text-neutral-400"
+                    ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                    : "border-line bg-white text-neutral-600"
                 }`}
               >
                 {isConnected ? (
@@ -422,13 +422,13 @@ export default function CustomerDisplayClient({ initialSessionId }) {
                 )}
                 {isConnected ? "Conectado" : "Sin conexion"}
               </span>
-              <p className="max-w-56 truncate text-sm font-semibold text-neutral-300">
+              <p className="max-w-56 truncate text-sm font-semibold text-neutral-700">
                 {snapshot.branch.name || "Sucursal"}
               </p>
             </div>
           </div>
 
-          <div className="grid shrink-0 grid-cols-[minmax(0,1fr)_52px_88px] border-b border-neutral-800 bg-neutral-900 px-3 py-3 text-[11px] font-medium text-neutral-500 uppercase sm:grid-cols-[minmax(0,1fr)_86px_130px] sm:px-5 sm:text-xs">
+          <div className="grid shrink-0 grid-cols-[minmax(0,1fr)_52px_88px] border-b border-line bg-white px-3 py-3 text-[11px] font-medium text-muted uppercase sm:grid-cols-[minmax(0,1fr)_86px_130px] sm:px-5 sm:text-xs">
             <span>Producto</span>
             <span className="text-center">Cant.</span>
             <span className="text-right">Subtotal</span>
@@ -442,15 +442,15 @@ export default function CustomerDisplayClient({ initialSessionId }) {
                     key={item.id}
                     className={`mx-2 my-2 grid grid-cols-[minmax(0,1fr)_52px_88px] items-center rounded-md border p-2 sm:mx-3 sm:my-3 sm:grid-cols-[minmax(0,1fr)_86px_130px] sm:p-3 ${
                       item.category === "monthly"
-                        ? "border-cyan-800 bg-cyan-950/30"
-                        : "border-emerald-800 bg-emerald-950/30"
+                        ? "border-line bg-subtle"
+                        : "border-emerald-200 bg-emerald-50"
                     }`}
                   >
                     <div className="min-w-0">
                       <p className="truncate text-sm font-semibold sm:text-lg">
                         {item.name}
                       </p>
-                      <p className="mt-1 truncate text-sm text-neutral-500">
+                      <p className="mt-1 truncate text-sm text-muted">
                         {item.category === "monthly"
                           ? `Mensualidad${item.customerName ? ` · ${item.customerName}` : ""}`
                           : item.sku}
@@ -466,7 +466,7 @@ export default function CustomerDisplayClient({ initialSessionId }) {
                 ))}
               </div>
             ) : (
-              <div className="grid h-full place-items-center px-6 text-center text-neutral-500">
+              <div className="grid h-full place-items-center px-6 text-center text-muted">
                 <div>
                   <ShoppingBag className="mx-auto size-10" />
                   <p className="mt-4 text-lg font-medium">
@@ -477,24 +477,24 @@ export default function CustomerDisplayClient({ initialSessionId }) {
             )}
           </div>
 
-          <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-neutral-800 px-3 py-3 sm:px-5">
-            <p className="text-sm text-neutral-500">
+          <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-line px-3 py-3 sm:px-5">
+            <p className="text-sm text-muted">
               {snapshot.cart.length} productos
               {hiddenCartItems > 0 ? ` / ${hiddenCartItems} mas` : ""}
             </p>
-            <p className="text-sm font-semibold text-neutral-300">
+            <p className="text-sm font-semibold text-neutral-700">
               Total {money(snapshot.totals.total)}
             </p>
           </div>
         </div>
 
         <aside
-          className={`flex min-h-0 flex-col rounded-md border border-neutral-800 bg-neutral-900 ${
+          className={`flex min-h-0 flex-col rounded-md border border-line bg-white ${
             isQrPayment ? "justify-center p-3 sm:p-4" : "p-3 sm:p-5"
           }`}
         >
           <div
-            className={`mx-auto flex aspect-square shrink-0 flex-col rounded-md border border-neutral-800 bg-neutral-950 ${
+            className={`mx-auto flex aspect-square shrink-0 flex-col rounded-md border border-line bg-canvas ${
               isQrPayment
                 ? "w-[min(100%,calc(100dvh-72px))] p-3"
                 : "w-[min(100%,calc(100dvh-230px))] p-4"
@@ -522,7 +522,7 @@ export default function CustomerDisplayClient({ initialSessionId }) {
                       ) : null}
                     </>
                   ) : (
-                    <div className="grid aspect-square w-full max-w-72 place-items-center rounded-md border border-neutral-200 text-center text-neutral-500">
+                    <div className="grid aspect-square w-full max-w-72 place-items-center rounded-md border border-ink text-center text-muted">
                       QR pendiente
                     </div>
                   )}
@@ -531,24 +531,24 @@ export default function CustomerDisplayClient({ initialSessionId }) {
             ) : snapshot.payment.type === "cash" ? (
               <div className="grid h-full place-items-center">
                 <div className="w-full text-center">
-                  <Banknote className="mx-auto size-14 text-neutral-500" />
-                  <p className="mt-4 text-xs font-medium text-neutral-500 uppercase">
+                  <Banknote className="mx-auto size-14 text-muted" />
+                  <p className="mt-4 text-xs font-medium text-muted uppercase">
                     Pago en efectivo
                   </p>
                   <p className="mt-2 text-xl font-semibold">
                     {paymentStatus.text}
                   </p>
                   <div className="mt-6 grid grid-cols-2 gap-3 text-left">
-                    <div className="rounded-md border border-neutral-800 bg-neutral-900 p-3">
-                      <p className="text-xs font-medium text-neutral-500 uppercase">
+                    <div className="rounded-card border border-line bg-white p-3">
+                      <p className="text-xs font-medium text-muted uppercase">
                         Recibido
                       </p>
                       <p className="mt-2 text-lg font-semibold">
                         {money(snapshot.totals.paid)}
                       </p>
                     </div>
-                    <div className="rounded-md border border-neutral-800 bg-neutral-900 p-3">
-                      <p className="text-xs font-medium text-neutral-500 uppercase">
+                    <div className="rounded-card border border-line bg-white p-3">
+                      <p className="text-xs font-medium text-muted uppercase">
                         Cambio
                       </p>
                       <p className="mt-2 text-lg font-semibold">
@@ -561,8 +561,8 @@ export default function CustomerDisplayClient({ initialSessionId }) {
             ) : (
               <div className="grid h-full place-items-center text-center">
                 <div>
-                  <Monitor className="mx-auto size-14 text-neutral-500" />
-                  <p className="mt-4 text-xs font-medium text-neutral-500 uppercase">
+                  <Monitor className="mx-auto size-14 text-muted" />
+                  <p className="mt-4 text-xs font-medium text-muted uppercase">
                     Metodo de pago
                   </p>
                   <p className="mt-2 text-xl font-semibold">
@@ -574,8 +574,8 @@ export default function CustomerDisplayClient({ initialSessionId }) {
           </div>
 
           {!isQrPayment ? (
-            <div className="mt-4 flex min-h-0 flex-1 flex-col justify-center rounded-md border border-neutral-800 bg-neutral-950 p-5">
-              <p className="text-xs font-medium text-neutral-500 uppercase">
+            <div className="mt-4 flex min-h-0 flex-1 flex-col justify-center rounded-md border border-line bg-canvas p-5">
+              <p className="text-xs font-medium text-muted uppercase">
                 Total a pagar
               </p>
               <p className="mt-2 text-5xl font-semibold tracking-normal">

@@ -51,7 +51,7 @@ export default async function PublicReceiptPage({ params }) {
     if (error.status === 404) notFound();
     if (error.status === 429) {
       return (
-        <main className="grid min-h-screen place-items-center bg-[#f7f7f2] px-5 text-[#172b32]">
+        <main className="grid min-h-screen place-items-center bg-canvas px-5 text-ink">
           <p className="max-w-md text-center text-lg">{error.message}</p>
         </main>
       );
@@ -62,9 +62,9 @@ export default async function PublicReceiptPage({ params }) {
   const isCompleted = receipt.status === "completed";
 
   return (
-    <main className="min-h-screen bg-[#f7f7f2] px-4 py-8 text-[#172b32] sm:px-6">
-      <article className="mx-auto max-w-xl overflow-hidden rounded-3xl border border-[#dce3df] bg-white shadow-sm">
-        <header className="border-b border-[#e4e9e6] px-6 py-7 text-center sm:px-9">
+    <main className="min-h-screen bg-canvas px-4 py-8 text-ink sm:px-6">
+      <article className="mx-auto max-w-xl overflow-hidden rounded-card border border-line bg-white shadow-sm">
+        <header className="border-b border-line px-6 py-7 text-center sm:px-9">
           <img
             src="/api/public/catalog/logo"
             alt=""
@@ -74,7 +74,7 @@ export default async function PublicReceiptPage({ params }) {
             {receipt.companyName || receipt.branchName}
           </h1>
           {receipt.companyName ? (
-            <p className="mt-1 text-sm text-[#657574]">
+            <p className="mt-1 text-sm text-muted">
               Sucursal {receipt.branchName}
             </p>
           ) : null}
@@ -90,21 +90,21 @@ export default async function PublicReceiptPage({ params }) {
         </header>
 
         <section className="space-y-5 px-6 py-7 sm:px-9">
-          <dl className="grid grid-cols-2 gap-4 rounded-2xl bg-[#f3f6f4] p-4 text-sm">
+          <dl className="grid grid-cols-2 gap-4 rounded-card bg-subtle p-4 text-sm">
             <div>
-              <dt className="text-[#657574]">Recibo N.º</dt>
+              <dt className="text-muted">Recibo N.º</dt>
               <dd className="mt-1 font-semibold break-all">
                 {receipt.receiptNumber}
               </dd>
             </div>
             <div>
-              <dt className="text-[#657574]">Fecha</dt>
+              <dt className="text-muted">Fecha</dt>
               <dd className="mt-1 font-semibold">
                 {dateTime(receipt.completedAt)}
               </dd>
             </div>
             <div className="col-span-2">
-              <dt className="text-[#657574]">Forma de pago</dt>
+              <dt className="text-muted">Forma de pago</dt>
               <dd className="mt-1 font-semibold">{receipt.paymentLabel}</dd>
             </div>
           </dl>
@@ -113,7 +113,7 @@ export default async function PublicReceiptPage({ params }) {
             <h2 className="text-sm font-bold tracking-wide uppercase">
               Detalle
             </h2>
-            <div className="mt-3 divide-y divide-[#e4e9e6] border-y border-[#e4e9e6]">
+            <div className="mt-3 divide-y divide-line border-y border-line">
               {receipt.items.map((item, index) => (
                 <div
                   key={`${item.sku}-${index}`}
@@ -122,9 +122,9 @@ export default async function PublicReceiptPage({ params }) {
                   <div className="min-w-0 flex-1">
                     <p className="font-semibold">{item.name}</p>
                     {item.sku ? (
-                      <p className="text-xs text-[#657574]">{item.sku}</p>
+                      <p className="text-xs text-muted">{item.sku}</p>
                     ) : null}
-                    <p className="text-xs text-[#657574]">
+                    <p className="text-xs text-muted">
                       {item.quantity} × {money(item.unitPrice)}
                     </p>
                   </div>
@@ -147,13 +147,13 @@ export default async function PublicReceiptPage({ params }) {
                 <dd>-{money(receipt.discount)}</dd>
               </div>
             ) : null}
-            <div className="flex justify-between border-t border-[#172b32] pt-3 text-lg font-bold">
+            <div className="flex justify-between border-t border-ink pt-3 text-lg font-bold">
               <dt>Total</dt>
               <dd>{money(receipt.total)}</dd>
             </div>
           </dl>
 
-          <p className="pt-2 text-center text-xs leading-5 text-[#657574]">
+          <p className="pt-2 text-center text-xs leading-5 text-muted">
             Consulta informativa. Este recibo no tiene valor fiscal.
           </p>
         </section>

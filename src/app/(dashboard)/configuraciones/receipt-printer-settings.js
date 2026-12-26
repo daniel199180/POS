@@ -24,20 +24,20 @@ import {
 
 function Toggle({ checked, disabled, label, description, onChange }) {
   return (
-    <label className="flex cursor-pointer items-start gap-3 rounded-md border border-neutral-800 bg-neutral-950 p-3">
+    <label className="flex cursor-pointer items-start gap-3 rounded-md border border-line bg-canvas p-3">
       <input
         type="checkbox"
         checked={checked}
         disabled={disabled}
         onChange={(event) => onChange(event.target.checked)}
-        className="mt-0.5 size-4 rounded border-neutral-700 bg-neutral-900 accent-neutral-100"
+        className="mt-0.5 size-4 rounded border-control bg-white accent-ink"
       />
       <span>
-        <span className="block text-sm font-semibold text-neutral-200">
+        <span className="block text-sm font-semibold text-ink">
           {label}
         </span>
         {description ? (
-          <span className="mt-1 block text-xs leading-5 text-neutral-500">
+          <span className="mt-1 block text-xs leading-5 text-muted">
             {description}
           </span>
         ) : null}
@@ -162,19 +162,19 @@ export default function ReceiptPrinterSettings({
   return (
     <form
       onSubmit={save}
-      className="rounded-md border border-neutral-800 bg-neutral-900 p-4"
+      className="rounded-card border border-line bg-white p-4"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-start gap-3">
-          <div className="grid size-10 shrink-0 place-items-center rounded-md bg-cyan-950 text-cyan-300">
+          <div className="grid size-10 shrink-0 place-items-center rounded-md bg-subtle text-neutral-700">
             <Printer className="size-5" />
           </div>
           <div>
-            <p className="text-xs font-medium text-neutral-500 uppercase">
+            <p className="text-xs font-medium text-muted uppercase">
               Recibos
             </p>
             <h2 className="mt-1 text-lg font-semibold">Impresora térmica</h2>
-            <p className="mt-1 max-w-2xl text-sm text-neutral-500">
+            <p className="mt-1 max-w-2xl text-sm text-muted">
               Cada sucursal usa su propia impresora en esta computadora. La
               venta se envía únicamente a la impresora de la sucursal donde fue
               emitida.
@@ -184,8 +184,8 @@ export default function ReceiptPrinterSettings({
         <span
           className={
             settings.enabled
-              ? "rounded-md border border-emerald-900 bg-emerald-950 px-3 py-1.5 text-xs font-medium text-emerald-200"
-              : "rounded-md border border-neutral-700 bg-neutral-950 px-3 py-1.5 text-xs font-medium text-neutral-400"
+              ? "rounded-md border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-800"
+              : "rounded-md border border-control bg-canvas px-3 py-1.5 text-xs font-medium text-neutral-600"
           }
         >
           {settings.enabled ? "Activa" : "Inactiva"}
@@ -193,25 +193,25 @@ export default function ReceiptPrinterSettings({
       </div>
 
       {message ? (
-        <div className="mt-4 flex items-start gap-2 rounded-md border border-emerald-900 bg-emerald-950 px-3 py-2.5 text-sm text-emerald-200">
+        <div className="mt-4 flex items-start gap-2 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-sm text-emerald-800">
           <CheckCircle2 className="mt-0.5 size-4 shrink-0" />
           {message}
         </div>
       ) : null}
       {error ? (
-        <div className="mt-4 flex items-start gap-2 rounded-md border border-red-900 bg-red-950 px-3 py-2.5 text-sm text-red-200">
+        <div className="mt-4 flex items-start gap-2 rounded-md border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-800">
           <TriangleAlert className="mt-0.5 size-4 shrink-0" />
           {error}
         </div>
       ) : null}
 
-      <label className="mt-5 block text-sm font-medium text-neutral-300">
+      <label className="mt-5 block text-sm font-medium text-neutral-700">
         Sucursal de esta impresora
         <select
           value={selectedBranchId}
           disabled={!canManage || branches.length === 0}
           onChange={(event) => setSelectedBranchId(event.target.value)}
-          className="mt-2 block h-11 w-full rounded-md border border-neutral-800 bg-neutral-950 px-3 text-sm text-neutral-200 disabled:opacity-60"
+          className="mt-2 block h-11 w-full rounded-md border border-line bg-canvas px-3 text-sm text-ink disabled:opacity-60"
         >
           {branches.length === 0 ? (
             <option value="">No hay sucursales activas</option>
@@ -225,7 +225,7 @@ export default function ReceiptPrinterSettings({
       </label>
 
       {legacySettings ? (
-        <div className="mt-4 rounded-md border border-amber-900 bg-amber-950/40 p-3 text-sm text-amber-100">
+        <div className="mt-4 rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
           <p>
             Hay una configuración anterior sin sucursal. Por seguridad no se
             usará hasta que la asignes a la sucursal correcta.
@@ -239,7 +239,7 @@ export default function ReceiptPrinterSettings({
               );
               setError("");
             }}
-            className="mt-3 inline-flex h-9 items-center rounded-md border border-amber-800 px-3 text-xs font-semibold transition hover:bg-amber-900/50"
+            className="mt-3 inline-flex h-9 items-center rounded-md border border-amber-200 px-3 text-xs font-semibold transition hover:bg-amber-100"
           >
             Usar configuración anterior aquí
           </button>
@@ -264,25 +264,25 @@ export default function ReceiptPrinterSettings({
       </div>
 
       <div className="mt-4 grid gap-4 md:grid-cols-3">
-        <label className="block text-sm font-medium text-neutral-300 md:col-span-2">
+        <label className="block text-sm font-medium text-neutral-700 md:col-span-2">
           Método de impresión
           <select
             value={settings.mode}
             disabled={disabled}
             onChange={(event) => update("mode", event.target.value)}
-            className="mt-2 block h-11 w-full rounded-md border border-neutral-800 bg-neutral-950 px-3 text-sm text-neutral-200 disabled:opacity-60"
+            className="mt-2 block h-11 w-full rounded-md border border-line bg-canvas px-3 text-sm text-ink disabled:opacity-60"
           >
             <option value="browser">Diálogo del sistema (universal)</option>
             <option value="qz">Directa con QZ Tray</option>
           </select>
         </label>
-        <label className="block text-sm font-medium text-neutral-300">
+        <label className="block text-sm font-medium text-neutral-700">
           Ancho del papel
           <select
             value={settings.paperWidth}
             disabled={disabled}
             onChange={(event) => update("paperWidth", event.target.value)}
-            className="mt-2 block h-11 w-full rounded-md border border-neutral-800 bg-neutral-950 px-3 text-sm text-neutral-200 disabled:opacity-60"
+            className="mt-2 block h-11 w-full rounded-md border border-line bg-canvas px-3 text-sm text-ink disabled:opacity-60"
           >
             <option value="58">58 mm</option>
             <option value="80">80 mm</option>
@@ -291,14 +291,14 @@ export default function ReceiptPrinterSettings({
       </div>
 
       {directMode ? (
-        <div className="mt-4 rounded-md border border-cyan-950 bg-neutral-950 p-4">
+        <div className="mt-4 rounded-md border border-line bg-canvas p-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p className="flex items-center gap-2 text-sm font-semibold text-neutral-200">
-                <PlugZap className="size-4 text-cyan-300" />
+              <p className="flex items-center gap-2 text-sm font-semibold text-ink">
+                <PlugZap className="size-4 text-neutral-700" />
                 Impresión directa
               </p>
-              <p className="mt-1 text-xs leading-5 text-neutral-500">
+              <p className="mt-1 text-xs leading-5 text-muted">
                 Requiere QZ Tray abierto en la computadora de la caja. La
                 primera conexión puede pedir confirmación de confianza.
               </p>
@@ -307,7 +307,7 @@ export default function ReceiptPrinterSettings({
               href="https://qz.io/download/"
               target="_blank"
               rel="noreferrer"
-              className="inline-flex h-9 items-center gap-2 rounded-md border border-neutral-700 px-3 text-xs font-semibold text-neutral-300 transition hover:border-neutral-400 hover:text-white"
+              className="inline-flex h-9 items-center gap-2 rounded-md border border-control px-3 text-xs font-semibold text-neutral-700 transition hover:border-neutral-700 hover:text-ink"
             >
               Descargar QZ Tray
               <ExternalLink className="size-3.5" />
@@ -315,13 +315,13 @@ export default function ReceiptPrinterSettings({
           </div>
 
           <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end">
-            <label className="block flex-1 text-sm font-medium text-neutral-300">
+            <label className="block flex-1 text-sm font-medium text-neutral-700">
               Impresora instalada
               <select
                 value={settings.printerName}
                 disabled={disabled || isLoadingPrinters}
                 onChange={(event) => update("printerName", event.target.value)}
-                className="mt-2 block h-11 w-full rounded-md border border-neutral-800 bg-neutral-900 px-3 text-sm text-neutral-200 disabled:opacity-60"
+                className="mt-2 block h-11 w-full rounded-md border border-line bg-white px-3 text-sm text-ink disabled:opacity-60"
               >
                 <option value="">Selecciona una impresora</option>
                 {settings.printerName &&
@@ -341,7 +341,7 @@ export default function ReceiptPrinterSettings({
               type="button"
               onClick={refreshPrinters}
               disabled={disabled || isLoadingPrinters}
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-md border border-neutral-700 px-4 text-sm font-semibold text-neutral-200 transition hover:border-neutral-400 disabled:opacity-50"
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-md border border-control px-4 text-sm font-semibold text-ink transition hover:border-neutral-700 disabled:opacity-50"
             >
               {isLoadingPrinters ? (
                 <Loader2 className="size-4 animate-spin" />
@@ -377,13 +377,13 @@ export default function ReceiptPrinterSettings({
           </div>
         </div>
       ) : (
-        <p className="mt-4 rounded-md border border-neutral-800 bg-neutral-950 px-3 py-3 text-sm leading-6 text-neutral-500">
+        <p className="mt-4 rounded-md border border-line bg-canvas px-3 py-3 text-sm leading-6 text-muted">
           El modo universal abre el diálogo de impresión del navegador. Allí
           eliges cualquier impresora instalada y sus preferencias de papel.
         </p>
       )}
 
-      <p className="mt-4 text-xs text-neutral-500">
+      <p className="mt-4 text-xs text-muted">
         El aviso “Este recibo no tiene valor legal” aparecerá en cada recibo.
       </p>
 
@@ -391,13 +391,13 @@ export default function ReceiptPrinterSettings({
         className={`mt-4 grid gap-4 ${directMode ? "md:grid-cols-[140px_1fr]" : "grid-cols-1"}`}
       >
         {directMode ? (
-          <label className="block text-sm font-medium text-neutral-300">
+          <label className="block text-sm font-medium text-neutral-700">
             Juegos impresos
             <select
               value={settings.copies}
               disabled={disabled}
               onChange={(event) => update("copies", event.target.value)}
-              className="mt-2 block h-11 w-full rounded-md border border-neutral-800 bg-neutral-950 px-3 text-sm text-neutral-200 disabled:opacity-60"
+              className="mt-2 block h-11 w-full rounded-md border border-line bg-canvas px-3 text-sm text-ink disabled:opacity-60"
             >
               <option value="1">1 juego: original + copia</option>
               <option value="2">2 juegos</option>
@@ -405,7 +405,7 @@ export default function ReceiptPrinterSettings({
             </select>
           </label>
         ) : null}
-        <label className="block text-sm font-medium text-neutral-300">
+        <label className="block text-sm font-medium text-neutral-700">
           Mensaje al pie
           <input
             type="text"
@@ -413,7 +413,7 @@ export default function ReceiptPrinterSettings({
             maxLength={160}
             disabled={disabled}
             onChange={(event) => update("footer", event.target.value)}
-            className="mt-2 block h-11 w-full rounded-md border border-neutral-800 bg-neutral-950 px-3 text-sm text-neutral-200 disabled:opacity-60"
+            className="mt-2 block h-11 w-full rounded-md border border-line bg-canvas px-3 text-sm text-ink disabled:opacity-60"
             placeholder="Gracias por su compra."
           />
         </label>
@@ -423,7 +423,7 @@ export default function ReceiptPrinterSettings({
         <button
           type="submit"
           disabled={disabled}
-          className="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-neutral-100 px-4 text-sm font-semibold text-neutral-950 transition hover:bg-white disabled:opacity-50"
+          className="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-ink px-4 text-sm font-semibold text-white transition hover:bg-neutral-800 disabled:opacity-50"
         >
           <Save className="size-4" />
           Guardar impresión
@@ -434,7 +434,7 @@ export default function ReceiptPrinterSettings({
           disabled={
             disabled || isTesting || (directMode && !settings.printerName)
           }
-          className="inline-flex h-11 items-center justify-center gap-2 rounded-md border border-neutral-700 px-4 text-sm font-semibold text-neutral-200 transition hover:border-neutral-400 disabled:opacity-50"
+          className="inline-flex h-11 items-center justify-center gap-2 rounded-md border border-control px-4 text-sm font-semibold text-ink transition hover:border-neutral-700 disabled:opacity-50"
         >
           {isTesting ? (
             <Loader2 className="size-4 animate-spin" />

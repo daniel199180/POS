@@ -105,22 +105,9 @@ const paymentIcons = {
   card: CreditCard,
 };
 
-const paymentToneClasses = {
-  cash: {
-    active:
-      "border-white bg-white text-neutral-950 shadow-[0_0_0_2px_rgba(255,255,255,0.28)]",
-    idle: "border-neutral-300 bg-white text-neutral-950 hover:border-white hover:bg-neutral-100",
-  },
-  qr: {
-    active:
-      "border-white bg-white text-neutral-950 shadow-[0_0_0_2px_rgba(255,255,255,0.28)]",
-    idle: "border-neutral-300 bg-white text-neutral-950 hover:border-white hover:bg-neutral-100",
-  },
-  card: {
-    active:
-      "border-white bg-white text-neutral-950 shadow-[0_0_0_2px_rgba(255,255,255,0.28)]",
-    idle: "border-neutral-300 bg-white text-neutral-950 hover:border-white hover:bg-neutral-100",
-  },
+const paymentTone = {
+  active: "border-ink bg-ink text-white",
+  idle: "border-control bg-white text-ink hover:border-ink hover:bg-subtle",
 };
 
 function money(value) {
@@ -1724,70 +1711,67 @@ export default function DashboardClient({
         src="/sounds/payment-success.mp3"
         preload="auto"
       />
-      <section className="pos-workspace mx-auto grid min-h-[calc(100dvh-72px)] w-full min-w-0 max-w-[1600px] gap-4 px-3 pt-3 pb-[calc(6rem+env(safe-area-inset-bottom))] sm:px-6 sm:pt-4 xl:h-[100dvh] xl:grid-cols-[minmax(0,1fr)_390px] xl:overflow-hidden xl:pb-4">
-        <div ref={catalogRef} tabIndex={-1} className="flex min-w-0 flex-col gap-4 outline-none xl:min-h-0">
+      <section className="pos-workspace grid min-h-[calc(100dvh-72px)] w-full min-w-0 gap-4 px-3 pb-[calc(6rem+env(safe-area-inset-bottom))] md:px-5 xl:h-[100dvh] xl:grid-cols-[minmax(0,1fr)_360px] xl:grid-rows-[auto_minmax(0,1fr)] xl:overflow-hidden xl:pb-5 2xl:grid-cols-[minmax(0,1fr)_390px]">
+        <header className="sie-top">
+          <div className="min-w-0 flex-1">
+            <h1>Punto de venta</h1>
+            <p className="truncate">
+              <span className="sr-only">Sesión de POS </span>
+              {user.name || user.email || "Usuario"}
+              <span className="hidden md:inline">
+                {" · "}
+                {profile?.role === "super_admin"
+                  ? "Super administrador · Todas las sucursales"
+                  : profile?.role === "admin"
+                    ? "Administrador"
+                    : "Cajero"}
+              </span>
+            </p>
+          </div>
+          <div className="w-full min-w-0 min-[480px]:w-48">
+            <select
+              aria-label="Sucursal"
+              disabled={isCreatingPaymentLink}
+              value={selectedBranchId}
+              onChange={(event) => setSelectedBranchId(event.target.value)}
+              className="h-11 w-full rounded-md border border-control bg-white px-3 text-sm font-medium text-ink transition outline-none focus:border-ink"
+            >
+              {catalog.branches.map((branch) => (
+                <option key={branch.id} value={branch.id}>
+                  {branch.name}
+                </option>
+              ))}
+            </select>
+          </div>
+          <button
+            type="button"
+            onClick={openCustomerDisplay}
+            disabled={!displaySessionId}
+            className="hidden h-11 shrink-0 items-center justify-center gap-2 rounded-md border border-line bg-white px-4 text-sm font-semibold text-ink transition hover:border-neutral-500 hover:text-ink disabled:cursor-not-allowed disabled:opacity-50 md:inline-flex"
+            title="Abrir pantalla cliente"
+          >
+            <Monitor className="size-4" />
+            Pantalla cliente
+            <ExternalLink className="size-4 text-muted" />
+          </button>
+        </header>
+        <div ref={catalogRef} tabIndex={-1} className="flex min-w-0 scroll-mt-20 flex-col gap-4 outline-none xl:min-h-0">
           {catalogError ? (
-            <div className="rounded-md border border-red-900 bg-red-950 px-4 py-3 text-sm text-red-200">
+            <div className="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
               {catalogError}
             </div>
           ) : null}
 
           {activePosTab === "products" && productsError ? (
-            <div className="rounded-md border border-red-900 bg-red-950 px-4 py-3 text-sm text-red-200">
+            <div className="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
               {productsError}
             </div>
           ) : null}
 
-          <div className="shrink-0 space-y-3 border-b border-neutral-800 pb-4">
-            <div className="grid w-full min-w-0 gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] xl:flex xl:items-center">
-              <div className="min-w-0 xl:w-48 xl:shrink-0">
-                <select
-                  aria-label="Sucursal"
-                  disabled={isCreatingPaymentLink}
-                  value={selectedBranchId}
-                  onChange={(event) => setSelectedBranchId(event.target.value)}
-                  className="h-12 w-full rounded-md border border-neutral-800 bg-neutral-900 px-3 text-sm font-medium text-neutral-100 transition outline-none focus:border-neutral-300"
-                >
-                  {catalog.branches.map((branch) => (
-                    <option key={branch.id} value={branch.id}>
-                      {branch.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="min-w-0 flex-1 rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 md:px-4">
-                <p className="hidden text-[10px] font-medium tracking-[0.16em] text-neutral-600 uppercase md:block">
-                  Sesión de POS
-                </p>
-                <p className="truncate text-sm font-semibold text-neutral-200">
-                  {user.name || user.email || "Usuario"}
-                </p>
-                <p className="mt-0.5 hidden text-xs text-emerald-300 md:block">
-                  {profile?.role === "super_admin"
-                    ? "Super administrador · Todas las sucursales"
-                    : profile?.role === "admin"
-                      ? "Administrador"
-                      : "Cajero"}
-                </p>
-              </div>
-
-              <button
-                type="button"
-                onClick={openCustomerDisplay}
-                disabled={!displaySessionId}
-                className="hidden h-11 shrink-0 items-center justify-center gap-2 rounded-md border border-neutral-800 bg-neutral-900 px-4 text-sm font-semibold text-neutral-200 transition hover:border-neutral-500 hover:text-white disabled:cursor-not-allowed disabled:opacity-50 md:col-span-2 md:inline-flex xl:h-12"
-                title="Abrir pantalla cliente"
-              >
-                <Monitor className="size-4" />
-                Pantalla cliente
-                <ExternalLink className="size-4 text-neutral-500" />
-              </button>
-            </div>
-
+          <div className="pos-tab-bar shrink-0">
             <div
               aria-label="Secciones del punto de venta"
-              className="pos-tabs grid w-full min-w-0 grid-cols-3 gap-1 rounded-md border border-neutral-800 bg-neutral-900 p-1 md:flex md:overflow-x-auto xl:flex-wrap"
+              className="pos-tabs grid w-full min-w-0 grid-cols-3 gap-1 rounded-card border border-line bg-white p-1"
               role="tablist"
             >
               {enabledPosTabs.products ? (
@@ -1795,10 +1779,10 @@ export default function DashboardClient({
                   aria-label="Productos"
                   title="Productos"
                   aria-selected={activePosTab === "products"}
-                  className={`inline-flex h-9 items-center gap-2 rounded px-3 text-sm font-semibold transition ${
+                  className={`inline-flex h-9 items-center gap-2 rounded-md px-3 text-sm font-medium transition ${
                     activePosTab === "products"
-                      ? "bg-emerald-400 text-emerald-950"
-                      : "text-neutral-400 hover:bg-neutral-800 hover:text-neutral-100"
+                      ? "bg-ink text-white"
+                      : "text-neutral-600 hover:bg-subtle hover:text-ink"
                   }`}
                   onClick={() => setActivePosTab("products")}
                   role="tab"
@@ -1813,10 +1797,10 @@ export default function DashboardClient({
                   aria-label="Mensualidades"
                   title="Mensualidades"
                   aria-selected={activePosTab === "monthly"}
-                  className={`inline-flex h-9 items-center gap-2 rounded px-3 text-sm font-semibold transition ${
+                  className={`inline-flex h-9 items-center gap-2 rounded-md px-3 text-sm font-medium transition ${
                     activePosTab === "monthly"
-                      ? "bg-cyan-400 text-cyan-950"
-                      : "text-neutral-400 hover:bg-neutral-800 hover:text-neutral-100"
+                      ? "bg-ink text-white"
+                      : "text-neutral-600 hover:bg-subtle hover:text-ink"
                   }`}
                   onClick={() => setActivePosTab("monthly")}
                   role="tab"
@@ -1835,7 +1819,7 @@ export default function DashboardClient({
                   title="Cobro personalizado"
                   aria-selected={activePosTab === "custom"}
                   onClick={() => setActivePosTab("custom")}
-                  className={`inline-flex h-9 items-center gap-2 rounded px-3 text-sm font-semibold transition ${activePosTab === "custom" ? "bg-neutral-100 text-neutral-950" : "text-neutral-400 hover:bg-neutral-800 hover:text-neutral-100"}`}
+                  className={`inline-flex h-9 items-center gap-2 rounded-md px-3 text-sm font-medium transition ${activePosTab === "custom" ? "bg-ink text-white" : "text-neutral-600 hover:bg-subtle hover:text-ink"}`}
                 >
                   <Plus className="size-4" />
                   <span className="md:hidden">Cobro</span>
@@ -1847,10 +1831,10 @@ export default function DashboardClient({
                   aria-label="QR estático"
                   title="QR estático"
                   aria-selected={activePosTab === "staticQr"}
-                  className={`inline-flex h-9 items-center gap-2 rounded px-3 text-sm font-semibold transition ${
+                  className={`inline-flex h-9 items-center gap-2 rounded-md px-3 text-sm font-medium transition ${
                     activePosTab === "staticQr"
-                      ? "bg-violet-400 text-violet-950"
-                      : "text-neutral-400 hover:bg-neutral-800 hover:text-neutral-100"
+                      ? "bg-ink text-white"
+                      : "text-neutral-600 hover:bg-subtle hover:text-ink"
                   }`}
                   onClick={() => setActivePosTab("staticQr")}
                   role="tab"
@@ -1865,10 +1849,10 @@ export default function DashboardClient({
                   aria-label="Cobro por enlace"
                   title="Cobro por enlace"
                   aria-selected={activePosTab === "links"}
-                  className={`inline-flex h-9 items-center gap-2 rounded px-3 text-sm font-semibold transition ${
+                  className={`inline-flex h-9 items-center gap-2 rounded-md px-3 text-sm font-medium transition ${
                     activePosTab === "links"
-                      ? "bg-amber-300 text-amber-950"
-                      : "text-neutral-400 hover:bg-neutral-800 hover:text-neutral-100"
+                      ? "bg-ink text-white"
+                      : "text-neutral-600 hover:bg-subtle hover:text-ink"
                   }`}
                   onClick={() => setActivePosTab("links")}
                   role="tab"
@@ -1884,10 +1868,10 @@ export default function DashboardClient({
                   aria-label="Ventas del día"
                   title="Ventas del día"
                   aria-selected={activePosTab === "daily"}
-                  className={`inline-flex h-9 items-center gap-2 rounded px-3 text-sm font-semibold transition ${
+                  className={`inline-flex h-9 items-center gap-2 rounded-md px-3 text-sm font-medium transition ${
                     activePosTab === "daily"
-                      ? "bg-violet-400 text-violet-950"
-                      : "text-neutral-400 hover:bg-neutral-800 hover:text-neutral-100"
+                      ? "bg-ink text-white"
+                      : "text-neutral-600 hover:bg-subtle hover:text-ink"
                   }`}
                   onClick={() => {
                     setActivePosTab("daily");
@@ -1904,11 +1888,11 @@ export default function DashboardClient({
             </div>
           </div>
 
-          <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-md border border-neutral-800 bg-neutral-900">
+          <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-card border border-line bg-white">
             {enabledPosTabs.custom && activePosTab === "custom" ? (
-              <div className="shrink-0 border-b border-emerald-900 bg-emerald-950/25 px-4 py-3">
+              <div className="shrink-0 border-b border-line bg-white px-4 py-3">
                 <div className="grid min-w-0 gap-3 sm:grid-cols-[minmax(0,1fr)_150px] xl:grid-cols-[minmax(0,1fr)_130px_auto] xl:items-end">
-                  <label className="text-xs font-medium text-neutral-400">
+                  <label className="text-xs font-medium text-neutral-600">
                     Cobro personalizado
                     <input
                       value={customChargeName}
@@ -1917,10 +1901,10 @@ export default function DashboardClient({
                         setCustomChargeError("");
                       }}
                       placeholder="Nombre del cobro"
-                      className="mt-1 h-11 w-full rounded-md border border-neutral-800 bg-neutral-900 px-3 text-sm text-neutral-100 transition outline-none placeholder:text-neutral-600 focus:border-neutral-300"
+                      className="mt-1 h-11 w-full rounded-md border border-line bg-white px-3 text-sm text-ink transition outline-none placeholder:text-muted focus:border-ink"
                     />
                   </label>
-                  <label className="text-xs font-medium text-neutral-400">
+                  <label className="text-xs font-medium text-neutral-600">
                     Precio
                     <input
                       value={customChargePrice}
@@ -1937,20 +1921,20 @@ export default function DashboardClient({
                       min="0"
                       step="0.01"
                       placeholder="0.00"
-                      className="mt-1 h-11 w-full rounded-md border border-neutral-800 bg-neutral-900 px-3 text-sm text-neutral-100 transition outline-none placeholder:text-neutral-600 focus:border-neutral-300"
+                      className="mt-1 h-11 w-full rounded-md border border-line bg-white px-3 text-sm text-ink transition outline-none placeholder:text-muted focus:border-ink"
                     />
                   </label>
                   <button
                     type="button"
                     onClick={addCustomChargeToCart}
-                    className="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-emerald-400 px-4 text-sm font-semibold text-emerald-950 transition hover:bg-emerald-300"
+                    className="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-ink px-4 text-sm font-semibold text-white transition hover:bg-neutral-800"
                   >
                     <Plus className="size-4" />
                     Agregar cobro
                   </button>
                 </div>
                 {customChargeError ? (
-                  <p className="mt-2 text-sm text-red-300">
+                  <p className="mt-2 text-sm text-red-700">
                     {customChargeError}
                   </p>
                 ) : null}
@@ -1964,7 +1948,7 @@ export default function DashboardClient({
                     onClick={() => setIsProductPickerOpen(true)}
                     aria-haspopup="dialog"
                     aria-expanded={isProductPickerOpen}
-                    className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-emerald-400 px-4 text-sm font-semibold text-emerald-950 hover:bg-emerald-300"
+                    className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-ink px-4 text-sm font-semibold text-white hover:bg-neutral-800"
                   >
                     <Plus className="size-5" />
                     Agregar producto
@@ -1983,22 +1967,22 @@ export default function DashboardClient({
                     });
                   }}
                 >
-                  <div className="shrink-0 border-b border-emerald-900 bg-emerald-950/25 p-3">
+                  <div className="shrink-0 border-b border-line bg-white p-3">
                     <div className="relative">
-                      <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-emerald-400" />
+                      <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted" />
                       <input
                         value={searchTerm}
                         onChange={(event) => setSearchTerm(event.target.value)}
                         autoComplete="off"
                         placeholder="Buscar producto por SKU, codigo o nombre"
                         aria-label="Buscar productos"
-                        className="h-10 w-full rounded-md border border-emerald-900 bg-neutral-950 px-10 pr-11 text-sm text-neutral-100 outline-none placeholder:text-neutral-600 focus:border-emerald-400"
+                        className="h-10 w-full rounded-md border border-control bg-white px-10 pr-11 text-sm text-ink outline-none placeholder:text-muted focus:border-ink"
                       />
                       {searchTerm ? (
                         <button
                           type="button"
                           onClick={() => setSearchTerm("")}
-                          className="absolute top-1/2 right-2 grid size-7 -translate-y-1/2 place-items-center rounded text-neutral-400 hover:bg-neutral-800 hover:text-white"
+                          className="absolute top-1/2 right-2 grid size-7 -translate-y-1/2 place-items-center rounded text-neutral-600 hover:bg-subtle hover:text-ink"
                           aria-label="Limpiar busqueda de productos"
                         >
                           <X className="size-4" />
@@ -2008,12 +1992,12 @@ export default function DashboardClient({
                   </div>
                   <div className="min-h-0 min-w-0 flex-1">
                     <div className="flex h-full min-w-0 flex-col">
-                      <div className="hidden grid-cols-[minmax(0,1fr)_90px_95px_60px_100px] border-b border-emerald-900 bg-emerald-950/45 px-4 py-3 text-xs font-medium text-emerald-300 uppercase xl:grid">
+                      <div className="record-heading hidden grid-cols-[minmax(0,1fr)_90px_95px_60px_100px] border-b border-line bg-white px-4 py-3 text-xs font-medium text-muted uppercase xl:grid">
                         <span>Producto</span>
                         <span>SKU</span>
                         <span>Precio</span>
                         <span>Stock</span>
-                        <span className="text-right">Accion</span>
+                        <span className="text-right">Acción</span>
                       </div>
 
                       <div
@@ -2028,33 +2012,33 @@ export default function DashboardClient({
                           return (
                             <div
                               key={product.id}
-                              className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto_44px] items-center gap-x-2 gap-y-1 border-b border-emerald-950 px-3 py-2 text-sm last:border-b-0 hover:bg-emerald-950/35 xl:grid-cols-[minmax(0,1fr)_90px_95px_60px_100px] xl:gap-0 xl:px-4 xl:py-3"
+                              className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto_44px] items-center gap-x-2 gap-y-1 border-b border-line px-3 py-2 text-sm last:border-b-0 hover:bg-subtle xl:grid-cols-[minmax(0,1fr)_90px_95px_60px_100px] xl:gap-0 xl:px-4 xl:py-3"
                             >
                               <div className="col-span-2 min-w-0 xl:col-span-1">
-                                <p className="font-medium text-neutral-100">
+                                <p className="font-medium text-ink">
                                   {product.name}
                                 </p>
-                                <p className={`${product.barcode ? "" : "hidden xl:block"} mt-1 truncate text-xs text-neutral-500`}>
-                                  {product.barcode || "Sin codigo"}
+                                <p className={`${product.barcode ? "" : "hidden xl:block"} mt-1 truncate text-xs text-muted`}>
+                                  {product.barcode || "Sin código"}
                                 </p>
                               </div>
-                              <span className="col-start-1 row-start-2 flex min-w-0 flex-wrap gap-x-2 text-[11px] font-medium text-neutral-400 xl:col-auto xl:row-auto xl:block xl:text-sm xl:text-neutral-300">
+                              <span className="col-start-1 row-start-2 flex min-w-0 flex-wrap gap-x-2 text-[11px] font-medium text-neutral-600 xl:col-auto xl:row-auto xl:block xl:text-sm xl:text-neutral-700">
                                 <span>{product.sku}</span>
                                 <span className="xl:hidden">Stock: {stock}</span>
                               </span>
                               <span className="col-start-2 row-start-2 text-right font-semibold xl:col-auto xl:row-auto xl:text-left">
                                 {money(product.price)}
                               </span>
-                              <span className="hidden text-neutral-300 xl:inline">{stock}</span>
+                              <span className="hidden text-neutral-700 xl:inline">{stock}</span>
                               <div className="col-start-3 row-span-2 row-start-1 flex justify-end xl:col-auto xl:row-auto xl:row-span-1">
                                 <button
                                   type="button"
                                   onClick={() => addToCart(product)}
                                   aria-label={`Agregar ${product.name}`}
                                   title={`Agregar ${product.name}`}
-                                  className="group grid size-11 shrink-0 place-items-center rounded-md text-sm font-semibold text-emerald-950 focus-visible:outline-2 focus-visible:outline-emerald-400 xl:h-9 xl:w-auto"
+                                  className="group grid size-11 shrink-0 place-items-center rounded-md text-sm font-semibold text-ink focus-visible:outline-2 focus-visible:outline-ink xl:h-9 xl:w-auto"
                                 >
-                                  <span className="inline-flex size-8 items-center justify-center gap-1.5 rounded-md bg-emerald-400 transition group-hover:bg-emerald-300 xl:h-9 xl:w-auto xl:px-3">
+                                  <span className="inline-flex size-8 items-center justify-center gap-1.5 rounded-md bg-ink text-white transition group-hover:bg-neutral-800 xl:h-9 xl:w-auto xl:px-3">
                                     <Plus className="size-4" />
                                     <span className="hidden xl:inline">Agregar</span>
                                   </span>
@@ -2065,25 +2049,25 @@ export default function DashboardClient({
                         })}
 
                         {products.length === 0 && !isLoadingProducts ? (
-                          <div className="px-4 py-12 text-center text-sm text-neutral-500">
+                          <div className="px-4 py-12 text-center text-sm text-muted">
                             No hay productos para esta busqueda.
                           </div>
                         ) : null}
 
                         {isLoadingProducts ? (
-                          <div className="px-4 py-5 text-center text-sm text-neutral-500">
+                          <div className="px-4 py-5 text-center text-sm text-muted">
                             Cargando productos...
                           </div>
                         ) : null}
 
                         {hasMoreProducts && !isLoadingProducts ? (
-                          <button type="button" onClick={() => loadProductsPage()} className="m-3 min-h-11 rounded-md border border-neutral-700 px-4 text-sm font-semibold text-neutral-200">
+                          <button type="button" onClick={() => loadProductsPage()} className="m-3 min-h-11 rounded-md border border-control px-4 text-sm font-semibold text-ink">
                             Cargar más productos
                           </button>
                         ) : null}
 
                         {!hasMoreProducts && products.length > 0 ? (
-                          <div className="px-4 py-4 text-center text-xs text-neutral-600">
+                          <div className="px-4 py-4 text-center text-xs text-muted">
                             Fin del listado
                           </div>
                         ) : null}
@@ -2135,12 +2119,12 @@ export default function DashboardClient({
             ) : null}
             {enabledPosTabs.daily && activePosTab === "daily" ? (
               <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-                <div className="flex shrink-0 flex-col gap-3 border-b border-violet-900 bg-violet-950/25 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex shrink-0 flex-col gap-3 border-b border-line bg-subtle px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
                   <div>
-                    <p className="text-sm font-semibold text-neutral-100">
+                    <p className="text-sm font-semibold text-ink">
                       Registro de ventas del dia
                     </p>
-                    <p className="mt-1 text-xs text-neutral-500">
+                    <p className="mt-1 text-xs text-muted">
                       {selectedBranch?.name || "Sucursal"} ·{" "}
                       {formatReportDate(dailyIncome.date)} ·{" "}
                       {user.name || user.email}
@@ -2155,7 +2139,7 @@ export default function DashboardClient({
                         isDownloadingDailyIncome ||
                         isLoadingDailyIncome
                       }
-                      className="inline-flex h-9 items-center justify-center gap-2 rounded-md border border-neutral-700 bg-neutral-950 px-3 text-sm font-semibold text-neutral-200 transition hover:border-neutral-500 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+                      className="inline-flex h-9 items-center justify-center gap-2 rounded-md border border-control bg-canvas px-3 text-sm font-semibold text-ink transition hover:border-neutral-500 hover:text-ink disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       {isDownloadingDailyIncome ? (
                         <Loader2 className="size-4 animate-spin" />
@@ -2170,7 +2154,7 @@ export default function DashboardClient({
                         loadDailyIncome({ branchId: selectedBranchId })
                       }
                       disabled={isLoadingDailyIncome || !selectedBranchId}
-                      className="inline-flex h-9 items-center justify-center gap-2 rounded-md border border-violet-800 bg-violet-950 px-3 text-sm font-semibold text-violet-100 transition hover:border-violet-500 hover:bg-violet-900 disabled:cursor-not-allowed disabled:opacity-50"
+                      className="inline-flex h-9 items-center justify-center gap-2 rounded-md border border-line bg-subtle px-3 text-sm font-semibold text-neutral-700 transition hover:border-line hover:bg-neutral-200 disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       <RotateCcw
                         className={`size-4 ${
@@ -2184,40 +2168,40 @@ export default function DashboardClient({
 
                 <div className="min-h-0 flex-1 overflow-y-auto p-3">
                   <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 xl:grid-cols-8">
-                    <div className="rounded-md border border-violet-800 bg-violet-950/30 px-3 py-2">
-                      <p className="text-[11px] font-medium text-violet-200">
+                    <div className="rounded-md border border-line bg-subtle px-3 py-2">
+                      <p className="text-[11px] font-medium text-neutral-700">
                         Total ingresado
                       </p>
                       <p className="mt-0.5 text-base font-semibold">
                         {isLoadingDailyIncome ? "..." : money(dailyTotal)}
                       </p>
                     </div>
-                    <div className="rounded-md border border-violet-800 bg-violet-950/30 px-3 py-2">
-                      <p className="text-[11px] font-medium text-violet-200">
+                    <div className="rounded-md border border-line bg-subtle px-3 py-2">
+                      <p className="text-[11px] font-medium text-neutral-700">
                         Ventas registradas
                       </p>
                       <p className="mt-0.5 text-base font-semibold">
                         {isLoadingDailyIncome ? "..." : dailySalesCount}
                       </p>
                     </div>
-                    <div className="rounded-md border border-neutral-800 bg-neutral-950 px-3 py-2">
-                      <p className="text-[11px] font-medium text-neutral-500">
+                    <div className="rounded-md border border-line bg-canvas px-3 py-2">
+                      <p className="text-[11px] font-medium text-muted">
                         Efectivo a entregar
                       </p>
                       <p className="mt-0.5 text-base font-semibold">
                         {isLoadingDailyIncome ? "..." : money(dailyCashTotal)}
                       </p>
                     </div>
-                    <div className="rounded-md border border-neutral-800 bg-neutral-950 px-3 py-2">
-                      <p className="text-[11px] font-medium text-neutral-500">
+                    <div className="rounded-md border border-line bg-canvas px-3 py-2">
+                      <p className="text-[11px] font-medium text-muted">
                         Cobros por QR
                       </p>
                       <p className="mt-0.5 text-base font-semibold">
                         {isLoadingDailyIncome ? "..." : money(dailyQrTotal)}
                       </p>
                     </div>
-                    <div className="rounded-md border border-emerald-800 bg-emerald-950/30 px-3 py-2">
-                      <p className="text-[11px] font-medium text-emerald-300">
+                    <div className="rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2">
+                      <p className="text-[11px] font-medium text-emerald-700">
                         Productos
                       </p>
                       <p className="mt-0.5 text-base font-semibold">
@@ -2226,8 +2210,8 @@ export default function DashboardClient({
                           : money(dailyProductsIncome)}
                       </p>
                     </div>
-                    <div className="rounded-md border border-cyan-800 bg-cyan-950/30 px-3 py-2">
-                      <p className="text-[11px] font-medium text-cyan-300">
+                    <div className="rounded-md border border-line bg-subtle px-3 py-2">
+                      <p className="text-[11px] font-medium text-neutral-700">
                         Mensualidades
                       </p>
                       <p className="mt-0.5 text-base font-semibold">
@@ -2236,8 +2220,8 @@ export default function DashboardClient({
                           : money(dailyMonthlyIncome)}
                       </p>
                     </div>
-                    <div className="rounded-md border border-violet-800 bg-violet-950/30 px-3 py-2">
-                      <p className="text-[11px] font-medium text-violet-300">
+                    <div className="rounded-md border border-line bg-subtle px-3 py-2">
+                      <p className="text-[11px] font-medium text-neutral-700">
                         Personalizados
                       </p>
                       <p className="mt-0.5 text-base font-semibold">
@@ -2246,8 +2230,8 @@ export default function DashboardClient({
                           : money(dailyCustomIncome)}
                       </p>
                     </div>
-                    <div className="rounded-md border border-amber-800 bg-amber-950/30 px-3 py-2">
-                      <p className="text-[11px] font-medium text-amber-300">
+                    <div className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2">
+                      <p className="text-[11px] font-medium text-amber-700">
                         Por enlace
                       </p>
                       <p className="mt-0.5 text-base font-semibold">
@@ -2259,28 +2243,28 @@ export default function DashboardClient({
                   </div>
 
                   <div className="mt-3 flex items-center justify-between gap-3">
-                    <h2 className="text-sm font-semibold text-neutral-100">
+                    <h2 className="text-sm font-semibold text-ink">
                       Detalle de ventas
                     </h2>
-                    <span className="rounded-md border border-neutral-800 bg-neutral-950 px-2 py-1 text-xs font-medium text-neutral-400">
+                    <span className="rounded-md border border-line bg-canvas px-2 py-1 text-xs font-medium text-neutral-600">
                       {dailySales.length} registros
                     </span>
                   </div>
 
                   {dailyIncomeError ? (
-                    <p className="mt-3 rounded-md border border-red-900 bg-red-950 px-3 py-2 text-sm text-red-200">
+                    <p className="mt-3 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
                       {dailyIncomeError}
                     </p>
                   ) : null}
 
                   {isLoadingDailyIncome ? (
-                    <div className="py-10 text-center text-sm text-neutral-500">
+                    <div className="py-10 text-center text-sm text-muted">
                       Cargando ventas del dia...
                     </div>
                   ) : null}
 
                   {!isLoadingDailyIncome && dailySales.length === 0 ? (
-                    <div className="mt-3 rounded-md border border-dashed border-neutral-800 px-4 py-10 text-center text-sm text-neutral-500">
+                    <div className="mt-3 rounded-md border border-dashed border-line px-4 py-10 text-center text-sm text-muted">
                       Aun no registraste ventas en esta sucursal hoy.
                     </div>
                   ) : null}
@@ -2295,32 +2279,32 @@ export default function DashboardClient({
                       return (
                         <article
                           key={sale.id}
-                          className="overflow-hidden rounded-md border border-neutral-800 bg-neutral-950"
+                          className="overflow-hidden rounded-md border border-line bg-canvas"
                         >
-                          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-800 px-3 py-2">
+                          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-3 py-2">
                             <div>
-                              <p className="text-sm font-semibold text-neutral-100">
+                              <p className="text-sm font-semibold text-ink">
                                 {sale.saleNumber}
                               </p>
-                              <p className="mt-0.5 text-xs text-neutral-500">
+                              <p className="mt-0.5 text-xs text-muted">
                                 {formatSaleTime(sale.completedAt)} ·{" "}
                                 {sale.paymentMethodLabel ||
                                   sale.paymentMethodType ||
                                   "Metodo no indicado"}
                               </p>
-                              <p className="mt-1 text-[11px] font-medium text-amber-300">
+                              <p className="mt-1 text-[11px] font-medium text-amber-700">
                                 Origen: {sale.origin?.label || "POS directo"}
                               </p>
                             </div>
                             <div className="text-right">
-                              <p className="text-sm font-semibold text-neutral-100">
+                              <p className="text-sm font-semibold text-ink">
                                 {money(sale.total)}
                               </p>
                               <p
                                 className={`mt-0.5 text-xs font-medium ${
                                   isCashSale
-                                    ? "text-emerald-300"
-                                    : "text-cyan-300"
+                                    ? "text-emerald-700"
+                                    : "text-neutral-700"
                                 }`}
                               >
                                 {isCashSale ? "Efectivo" : "Pago digital"}
@@ -2337,15 +2321,15 @@ export default function DashboardClient({
                                   key={item.id}
                                   className={`flex items-center justify-between gap-3 rounded-md border px-2 py-1.5 ${
                                     monthlyItem
-                                      ? "border-cyan-800 bg-cyan-950/30"
-                                      : "border-emerald-800 bg-emerald-950/30"
+                                      ? "border-line bg-subtle"
+                                      : "border-emerald-200 bg-emerald-50"
                                   }`}
                                 >
                                   <div className="min-w-0">
-                                    <p className="truncate text-[13px] font-medium text-neutral-100">
+                                    <p className="truncate text-[13px] font-medium text-ink">
                                       {item.productName}
                                     </p>
-                                    <p className="mt-0.5 text-[11px] text-neutral-500">
+                                    <p className="mt-0.5 text-[11px] text-muted">
                                       {monthlyItem
                                         ? "Mensualidad"
                                         : item.productSku || "Producto"}{" "}
@@ -2353,7 +2337,7 @@ export default function DashboardClient({
                                       {item.quantity} x {money(item.unitPrice)}
                                     </p>
                                   </div>
-                                  <p className="shrink-0 text-[13px] font-semibold text-neutral-100">
+                                  <p className="shrink-0 text-[13px] font-semibold text-ink">
                                     {money(item.subtotal)}
                                   </p>
                                 </div>
@@ -2361,28 +2345,28 @@ export default function DashboardClient({
                             })}
 
                             {saleItems.length === 0 ? (
-                              <p className="px-1 py-2 text-sm text-neutral-500">
+                              <p className="px-1 py-2 text-sm text-muted">
                                 Esta venta no tiene detalle de items disponible.
                               </p>
                             ) : null}
                             {sale.notes ? (
-                              <p className="rounded-md border border-amber-900 bg-amber-950/25 px-2 py-1.5 text-xs text-amber-100">
+                              <p className="rounded-md border border-amber-200 bg-amber-50 px-2 py-1.5 text-xs text-amber-800">
                                 Nota: {sale.notes}
                               </p>
                             ) : null}
                           </div>
 
                           {isCashSale ? (
-                            <div className="grid grid-cols-2 gap-3 border-t border-neutral-800 px-3 py-2 text-xs">
-                              <p className="text-neutral-500">
+                            <div className="grid grid-cols-2 gap-3 border-t border-line px-3 py-2 text-xs">
+                              <p className="text-muted">
                                 Recibido{" "}
-                                <span className="ml-1 font-semibold text-neutral-200">
+                                <span className="ml-1 font-semibold text-ink">
                                   {money(sale.amountPaid)}
                                 </span>
                               </p>
-                              <p className="text-right text-neutral-500">
+                              <p className="text-right text-muted">
                                 Cambio{" "}
-                                <span className="ml-1 font-semibold text-neutral-200">
+                                <span className="ml-1 font-semibold text-ink">
                                   {money(sale.change)}
                                 </span>
                               </p>
@@ -2398,30 +2382,30 @@ export default function DashboardClient({
           </div>
 
           <div
-            className={`shrink-0 rounded-md border border-neutral-800 bg-neutral-900 p-4 ${
+            className={`shrink-0 rounded-card border border-line bg-white p-4 ${
               activePosTab === "daily" ? "hidden" : "hidden md:block"
             }`}
           >
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="grid min-w-0 flex-1 grid-cols-3 gap-2">
-                <div className="rounded-md border border-violet-800 bg-violet-950/30 px-3 py-2">
-                  <p className="text-[11px] font-medium text-violet-200">
+                <div className="rounded-md border border-line bg-subtle px-3 py-2">
+                  <p className="text-[11px] font-medium text-neutral-700">
                     Ingresos totales
                   </p>
                   <p className="mt-0.5 text-base font-semibold">
                     {isLoadingDailyIncome ? "..." : money(dailyTotal)}
                   </p>
                 </div>
-                <div className="rounded-md border border-neutral-800 bg-neutral-950 px-3 py-2">
-                  <p className="text-[11px] font-medium text-neutral-500">
+                <div className="rounded-md border border-line bg-canvas px-3 py-2">
+                  <p className="text-[11px] font-medium text-muted">
                     Efectivo
                   </p>
                   <p className="mt-0.5 text-base font-semibold">
                     {isLoadingDailyIncome ? "..." : money(dailyCashTotal)}
                   </p>
                 </div>
-                <div className="rounded-md border border-neutral-800 bg-neutral-950 px-3 py-2">
-                  <p className="text-[11px] font-medium text-neutral-500">QR</p>
+                <div className="rounded-md border border-line bg-canvas px-3 py-2">
+                  <p className="text-[11px] font-medium text-muted">QR</p>
                   <p className="mt-0.5 text-base font-semibold">
                     {isLoadingDailyIncome ? "..." : money(dailyQrTotal)}
                   </p>
@@ -2429,8 +2413,8 @@ export default function DashboardClient({
               </div>
 
               <div className="flex shrink-0 items-center gap-2">
-                <div className="inline-flex h-10 items-center gap-2 rounded-md border border-neutral-800 bg-neutral-950 px-3 text-sm font-semibold text-neutral-300">
-                  <Clock3 className="size-4 text-violet-300" />
+                <div className="inline-flex h-10 items-center gap-2 rounded-md border border-line bg-canvas px-3 text-sm font-semibold text-neutral-700">
+                  <Clock3 className="size-4 text-neutral-700" />
                   <span className="tabular-nums">{clockLabel}</span>
                 </div>
                 <button
@@ -2441,7 +2425,7 @@ export default function DashboardClient({
                     isDownloadingDailyIncome ||
                     isLoadingDailyIncome
                   }
-                  className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-md border border-neutral-700 bg-neutral-950 px-4 text-sm font-semibold text-neutral-100 transition hover:border-neutral-400 disabled:cursor-not-allowed disabled:border-neutral-800 disabled:text-neutral-600"
+                  className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-md border border-control bg-canvas px-4 text-sm font-semibold text-ink transition hover:border-neutral-700 disabled:cursor-not-allowed disabled:border-line disabled:text-muted"
                 >
                   {isDownloadingDailyIncome ? (
                     <Loader2 className="size-4 animate-spin" />
@@ -2454,16 +2438,16 @@ export default function DashboardClient({
             </div>
 
             {dailyIncomeError ? (
-              <p className="mt-3 rounded-md border border-red-900 bg-red-950 px-3 py-2 text-sm text-red-200">
+              <p className="mt-3 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
                 {dailyIncomeError}
               </p>
             ) : null}
           </div>
         </div>
 
-        <aside ref={checkoutRef} tabIndex={-1} aria-label="Carrito y cobro" className="flex min-w-0 scroll-mt-20 flex-col overflow-hidden rounded-md border border-neutral-800 bg-neutral-900 outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 xl:min-h-0">
-          <div className="flex items-center justify-between gap-3 border-b border-neutral-800 p-4">
-            <h2 className="font-semibold">Carrito <span className="text-neutral-400">({cart.reduce((count, item) => count + item.quantity, 0)})</span></h2>
+        <aside ref={checkoutRef} tabIndex={-1} aria-label="Carrito y cobro" className="flex min-w-0 scroll-mt-20 flex-col overflow-hidden rounded-card border border-line bg-white outline-none focus-visible:ring-2 focus-visible:ring-ink xl:min-h-0">
+          <div className="flex items-center justify-between gap-3 border-b border-line p-4">
+            <h2 className="font-semibold">Carrito <span className="text-neutral-600">({cart.reduce((count, item) => count + item.quantity, 0)})</span></h2>
             <button type="button" onClick={() => {
               if (enabledPosTabs.products && window.matchMedia("(max-width: 767px)").matches) {
                 setActivePosTab("products");
@@ -2472,11 +2456,12 @@ export default function DashboardClient({
                 catalogRef.current?.focus();
                 catalogRef.current?.scrollIntoView({ block: "start" });
               }
-            }} className="min-h-11 rounded-md border border-neutral-700 px-3 text-sm xl:hidden">Seguir agregando</button>
+            }} className="min-h-11 rounded-md border border-control px-3 text-sm xl:hidden">Seguir agregando</button>
           </div>
           <div className="max-h-[45dvh] min-h-0 flex-1 space-y-3 overflow-y-auto p-4 xl:max-h-none">
             {cart.length === 0 ? (
-              <p className="py-10 text-center text-sm text-neutral-500">
+              <p className="flex flex-col items-center gap-3 py-10 text-center text-sm text-muted">
+                <ShoppingCart className="size-7 text-neutral-400" strokeWidth={1.5} />
                 Sin productos
               </p>
             ) : null}
@@ -2486,14 +2471,14 @@ export default function DashboardClient({
                 key={item.id}
                 className={`rounded-md border p-3 ${
                   item.institutePayment
-                    ? "border-cyan-800 bg-cyan-950/30"
-                    : "border-emerald-800 bg-emerald-950/30"
+                    ? "border-line bg-subtle"
+                    : "border-line bg-white"
                 }`}
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <p className="text-sm font-medium">{item.name}</p>
-                    <p className="mt-1 text-xs text-neutral-500">
+                    <p className="mt-1 text-xs text-muted">
                       {item.institutePayment
                         ? item.institutePayment.studentName || "Estudiante"
                         : item.sku}
@@ -2502,7 +2487,7 @@ export default function DashboardClient({
                   <button
                     type="button"
                     onClick={() => removeFromCart(item.id)}
-                    className="grid size-8 shrink-0 place-items-center rounded-md text-neutral-500 transition hover:bg-neutral-800 hover:text-neutral-100"
+                    className="grid size-8 shrink-0 place-items-center rounded-md text-muted transition hover:bg-subtle hover:text-ink"
                     aria-label={
                       item.institutePayment
                         ? "Eliminar cobro"
@@ -2515,15 +2500,15 @@ export default function DashboardClient({
 
                 <div className="mt-3 flex items-center justify-between">
                   {item.institutePayment ? (
-                    <span className="text-xs font-medium text-neutral-500">
+                    <span className="text-xs font-medium text-muted">
                       Mensualidad
                     </span>
                   ) : (
-                    <div className="flex h-9 items-center rounded-md border border-emerald-800 bg-emerald-950/30">
+                    <div className="flex h-9 items-center rounded-md border border-control bg-white">
                       <button
                         type="button"
                         onClick={() => updateQuantity(item.id, "decrease")}
-                        className="grid size-9 place-items-center text-emerald-100 transition hover:bg-emerald-900/60"
+                        className="grid size-9 place-items-center text-ink transition hover:bg-subtle"
                         aria-label="Disminuir cantidad"
                       >
                         <Minus className="size-4" />
@@ -2534,7 +2519,7 @@ export default function DashboardClient({
                       <button
                         type="button"
                         onClick={() => updateQuantity(item.id, "increase")}
-                        className="grid size-9 place-items-center text-emerald-100 transition hover:bg-emerald-900/60"
+                        className="grid size-9 place-items-center text-ink transition hover:bg-subtle"
                         aria-label="Aumentar cantidad"
                       >
                         <Plus className="size-4" />
@@ -2549,7 +2534,7 @@ export default function DashboardClient({
             ))}
           </div>
 
-          <div className="shrink-0 border-t border-neutral-800 p-4 xl:max-h-[65%] xl:overflow-y-auto">
+          <div className="shrink-0 border-t border-line p-4 xl:max-h-[65%] xl:overflow-y-auto">
             <div className="space-y-2 text-sm">
               <div className="flex justify-between text-lg font-semibold">
                 <span>Total</span>
@@ -2558,15 +2543,13 @@ export default function DashboardClient({
             </div>
 
             <div className="mt-5">
-              <p className="text-xs font-medium text-neutral-500 uppercase">
-                Metodo de pago
+              <p className="text-xs font-medium text-muted uppercase">
+                Método de pago
               </p>
               <div className="mt-2 grid grid-cols-3 gap-2">
                 {branchPaymentMethods.map((method) => {
                   const Icon = paymentIcons[method.type] || CreditCard;
                   const isSelected = selectedPayment?.id === method.id;
-                  const tone =
-                    paymentToneClasses[method.type] || paymentToneClasses.card;
 
                   return (
                     <button
@@ -2577,7 +2560,7 @@ export default function DashboardClient({
                       aria-label={method.label}
                       aria-pressed={isSelected}
                       title={method.label}
-                      className={`flex h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-md border px-1 text-[11px] font-semibold transition ${isSelected ? tone.active : tone.idle}`}
+                      className={`flex h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-md border px-1 text-[11px] font-semibold transition ${isSelected ? paymentTone.active : paymentTone.idle}`}
                     >
                       <Icon className="size-5 shrink-0" />
                       <span className="max-w-full truncate">{method.label}</span>
@@ -2605,7 +2588,7 @@ export default function DashboardClient({
 
             {selectedPayment?.type === "cash" ? (
               <div className="mt-4 grid grid-cols-2 gap-3">
-                <label className="text-xs font-medium text-neutral-400">
+                <label className="text-xs font-medium text-neutral-600">
                   Recibido
                   <input
                     value={amountPaid}
@@ -2613,13 +2596,13 @@ export default function DashboardClient({
                     type="number"
                     min="0"
                     step="0.01"
-                    className="mt-1 h-11 w-full rounded-md border border-neutral-800 bg-neutral-950 px-3 text-sm text-neutral-100 transition outline-none focus:border-neutral-300"
+                    className="mt-1 h-11 w-full rounded-md border border-control bg-white px-3 text-sm text-ink transition outline-none focus:border-ink"
                   />
                 </label>
-                <div className="text-xs font-medium text-neutral-400">
+                <div className="text-xs font-medium text-neutral-600">
                   <p>Cambio</p>
-                  <div className="mt-1 flex h-11 items-center rounded-md border border-neutral-800 bg-neutral-950 px-3">
-                    <p className="text-sm font-semibold text-neutral-100">
+                  <div className="mt-1 flex h-11 items-center rounded-md border border-line bg-canvas px-3">
+                    <p className="text-sm font-semibold text-ink">
                       {money(totals.change)}
                     </p>
                   </div>
@@ -2628,10 +2611,10 @@ export default function DashboardClient({
             ) : null}
 
             {isBanecoQrPayment ? (
-              <div className="mt-4 rounded-md border border-cyan-800 bg-cyan-950 p-3 text-cyan-50">
+              <div className="mt-4 rounded-md border border-line bg-subtle p-3 text-neutral-700">
                 <div className="flex items-center justify-between gap-3">
                   <div>
-                    <p className="text-xs font-semibold text-cyan-300 uppercase">
+                    <p className="text-xs font-semibold text-neutral-700 uppercase">
                       QR Baneco
                     </p>
                     <p className="mt-1 text-sm font-semibold">
@@ -2641,8 +2624,8 @@ export default function DashboardClient({
                   <div
                     className={`inline-flex h-9 items-center gap-2 rounded-md border px-3 text-xs font-semibold ${
                       qrPayment?.status === "paid"
-                        ? "border-emerald-900 bg-emerald-950 text-emerald-200"
-                        : "border-cyan-700 bg-cyan-900 text-cyan-100"
+                        ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                        : "border-line bg-neutral-200 text-neutral-700"
                     }`}
                   >
                     {qrPayment?.status === "paid" ? (
@@ -2665,7 +2648,7 @@ export default function DashboardClient({
                     <button
                       type="button"
                       onClick={() => setIsQrPanelOpen(true)}
-                      className="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-cyan-300 text-sm font-semibold text-cyan-950 transition hover:bg-cyan-200"
+                      className="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-ink text-sm font-semibold text-white transition hover:bg-neutral-800"
                     >
                       <QrCode className="size-4" />
                       Ver QR
@@ -2674,7 +2657,7 @@ export default function DashboardClient({
                       type="button"
                       onClick={() => checkQrPayment({ autoRegister: true })}
                       disabled={isCheckingQr || isCharging}
-                      className="inline-flex h-10 items-center justify-center gap-2 rounded-md border border-cyan-700 bg-cyan-900 text-sm font-semibold text-cyan-50 transition hover:border-cyan-400 disabled:cursor-not-allowed disabled:border-neutral-800 disabled:bg-neutral-800 disabled:text-neutral-500"
+                      className="inline-flex h-10 items-center justify-center gap-2 rounded-md border border-line bg-neutral-200 text-sm font-semibold text-neutral-700 transition hover:border-line disabled:cursor-not-allowed disabled:border-line disabled:bg-subtle disabled:text-muted"
                     >
                       {isCheckingQr || isCharging ? (
                         <Loader2 className="size-4 animate-spin" />
@@ -2685,7 +2668,7 @@ export default function DashboardClient({
                     </button>
                   </div>
                 ) : (
-                  <p className="mt-3 text-sm text-cyan-200">
+                  <p className="mt-3 text-sm text-neutral-700">
                     El QR se genera automaticamente al seleccionar este metodo.
                   </p>
                 )}
@@ -2693,19 +2676,19 @@ export default function DashboardClient({
             ) : null}
 
             {isUnavailableQrPayment ? (
-              <p className="mt-4 rounded-md border border-yellow-900 bg-yellow-950 px-3 py-2 text-sm text-yellow-200">
+              <p className="mt-4 rounded-md border border-yellow-200 bg-yellow-50 px-3 py-2 text-sm text-yellow-800">
                 Este metodo QR no tiene Baneco activo para esta sucursal.
               </p>
             ) : null}
 
             {shouldShowInlineSaleMessage ? (
-              <p className="mt-4 rounded-md border border-emerald-900 bg-emerald-950 px-3 py-2 text-sm text-emerald-200">
+              <p className="mt-4 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
                 {saleMessage}
               </p>
             ) : null}
 
             {saleError ? (
-              <p className="mt-4 rounded-md border border-red-900 bg-red-950 px-3 py-2 text-sm text-red-200">
+              <p className="mt-4 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
                 {saleError}
               </p>
             ) : null}
@@ -2719,7 +2702,7 @@ export default function DashboardClient({
                 isBusy ||
                 isUnavailableQrPayment
               }
-              className="mt-4 h-12 w-full rounded-md bg-neutral-100 text-sm font-semibold text-neutral-950 transition hover:bg-white disabled:cursor-not-allowed disabled:bg-neutral-700 disabled:text-neutral-400"
+              className="mt-4 h-12 w-full rounded-md bg-ink text-sm font-semibold text-white transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:bg-neutral-200 disabled:text-neutral-600"
             >
               {actionLabel}
             </button>
@@ -2728,7 +2711,7 @@ export default function DashboardClient({
               type="button"
               onClick={() => resetPosSale()}
               disabled={!hasSaleState || isBusy}
-              className="mt-3 inline-flex h-11 w-full items-center justify-center gap-2 rounded-md border border-neutral-800 text-sm font-semibold text-neutral-300 transition hover:border-neutral-500 hover:text-white disabled:cursor-not-allowed disabled:opacity-45"
+              className="mt-3 inline-flex h-11 w-full items-center justify-center gap-2 rounded-md border border-line text-sm font-semibold text-neutral-700 transition hover:border-neutral-500 hover:text-ink disabled:cursor-not-allowed disabled:opacity-45"
               title="Limpiar venta"
             >
               <RotateCcw className="size-4" />
@@ -2737,39 +2720,39 @@ export default function DashboardClient({
           </div>
         </aside>
       </section>
-      <div className="pos-mobile-checkout fixed inset-x-0 bottom-0 z-30 border-t border-neutral-700 bg-neutral-950/95 px-3 pt-3 pb-[calc(.75rem+env(safe-area-inset-bottom))] backdrop-blur xl:hidden">
-        <button type="button" onClick={() => { checkoutRef.current?.focus(); checkoutRef.current?.scrollIntoView({ block: "start" }); }} className="flex min-h-12 w-full items-center justify-between gap-3 rounded-md bg-emerald-400 px-4 font-semibold text-emerald-950">
+      <div className="pos-mobile-checkout fixed inset-x-0 bottom-0 z-30 border-t border-control bg-canvas/95 px-3 pt-3 pb-[calc(.75rem+env(safe-area-inset-bottom))] backdrop-blur motion-safe:transition-[left] lg:left-(--sidebar-width) xl:hidden">
+        <button type="button" onClick={() => { checkoutRef.current?.focus(); checkoutRef.current?.scrollIntoView({ block: "start" }); }} className="flex min-h-12 w-full items-center justify-between gap-3 rounded-md bg-ink px-4 font-semibold text-white">
           <span className="flex items-center gap-2"><ShoppingCart className="size-5" />Ver carrito y cobrar</span>
           <span className="shrink-0">{money(totals.total)}</span>
         </button>
       </div>
 
       {shouldShowSaleSuccessOverlay ? (
-        <div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-black/70 px-4 py-4">
-          <div className="max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-md border border-emerald-800 bg-emerald-950 p-5 text-center text-emerald-50 shadow-2xl sm:p-6">
-            <div className="mx-auto grid size-20 place-items-center rounded-full border border-emerald-700 bg-emerald-900">
+        <div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-black/45 px-4 py-4">
+          <div className="max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-md border border-emerald-200 bg-emerald-50 p-5 text-center text-emerald-800 shadow-2xl sm:p-6">
+            <div className="mx-auto grid size-20 place-items-center rounded-full border border-emerald-300 bg-emerald-100">
               <CircleCheck className="size-11" />
             </div>
-            <p className="mt-5 text-xs font-semibold tracking-[0.18em] text-emerald-300 uppercase">
+            <p className="mt-5 text-xs font-semibold tracking-[0.18em] text-emerald-700 uppercase">
               Pago confirmado
             </p>
             <h2 className="mt-3 text-3xl font-semibold">
               {money(lastCompletedSale.total)}
             </h2>
-            <p className="mt-3 text-base font-semibold text-emerald-100">
+            <p className="mt-3 text-base font-semibold text-emerald-800">
               {lastCompletedSale.message || saleMessage}
             </p>
             <div className="mt-5 grid grid-cols-2 gap-3 text-left text-sm">
-              <div className="rounded-md border border-emerald-800 bg-emerald-900/70 p-3">
-                <p className="text-xs font-medium text-emerald-300 uppercase">
+              <div className="rounded-md border border-emerald-200 bg-emerald-100 p-3">
+                <p className="text-xs font-medium text-emerald-700 uppercase">
                   Venta
                 </p>
                 <p className="mt-2 truncate font-semibold">
                   {lastCompletedSale.saleNumber}
                 </p>
               </div>
-              <div className="rounded-md border border-emerald-800 bg-emerald-900/70 p-3">
-                <p className="text-xs font-medium text-emerald-300 uppercase">
+              <div className="rounded-md border border-emerald-200 bg-emerald-100 p-3">
+                <p className="text-xs font-medium text-emerald-700 uppercase">
                   Metodo
                 </p>
                 <p className="mt-2 truncate font-semibold">
@@ -2778,7 +2761,7 @@ export default function DashboardClient({
               </div>
             </div>
             {receiptPrintMessage ? (
-              <p className="mt-4 rounded-md border border-emerald-800 bg-emerald-900/70 px-3 py-2 text-sm text-emerald-100">
+              <p className="mt-4 rounded-md border border-emerald-200 bg-emerald-100 px-3 py-2 text-sm text-emerald-800">
                 {receiptPrintMessage}
               </p>
             ) : null}
@@ -2786,7 +2769,7 @@ export default function DashboardClient({
               type="button"
               onClick={() => handlePrintReceipt(lastCompletedSale)}
               disabled={isPrintingReceipt}
-              className="mt-4 inline-flex h-11 w-full items-center justify-center gap-2 rounded-md border border-emerald-700 bg-emerald-900 text-sm font-semibold text-emerald-50 transition hover:bg-emerald-800 disabled:opacity-60"
+              className="mt-4 inline-flex h-11 w-full items-center justify-center gap-2 rounded-md border border-emerald-300 bg-emerald-100 text-sm font-semibold text-ink transition hover:bg-subtle disabled:opacity-60"
             >
               {isPrintingReceipt ? (
                 <Loader2 className="size-4 animate-spin" />
@@ -2795,18 +2778,18 @@ export default function DashboardClient({
               )}
               Imprimir recibo
             </button>
-            <p className="mt-4 text-sm text-emerald-200">Volviendo al POS...</p>
+            <p className="mt-4 text-sm text-emerald-800">Volviendo al POS...</p>
           </div>
         </div>
       ) : null}
       {shouldShowPaymentPanel ? (
         <div className="fixed inset-0 z-50 flex justify-end bg-black/45">
-          <aside className="flex h-[100dvh] w-full min-w-0 max-w-md flex-col border-l border-neutral-800 bg-neutral-950 pb-[env(safe-area-inset-bottom)] text-neutral-100 shadow-2xl">
-            <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-neutral-800 px-4 py-3">
+          <aside className="flex h-[100dvh] w-full min-w-0 max-w-md flex-col border-l border-line bg-canvas pb-[env(safe-area-inset-bottom)] text-ink shadow-2xl">
+            <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3">
               <div>
                 <p
                   className={`text-xs font-semibold uppercase ${
-                    lastCompletedSale ? "text-emerald-300" : "text-cyan-300"
+                    lastCompletedSale ? "text-emerald-700" : "text-neutral-700"
                   }`}
                 >
                   {lastCompletedSale ? "Venta registrada" : "QR simple Baneco"}
@@ -2819,7 +2802,7 @@ export default function DashboardClient({
                   )}
                 </h2>
               </div>
-              <div className="rounded-md border border-cyan-800 bg-cyan-950 px-3 py-2 text-xs font-semibold text-cyan-100">
+              <div className="rounded-md border border-line bg-subtle px-3 py-2 text-xs font-semibold text-neutral-700">
                 Visible hasta confirmar
               </div>
             </div>
@@ -2827,32 +2810,32 @@ export default function DashboardClient({
             {lastCompletedSale ? (
               <>
                 <div className="grid min-h-0 flex-1 place-items-center overflow-y-auto p-5">
-                  <div className="w-full rounded-md border border-emerald-900 bg-emerald-950 p-5 text-emerald-50">
-                    <div className="grid size-16 place-items-center rounded-full border border-emerald-700 bg-emerald-900">
+                  <div className="w-full rounded-md border border-emerald-200 bg-emerald-50 p-5 text-emerald-800">
+                    <div className="grid size-16 place-items-center rounded-full border border-emerald-300 bg-emerald-100">
                       <CircleCheck className="size-9" />
                     </div>
-                    <p className="mt-5 text-xs font-semibold tracking-[0.16em] text-emerald-300 uppercase">
+                    <p className="mt-5 text-xs font-semibold tracking-[0.16em] text-emerald-700 uppercase">
                       Pago exitoso
                     </p>
                     <h3 className="mt-3 text-2xl leading-tight font-semibold">
                       {saleMessage || lastCompletedSale.message}
                     </h3>
                     {lastCompletedSale.senderName ? (
-                      <p className="mt-4 rounded-md border border-emerald-800 bg-emerald-900/70 px-3 py-2 text-sm font-medium text-emerald-100">
+                      <p className="mt-4 rounded-md border border-emerald-200 bg-emerald-100 px-3 py-2 text-sm font-medium text-emerald-800">
                         Cliente: {lastCompletedSale.senderName}
                       </p>
                     ) : null}
                     <div className="mt-5 grid grid-cols-2 gap-3 text-sm">
-                      <div className="rounded-md border border-emerald-800 bg-emerald-900/70 p-3">
-                        <p className="text-xs font-medium text-emerald-300 uppercase">
+                      <div className="rounded-md border border-emerald-200 bg-emerald-100 p-3">
+                        <p className="text-xs font-medium text-emerald-700 uppercase">
                           Venta
                         </p>
                         <p className="mt-2 truncate font-semibold">
                           {lastCompletedSale.saleNumber}
                         </p>
                       </div>
-                      <div className="rounded-md border border-emerald-800 bg-emerald-900/70 p-3">
-                        <p className="text-xs font-medium text-emerald-300 uppercase">
+                      <div className="rounded-md border border-emerald-200 bg-emerald-100 p-3">
+                        <p className="text-xs font-medium text-emerald-700 uppercase">
                           Metodo
                         </p>
                         <p className="mt-2 truncate font-semibold">
@@ -2863,18 +2846,18 @@ export default function DashboardClient({
                   </div>
                 </div>
 
-                <div className="shrink-0 border-t border-neutral-800 p-5">
+                <div className="shrink-0 border-t border-line p-5">
                   <button
                     type="button"
                     onClick={() => resetPosSale()}
-                    className="h-12 w-full rounded-md bg-emerald-300 text-sm font-semibold text-emerald-950 transition hover:bg-emerald-200"
+                    className="h-12 w-full rounded-md bg-ink text-sm font-semibold text-white transition hover:bg-neutral-800"
                   >
                     Limpiar venta
                   </button>
                   <button
                     type="button"
                     onClick={() => setIsQrPanelOpen(false)}
-                    className="mt-3 h-11 w-full rounded-md border border-neutral-800 text-sm font-semibold text-neutral-300 transition hover:border-neutral-500 hover:text-white"
+                    className="mt-3 h-11 w-full rounded-md border border-line text-sm font-semibold text-neutral-700 transition hover:border-neutral-500 hover:text-ink"
                   >
                     Ocultar ventana
                   </button>
@@ -2886,8 +2869,8 @@ export default function DashboardClient({
                   <div
                     className={`mb-4 inline-flex h-10 items-center gap-2 rounded-md border px-3 text-sm font-semibold ${
                       qrPayment.status === "paid"
-                        ? "border-emerald-900 bg-emerald-950 text-emerald-200"
-                        : "border-cyan-800 bg-cyan-950 text-cyan-100"
+                        ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                        : "border-line bg-subtle text-neutral-700"
                     }`}
                   >
                     {qrPayment.status === "paid" ? (
@@ -2906,8 +2889,8 @@ export default function DashboardClient({
                     <p
                       className={`mb-4 rounded-md border px-3 py-2 text-sm ${
                         saleError
-                          ? "border-red-900 bg-red-950 text-red-200"
-                          : "border-cyan-800 bg-cyan-950 text-cyan-100"
+                          ? "border-red-200 bg-red-50 text-red-800"
+                          : "border-line bg-subtle text-neutral-700"
                       }`}
                     >
                       {saleError || saleMessage}
@@ -2934,43 +2917,43 @@ export default function DashboardClient({
                         ) : null}
                       </>
                     ) : (
-                      <div className="grid aspect-square place-items-center text-sm font-medium text-neutral-500">
+                      <div className="grid aspect-square place-items-center text-sm font-medium text-muted">
                         QR no disponible
                       </div>
                     )}
                   </div>
 
-                  <div className="mt-4 grid grid-cols-2 gap-3 text-xs text-neutral-500">
-                    <div className="min-w-0 rounded-md border border-neutral-800 bg-neutral-900 p-3">
-                      <p className="font-medium text-neutral-400">QR ID</p>
+                  <div className="mt-4 grid grid-cols-2 gap-3 text-xs text-muted">
+                    <div className="min-w-0 rounded-card border border-line bg-white p-3">
+                      <p className="font-medium text-neutral-600">QR ID</p>
                       <p className="mt-1 truncate">{qrPayment.qrId}</p>
                     </div>
-                    <div className="min-w-0 rounded-md border border-neutral-800 bg-neutral-900 p-3">
-                      <p className="font-medium text-neutral-400">TX</p>
+                    <div className="min-w-0 rounded-card border border-line bg-white p-3">
+                      <p className="font-medium text-neutral-600">TX</p>
                       <p className="mt-1 truncate">{qrPayment.transactionId}</p>
                     </div>
                   </div>
                 </div>
 
-                <div className="shrink-0 border-t border-neutral-800 p-5">
+                <div className="shrink-0 border-t border-line p-5">
                   <button
                     type="button"
                     onClick={() => checkQrPayment({ autoRegister: true })}
                     disabled={isCheckingQr || isCharging}
-                    className="h-12 w-full rounded-md bg-cyan-300 text-sm font-semibold text-cyan-950 transition hover:bg-cyan-200 disabled:cursor-not-allowed disabled:bg-neutral-700 disabled:text-neutral-400"
+                    className="h-12 w-full rounded-md bg-ink text-sm font-semibold text-white transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:bg-neutral-200 disabled:text-neutral-600"
                   >
                     {isCheckingQr || isCharging
                       ? "Consultando..."
                       : "Verificar pago en banco"}
                   </button>
-                  <p className="mt-3 text-center text-xs text-neutral-500">
+                  <p className="mt-3 text-center text-xs text-muted">
                     El QR se mantiene visible hasta que Baneco confirme el pago.
                   </p>
                   <button
                     type="button"
                     onClick={cancelQrPayment}
                     disabled={isCharging}
-                    className="mt-4 inline-flex h-11 w-full items-center justify-center gap-2 rounded-md border border-red-900 bg-red-950 text-sm font-semibold text-red-100 transition hover:border-red-500 hover:bg-red-900 disabled:cursor-not-allowed disabled:border-neutral-800 disabled:bg-neutral-900 disabled:text-neutral-500"
+                    className="mt-4 inline-flex h-11 w-full items-center justify-center gap-2 rounded-md border border-red-200 bg-red-50 text-sm font-semibold text-red-800 transition hover:border-red-300 hover:bg-red-100 disabled:cursor-not-allowed disabled:border-line disabled:bg-white disabled:text-muted"
                   >
                     <X className="size-4" />
                     Cancelar pago QR

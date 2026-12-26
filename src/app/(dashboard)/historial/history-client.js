@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { History, RefreshCw, ChevronLeft, ChevronRight } from "lucide-react";
+import { RefreshCw, ChevronLeft, ChevronRight } from "lucide-react";
 import {
   buttonClass,
   inputClass,
@@ -94,15 +94,11 @@ export default function HistoryClient({
   }
 
   return (
-    <section className="mx-auto w-full max-w-[1500px] space-y-4 p-4 sm:p-6">
-      <header className="flex flex-wrap items-center justify-between gap-3">
+    <section className="sie-page space-y-5">
+      <header className="sie-top">
         <div>
-          <p className="text-xs text-violet-300">ADMINISTRACIÓN</p>
-          <h1 className="mt-1 flex items-center gap-2 text-2xl font-semibold">
-            <History className="size-6" />
-            Historial de cambios
-          </h1>
-          <p className="mt-1 text-sm text-neutral-400">
+          <h1>Historial de cambios</h1>
+          <p className="mt-1 text-sm text-neutral-600">
             Quién realizó cada cambio y cuáles fueron los valores anteriores y
             nuevos.
           </p>
@@ -126,7 +122,7 @@ export default function HistoryClient({
             key={source}
             type="button"
             aria-pressed={filters.source === source}
-            className={`${buttonClass} ${filters.source === source ? "border-violet-400 bg-violet-400 text-neutral-950" : ""}`}
+            className={`${buttonClass} ${filters.source === source ? "border-ink bg-ink text-white" : ""}`}
             onClick={() => selectSource(source)}
           >
             {label}
@@ -138,9 +134,9 @@ export default function HistoryClient({
           event.preventDefault();
           setFilters({ ...draft, page: 1 });
         }}
-        className="grid items-end gap-3 rounded-lg border border-neutral-800 bg-neutral-900 p-3 sm:grid-cols-2 xl:grid-cols-6"
+        className="grid items-end gap-3 rounded-card border border-line bg-white p-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6"
       >
-        <label className="text-xs text-neutral-400">
+        <label className="text-xs text-neutral-600">
           Desde
           <input
             type="date"
@@ -150,7 +146,7 @@ export default function HistoryClient({
             onChange={(event) => setField("dateFrom", event.target.value)}
           />
         </label>
-        <label className="text-xs text-neutral-400">
+        <label className="text-xs text-neutral-600">
           Hasta
           <input
             type="date"
@@ -161,7 +157,7 @@ export default function HistoryClient({
             onChange={(event) => setField("dateTo", event.target.value)}
           />
         </label>
-        <label className="text-xs text-neutral-400">
+        <label className="text-xs text-neutral-600">
           Sucursal
           <select
             className={inputClass}
@@ -177,7 +173,7 @@ export default function HistoryClient({
             ))}
           </select>
         </label>
-        <label className="text-xs text-neutral-400">
+        <label className="text-xs text-neutral-600">
           Usuario
           <select
             className={inputClass}
@@ -193,7 +189,7 @@ export default function HistoryClient({
             ))}
           </select>
         </label>
-        <label className="text-xs text-neutral-400">
+        <label className="text-xs text-neutral-600">
           Tipo de cambio
           <select
             className={inputClass}
@@ -211,13 +207,13 @@ export default function HistoryClient({
           </select>
         </label>
         <button
-          className={`${buttonClass} bg-neutral-100 text-neutral-950`}
+          className={`${buttonClass} bg-ink text-white`}
           disabled={loading}
         >
           Aplicar filtros
         </button>
       </form>
-      <p className="text-xs text-neutral-400">
+      <p className="text-xs text-neutral-600">
         {filters.source === "changes"
           ? "El historial de cambios comienza con la activación de esta función. Los cambios del catálogo global se muestran al seleccionar Todas."
           : "Incluye las entradas, salidas por venta y ajustes que el sistema ya registraba."}
@@ -225,7 +221,7 @@ export default function HistoryClient({
       <ReportState loading={loading} error={error} />
       {data ? (
         <>
-          <div className="flex items-center justify-between text-xs text-neutral-400">
+          <div className="flex items-center justify-between text-xs text-neutral-600">
             <p>
               {data.total} {data.total === 1 ? "registro" : "registros"}
             </p>
@@ -234,7 +230,7 @@ export default function HistoryClient({
             </p>
           </div>
           {!data.events.length ? (
-            <p className="rounded-lg border border-dashed border-neutral-700 p-12 text-center text-sm text-neutral-400">
+            <p className="rounded-lg border border-dashed border-control p-12 text-center text-sm text-neutral-600">
               No hay registros con estos filtros.
             </p>
           ) : (
@@ -242,15 +238,15 @@ export default function HistoryClient({
               {data.events.map((event) => (
                 <details
                   key={event.id}
-                  className="group rounded-lg border border-neutral-800 bg-neutral-900"
+                  className="group rounded-card border border-line bg-white"
                 >
-                  <summary className="cursor-pointer rounded-lg px-4 py-3 marker:text-violet-300 focus-visible:outline focus-visible:outline-violet-400">
+                  <summary className="cursor-pointer rounded-lg px-4 py-3 marker:text-neutral-700 focus-visible:outline focus-visible:outline-ink">
                     <span className="ml-2 inline-flex w-[calc(100%-28px)] flex-wrap items-center justify-between gap-3 align-middle">
                       <span className="min-w-0 flex-1">
                         <span className="block text-sm font-medium">
                           {event.entityName}
                         </span>
-                        <span className="mt-1 block text-xs text-neutral-400">
+                        <span className="mt-1 block text-xs text-neutral-600">
                           {actions[event.action] || event.action} ·{" "}
                           {event.actorName} ·{" "}
                           {event.branchName ||
@@ -264,11 +260,11 @@ export default function HistoryClient({
                         </span>
                       </span>
                       <span className="text-right text-xs">
-                        <span className="block text-neutral-400">
+                        <span className="block text-neutral-600">
                           {dateTime(event.createdAt, timeZone)}
                         </span>
                         <span
-                          className={`mt-1 block ${event.status === "completed" ? "text-emerald-300" : event.status === "pending" ? "text-amber-300" : "text-red-300"}`}
+                          className={`mt-1 block ${event.status === "completed" ? "text-emerald-700" : event.status === "pending" ? "text-amber-700" : "text-red-700"}`}
                         >
                           {event.status === "completed"
                             ? `${event.changes.length} ${event.changes.length === 1 ? "cambio" : "cambios"}`
@@ -279,21 +275,21 @@ export default function HistoryClient({
                       </span>
                     </span>
                   </summary>
-                  <div className="border-t border-neutral-800 p-3">
+                  <div className="border-t border-line p-3">
                     {event.status !== "completed" ? (
-                      <p className="mb-3 text-xs text-amber-200">
+                      <p className="mb-3 text-xs text-amber-800">
                         Revisa el estado actual del registro: la operación pudo
                         aplicar cambios parcialmente.
                       </p>
                     ) : null}
                     {event.reason ? (
-                      <p className="mb-3 text-sm text-neutral-300">
+                      <p className="mb-3 text-sm text-neutral-700">
                         {event.reason}
                       </p>
                     ) : null}
                     <div className="overflow-x-auto">
                       <table className="pos-responsive-table w-full sm:min-w-[480px] text-left text-sm">
-                        <thead className="text-xs text-neutral-500">
+                        <thead className="text-xs text-muted">
                           <tr>
                             <th className="px-2 pb-2 font-medium">Campo</th>
                             <th className="px-2 pb-2 font-medium">Antes</th>
@@ -304,19 +300,19 @@ export default function HistoryClient({
                           {event.changes.map((change) => (
                             <tr
                               key={change.field}
-                              className="border-t border-neutral-800"
+                              className="border-t border-line"
                             >
-                              <td data-label="Campo" className="sm:w-1/4 px-2 py-2 text-neutral-400">
+                              <td data-label="Campo" className="sm:w-1/4 px-2 py-2 text-neutral-600">
                                 {fields[change.field] || change.field}
                               </td>
-                              <td data-label="Antes" className="max-w-sm px-2 py-2 break-words whitespace-pre-wrap text-neutral-300">
+                              <td data-label="Antes" className="max-w-sm px-2 py-2 break-words whitespace-pre-wrap text-neutral-700">
                                 {displayValue(
                                   change.before,
                                   change.field,
                                   options,
                                 )}
                               </td>
-                              <td data-label="Después" className="max-w-sm px-2 py-2 break-words whitespace-pre-wrap text-neutral-100">
+                              <td data-label="Después" className="max-w-sm px-2 py-2 break-words whitespace-pre-wrap text-ink">
                                 {displayValue(
                                   change.after,
                                   change.field,

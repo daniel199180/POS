@@ -1,5 +1,163 @@
 @import "tailwindcss";
 
+/* SIE — dimensions and palette shared by the storefront and the POS. */
+@theme {
+  --font-sans: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --color-ink: #0a0a0a;
+  --color-canvas: #fafafa;
+  --color-subtle: #f5f5f5;
+  --color-line: #e5e5e5;
+  --color-control: #d4d4d4;
+  --color-muted: #666;
+  --radius-md: 10px;
+  --radius-lg: 10px;
+  --radius-card: 14px;
+}
+
+@layer base {
+  body {
+    color-scheme: light;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  button:enabled,
+  select:enabled {
+    cursor: pointer;
+  }
+  input,
+  select,
+  textarea {
+    accent-color: var(--color-ink);
+  }
+}
+
+:where(button, a, select, textarea, input):focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 1px;
+}
+
+.sie-icon-button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+}
+.sie-icon-button:hover {
+  background: var(--color-subtle);
+}
+
+.sie-page {
+  --gutter: 28px;
+  padding: 0 var(--gutter) var(--gutter);
+}
+
+.sie-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  gap: 12px;
+  margin-inline: calc(-1 * var(--gutter));
+  padding: 18px var(--gutter);
+  background: white;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.sie-top h1 {
+  font-weight: 700;
+  font-size: 22px;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+.sie-top h1 + p {
+  font-size: 13px;
+  margin-top: 2px;
+  color: var(--color-muted);
+}
+
+.pos-workspace {
+  --gutter: 20px;
+}
+
+.record-heading,
+.pos-responsive-table th {
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: 0.05em;
+  color: var(--color-muted);
+  text-transform: uppercase;
+  background-color: white;
+}
+.record-row {
+  border-color: #f0f0f0;
+}
+.record-row > span.w-fit {
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-weight: 600;
+}
+.record-row > span:not(:last-child) {
+  overflow-wrap: anywhere;
+  max-width: calc(100% - 6px);
+}
+.record-actions > :is(button, a) {
+  flex-shrink: 0;
+}
+.sie-page label.text-xs {
+  font-size: 13px;
+  color: var(--color-neutral-700);
+}
+.sie-page :is(input, select, textarea).border {
+  border-color: var(--color-control);
+}
+.sie-page :is(input, select, textarea):focus {
+  border-color: var(--color-ink);
+}
+
+@media (min-width: 1024px) {
+  .sie-page > .sie-top {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+}
+@media (min-width: 1280px) {
+  .sie-columns {
+    grid-template-columns: minmax(0, 1fr) clamp(320px, 26vw, 390px);
+    align-items: start;
+  }
+  .pos-workspace {
+    min-height: 620px;
+  }
+}
+@media (max-width: 1023px) {
+  .sie-page {
+    --gutter: 20px;
+  }
+  .sie-top {
+    padding-block: 14px;
+  }
+}
+@media (max-width: 767px) {
+  .sie-page {
+    --gutter: 16px;
+  }
+  .pos-workspace {
+    --gutter: 12px;
+  }
+  .sie-top h1 {
+    font-size: 19px;
+  }
+  .sie-icon-button {
+    width: 44px;
+    height: 44px;
+  }
+}
+
 * {
   box-sizing: border-box;
 }
@@ -106,7 +264,7 @@ button {
     content: attr(data-label);
     display: block;
     margin-bottom: 4px;
-    color: #a3a3a3;
+    color: var(--color-muted);
     font-size: 11px;
     font-weight: 500;
   }
@@ -149,7 +307,7 @@ button {
     content: attr(data-label);
     display: block;
     margin-bottom: 4px;
-    color: #a3a3a3;
+    color: var(--color-muted);
     font-size: 11px;
     font-weight: 500;
   }
@@ -180,5 +338,73 @@ button {
 @media (prefers-reduced-motion: no-preference) {
   .catalog-cart-open {
     animation: catalog-cart-open 280ms ease-out both;
+  }
+}
+
+/* The cart and the collapsible sidebar both change the space for tabs. */
+.pos-tab-bar,
+.link-toolbar,
+.wide-records {
+  container-type: inline-size;
+}
+.pos-tabs > button {
+  justify-content: center;
+}
+@container (min-width: 940px) {
+  .pos-tabs {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .pos-tabs > button {
+    flex: 1 auto;
+  }
+}
+@container (max-width: 860px) {
+  .link-toolbar > label {
+    flex: 1 1 0;
+  }
+  .link-filters {
+    order: 1;
+    flex-basis: 100%;
+    flex-wrap: wrap;
+  }
+  .link-filters > button {
+    flex: 1 1 120px;
+  }
+}
+
+/* Keep row actions and all permission controls visible on small desktops. */
+@container (max-width: 1529px) {
+  .wide-records .responsive-records {
+    min-width: 0;
+  }
+  .wide-records .record-heading {
+    display: none;
+  }
+  .wide-records .permission-name {
+    display: block;
+  }
+  .wide-records .record-row .truncate {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+@media (min-width: 768px) {
+  @container (max-width: 1529px) {
+    .wide-records .record-row {
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+    }
+    .wide-records .record-row > [data-label]::before {
+      display: block;
+      content: attr(data-label);
+      margin-bottom: 4px;
+      color: var(--color-muted);
+      font-size: 11px;
+      font-weight: 500;
+    }
+    .wide-records .record-actions {
+      grid-column: -3 / -1;
+    }
   }
 }

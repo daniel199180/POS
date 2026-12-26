@@ -80,8 +80,8 @@ export default function ReceiptPrintMonitor({ defaultBranchId = "" }) {
       role={isError ? "alert" : "status"}
       className={`fixed right-3 bottom-[calc(6rem+env(safe-area-inset-bottom))] left-3 z-[80] flex max-w-md items-start gap-3 rounded-lg border p-4 shadow-2xl sm:left-auto xl:bottom-4 ${
         isError
-          ? "border-red-800 bg-red-950 text-red-100"
-          : "border-emerald-800 bg-emerald-950 text-emerald-100"
+          ? "border-red-200 bg-red-50 text-red-800"
+          : "border-emerald-200 bg-emerald-50 text-emerald-800"
       }`}
     >
       <Icon className="mt-0.5 size-5 shrink-0" />
@@ -90,7 +90,7 @@ export default function ReceiptPrintMonitor({ defaultBranchId = "" }) {
         type="button"
         onClick={() => setNotice(null)}
         aria-label="Cerrar aviso de impresión"
-        className="grid size-6 shrink-0 place-items-center rounded hover:bg-white/10"
+        className="grid size-6 shrink-0 place-items-center rounded hover:bg-black/5"
       >
         <X className="size-4" />
       </button>

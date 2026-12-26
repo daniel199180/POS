@@ -475,64 +475,54 @@ export default function ProductsManagerClient({
   }
 
   return (
-    <section
-      className={`mx-auto grid max-w-7xl gap-5 px-4 py-5 sm:px-6 ${
-        canCreateProduct ? "xl:grid-cols-[minmax(0,1fr)_390px]" : ""
-      }`}
-    >
-      <div className="space-y-4">
-        <div className="flex flex-col gap-3 border-b border-neutral-800 pb-4 lg:flex-row lg:items-end lg:justify-between">
-          <div>
-            <p className="text-xs font-medium text-neutral-500 uppercase">
-              Catalogo
-            </p>
-            <h1 className="mt-1 text-2xl font-semibold tracking-tight">
-              Productos
-            </h1>
-            <p className="mt-1 text-sm text-neutral-500">
-              {canManage || canCreateProducts
-                ? `${activeProducts.length} productos activos`
-                : `${activeProducts.length} productos disponibles`}
-            </p>
-          </div>
-
-          <div className="relative w-full lg:max-w-md">
-            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-neutral-500" />
-            <input
-              value={searchTerm}
-              onChange={(event) => setSearchTerm(event.target.value)}
-              placeholder="Buscar producto por nombre, SKU o codigo"
-              className="h-12 w-full rounded-md border border-neutral-800 bg-neutral-900 px-10 pr-11 text-sm text-neutral-100 transition outline-none placeholder:text-neutral-600 focus:border-neutral-300"
-            />
-            {searchTerm ? (
-              <button
-                type="button"
-                onClick={() => setSearchTerm("")}
-                className="absolute top-1/2 right-2 grid size-8 -translate-y-1/2 place-items-center rounded-md text-neutral-400 transition hover:bg-neutral-800 hover:text-neutral-100"
-                aria-label="Limpiar busqueda"
-              >
-                <X className="size-4" />
-              </button>
-            ) : null}
-          </div>
+    <section className={`sie-page grid gap-5 ${canCreateProduct ? "sie-columns" : ""}`}>
+      <header className="sie-top">
+        <div>
+          <h1>Productos</h1>
+          <p className="mt-1 text-sm text-muted">
+            {canManage || canCreateProducts
+              ? `${activeProducts.length} productos activos`
+              : `${activeProducts.length} productos disponibles`}
+          </p>
         </div>
 
+        <div className="relative w-full sm:max-w-sm">
+          <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted" />
+          <input
+            value={searchTerm}
+            onChange={(event) => setSearchTerm(event.target.value)}
+            placeholder="Nombre, SKU o código"
+            className="h-11 w-full rounded-md border border-control bg-white px-10 pr-11 text-sm text-ink transition outline-none placeholder:text-muted focus:border-ink"
+          />
+          {searchTerm ? (
+            <button
+              type="button"
+              onClick={() => setSearchTerm("")}
+              className="absolute top-1/2 right-2 grid size-8 -translate-y-1/2 place-items-center rounded-md text-neutral-600 transition hover:bg-subtle hover:text-ink"
+              aria-label="Limpiar búsqueda"
+            >
+              <X className="size-4" />
+            </button>
+          ) : null}
+        </div>
+      </header>
+      <div className="space-y-4">
         {message ? (
-          <div className="rounded-md border border-emerald-900 bg-emerald-950 px-4 py-3 text-sm text-emerald-200">
+          <div className="rounded-md border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
             {message}
           </div>
         ) : null}
 
         {error ? (
-          <div className="rounded-md border border-red-900 bg-red-950 px-4 py-3 text-sm text-red-200">
+          <div className="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
             {error}
           </div>
         ) : null}
 
-        <div className="overflow-hidden rounded-md border border-neutral-800 bg-neutral-900">
+        <div className="overflow-hidden rounded-card border border-line bg-white">
           <div className="overflow-x-auto">
-            <div className="responsive-records min-w-[820px]">
-              <div className="record-heading grid grid-cols-[minmax(260px,1fr)_130px_120px_120px_120px] border-b border-neutral-800 bg-neutral-950 px-4 py-3 text-xs font-medium text-neutral-500 uppercase">
+            <div className="responsive-records min-w-[600px]">
+              <div className="record-heading grid grid-cols-[minmax(144px,1fr)_87px_98px_61px_172px] border-b border-line bg-canvas px-4 py-3 text-xs font-medium text-muted uppercase">
                 <span>Producto</span>
                 <span>SKU</span>
                 <span>Precio</span>
@@ -554,29 +544,29 @@ export default function ProductsManagerClient({
                   return (
                     <div
                       key={product.id}
-                      className="record-row grid grid-cols-[minmax(260px,1fr)_130px_120px_120px_120px] items-center border-b border-neutral-800 px-4 py-3 text-sm last:border-b-0 hover:bg-neutral-800/50"
+                      className="record-row grid grid-cols-[minmax(144px,1fr)_87px_98px_61px_172px] items-center border-b border-line px-4 py-3 text-sm last:border-b-0 hover:bg-subtle"
                     >
                       <div className="min-w-0">
-                        <p className="truncate font-medium text-neutral-100">
+                        <p className="truncate font-medium text-ink">
                           {product.name}
                         </p>
-                        <p className="mt-1 truncate text-xs text-neutral-500">
+                        <p className="mt-1 truncate text-xs text-muted">
                           {product.barcode || "Sin codigo"}
                         </p>
                       </div>
-                      <span data-label="SKU" className="font-medium text-neutral-300">
+                      <span data-label="SKU" className="font-medium text-neutral-700">
                         {product.sku}
                       </span>
                       <span data-label="Precio" className="font-semibold">
                         {money(product.price)}
                       </span>
-                      <span data-label="Stock" className="text-neutral-300">{stockTotal}</span>
+                      <span data-label="Stock" className="text-neutral-700">{stockTotal}</span>
                       <div className="record-actions flex justify-end gap-2">
                         {canUploadPhoto(product) ? (
                           <button
                             type="button"
                             onClick={() => setPhotoProduct(product)}
-                            className="grid size-9 place-items-center rounded-md border border-neutral-700 text-neutral-300 transition hover:border-emerald-500 hover:text-emerald-200"
+                            className="grid size-9 place-items-center rounded-md border border-control text-neutral-700 transition hover:border-emerald-300 hover:text-emerald-800"
                             title="Subir foto"
                             aria-label={`Subir foto de ${product.name}`}
                           >
@@ -587,7 +577,7 @@ export default function ProductsManagerClient({
                           <button
                             type="button"
                             onClick={() => openInventoryForm(product)}
-                            className="grid size-9 place-items-center rounded-md border border-neutral-700 text-neutral-300 transition hover:border-emerald-500 hover:text-emerald-200"
+                            className="grid size-9 place-items-center rounded-md border border-control text-neutral-700 transition hover:border-emerald-300 hover:text-emerald-800"
                             title="Subir stock"
                           >
                             <Plus className="size-4" />
@@ -598,7 +588,7 @@ export default function ProductsManagerClient({
                             <button
                               type="button"
                               onClick={() => editProduct(product)}
-                              className="grid size-9 place-items-center rounded-md border border-neutral-700 text-neutral-300 transition hover:border-neutral-300 hover:text-neutral-100"
+                              className="grid size-9 place-items-center rounded-md border border-control text-neutral-700 transition hover:border-ink hover:text-ink"
                               title="Editar"
                             >
                               <Edit3 className="size-4" />
@@ -606,7 +596,7 @@ export default function ProductsManagerClient({
                             <button
                               type="button"
                               onClick={() => deleteProduct(product.id)}
-                              className="grid size-9 place-items-center rounded-md border border-neutral-700 text-neutral-300 transition hover:border-red-500 hover:text-red-200"
+                              className="grid size-9 place-items-center rounded-md border border-control text-neutral-700 transition hover:border-red-300 hover:text-red-800"
                               title="Desactivar"
                             >
                               <Trash2 className="size-4" />
@@ -619,7 +609,7 @@ export default function ProductsManagerClient({
                 })}
 
                 {products.length === 0 ? (
-                  <div className="px-4 py-12 text-center text-sm text-neutral-500">
+                  <div className="px-4 py-12 text-center text-sm text-muted">
                     No hay productos para mostrar.
                   </div>
                 ) : null}
@@ -629,9 +619,9 @@ export default function ProductsManagerClient({
         </div>
 
         {canManage ? (
-          <div className="rounded-md border border-neutral-800 bg-neutral-900 p-4">
-            <h2 className="text-lg font-semibold">Categorías</h2>
-            <p className="mt-1 text-sm text-neutral-500">
+          <div className="rounded-card border border-line bg-white p-4">
+            <h2 className="text-base font-semibold">Categorías</h2>
+            <p className="mt-1 text-sm text-muted">
               Organiza los productos que se muestran en el catálogo.
             </p>
             <form onSubmit={saveCategory} className="mt-4 flex flex-wrap gap-2">
@@ -641,11 +631,11 @@ export default function ProductsManagerClient({
                 maxLength={80}
                 required
                 placeholder="Nombre de la categoría"
-                className="h-10 min-w-48 flex-1 rounded-md border border-neutral-700 bg-neutral-950 px-3 text-sm"
+                className="h-10 min-w-48 flex-1 rounded-md border border-control bg-canvas px-3 text-sm"
               />
               <button
                 disabled={isSaving}
-                className="rounded-md bg-neutral-100 px-4 text-sm font-semibold text-neutral-950"
+                className="rounded-md bg-ink px-4 text-sm font-semibold text-white"
               >
                 {editingCategoryId ? "Actualizar" : "Agregar"}
               </button>
@@ -656,7 +646,7 @@ export default function ProductsManagerClient({
                 .map((category) => (
                   <div
                     key={category.id}
-                    className="flex items-center gap-1 rounded-full border border-neutral-700 px-3 py-1 text-sm"
+                    className="flex items-center gap-1 rounded-full border border-control px-3 py-1 text-sm"
                   >
                     <span>{category.name}</span>
                     <button
@@ -666,7 +656,7 @@ export default function ProductsManagerClient({
                         setCategoryName(category.name);
                       }}
                       aria-label={`Editar ${category.name}`}
-                      className="p-1 text-neutral-400"
+                      className="p-1 text-neutral-600"
                     >
                       <Edit3 className="size-3" />
                     </button>
@@ -674,7 +664,7 @@ export default function ProductsManagerClient({
                       type="button"
                       onClick={() => deactivateCategory(category)}
                       aria-label={`Desactivar ${category.name}`}
-                      className="p-1 text-neutral-400"
+                      className="p-1 text-neutral-600"
                     >
                       <X className="size-3" />
                     </button>
@@ -685,16 +675,16 @@ export default function ProductsManagerClient({
         ) : null}
 
         {isAdmin ? (
-          <div className="overflow-hidden rounded-md border border-neutral-800 bg-neutral-900">
-            <div className="flex items-center gap-2 border-b border-neutral-800 bg-neutral-950 px-4 py-3">
-              <History className="size-4 text-neutral-400" />
-              <h2 className="text-sm font-semibold text-neutral-100">
+          <div className="overflow-hidden rounded-card border border-line bg-white">
+            <div className="flex items-center gap-2 border-b border-line bg-canvas px-4 py-3">
+              <History className="size-4 text-neutral-600" />
+              <h2 className="text-sm font-semibold text-ink">
                 Movimientos recientes de inventario
               </h2>
             </div>
             <div className="overflow-x-auto">
               <div className="responsive-records min-w-[920px]">
-                <div className="record-heading grid grid-cols-[140px_minmax(220px,1fr)_160px_100px_100px_100px_160px] border-b border-neutral-800 px-4 py-3 text-xs font-medium text-neutral-500 uppercase">
+                <div className="record-heading grid grid-cols-[140px_minmax(220px,1fr)_160px_100px_100px_100px_160px] border-b border-line px-4 py-3 text-xs font-medium text-muted uppercase">
                   <span>Fecha</span>
                   <span>Producto</span>
                   <span>Sucursal</span>
@@ -707,34 +697,34 @@ export default function ProductsManagerClient({
                   {stockMovements.map((movement) => (
                     <div
                       key={movement.id}
-                      className="record-row grid grid-cols-[140px_minmax(220px,1fr)_160px_100px_100px_100px_160px] items-center border-b border-neutral-800 px-4 py-3 text-sm last:border-b-0"
+                      className="record-row grid grid-cols-[140px_minmax(220px,1fr)_160px_100px_100px_100px_160px] items-center border-b border-line px-4 py-3 text-sm last:border-b-0"
                     >
-                      <span className="text-xs text-neutral-500">
+                      <span className="text-xs text-muted">
                         {dateTime(movement.createdAt)}
                       </span>
-                      <span data-label="Producto" className="truncate text-neutral-200">
+                      <span data-label="Producto" className="truncate text-ink">
                         {movement.productName}
                       </span>
-                      <span data-label="Sucursal" className="truncate text-neutral-300">
+                      <span data-label="Sucursal" className="truncate text-neutral-700">
                         {movement.branchName}
                       </span>
-                      <span data-label="Tipo" className="text-neutral-300">
+                      <span data-label="Tipo" className="text-neutral-700">
                         {movementTypeLabel(movement.type)}
                       </span>
-                      <span data-label="Cantidad" className="font-medium text-neutral-100">
+                      <span data-label="Cantidad" className="font-medium text-ink">
                         {movement.quantity}
                       </span>
-                      <span data-label="Nuevo stock" className="text-neutral-300">
+                      <span data-label="Nuevo stock" className="text-neutral-700">
                         {movement.newQty}
                       </span>
-                      <span data-label="Usuario" className="truncate text-neutral-300">
+                      <span data-label="Usuario" className="truncate text-neutral-700">
                         {movement.userName}
                       </span>
                     </div>
                   ))}
 
                   {stockMovements.length === 0 ? (
-                    <div className="px-4 py-10 text-center text-sm text-neutral-500">
+                    <div className="px-4 py-10 text-center text-sm text-muted">
                       No hay movimientos de inventario para mostrar.
                     </div>
                   ) : null}
@@ -748,20 +738,20 @@ export default function ProductsManagerClient({
       {canCreateProduct ? (
         <form
           onSubmit={saveProduct}
-          className="h-fit rounded-md border border-neutral-800 bg-neutral-900 p-4"
+          className="h-fit rounded-card border border-line bg-white p-5"
         >
-          <div className="flex items-center justify-between gap-3 border-b border-neutral-800 pb-4">
+          <div className="flex items-center justify-between gap-3 border-b border-line pb-4">
             <div>
-              <p className="text-xs font-medium text-neutral-500 uppercase">
-                {form.id ? "Edicion" : "Nuevo"}
+              <p className="text-xs font-medium text-muted uppercase">
+                {form.id ? "Edición" : "Nuevo"}
               </p>
-              <h2 className="mt-1 text-lg font-semibold">Producto</h2>
+              <h2 className="mt-1 text-base font-semibold">Producto</h2>
             </div>
             {canCreateProduct ? (
               <button
                 type="button"
                 onClick={resetForm}
-                className="inline-flex h-10 items-center gap-2 rounded-md border border-neutral-700 px-3 text-sm text-neutral-300 transition hover:border-neutral-300 hover:text-neutral-100"
+                className="inline-flex h-10 items-center gap-2 rounded-md border border-control px-3 text-sm text-neutral-700 transition hover:border-ink hover:text-ink"
               >
                 <PackagePlus className="size-4" />
                 Nuevo
@@ -770,21 +760,21 @@ export default function ProductsManagerClient({
           </div>
 
           {!canManage ? (
-            <p className="mt-4 rounded-md border border-yellow-900 bg-yellow-950 px-3 py-2 text-sm text-yellow-100">
+            <p className="mt-4 rounded-md border border-yellow-200 bg-yellow-50 px-3 py-2 text-sm text-yellow-800">
               Tu usuario puede crear productos, pero no modificarlos ni
               asignarles stock.
             </p>
           ) : null}
 
           <div className="mt-4 grid gap-3">
-            <label className="text-xs font-medium text-neutral-400">
+            <label className="text-xs font-medium text-neutral-600">
               Sucursal de origen
               <select
                 value={form.originBranchId}
                 onChange={(event) => updateOriginBranch(event.target.value)}
                 disabled={!canCreateProduct || Boolean(form.id)}
                 required
-                className="mt-1 h-11 w-full rounded-md border border-neutral-800 bg-neutral-950 px-3 text-sm text-neutral-100 transition outline-none focus:border-neutral-300 disabled:opacity-60"
+                className="mt-1 h-11 w-full rounded-md border border-control bg-white px-3 text-sm text-ink transition outline-none focus:border-ink disabled:opacity-60"
               >
                 <option value="" disabled>
                   Selecciona una sucursal física
@@ -797,41 +787,41 @@ export default function ProductsManagerClient({
               </select>
             </label>
 
-            <label className="text-xs font-medium text-neutral-400">
+            <label className="text-xs font-medium text-neutral-600">
               Nombre
               <input
                 value={form.name}
                 onChange={(event) => updateField("name", event.target.value)}
                 disabled={!canCreateProduct}
-                className="mt-1 h-11 w-full rounded-md border border-neutral-800 bg-neutral-950 px-3 text-sm text-neutral-100 transition outline-none focus:border-neutral-300 disabled:opacity-60"
+                className="mt-1 h-11 w-full rounded-md border border-control bg-white px-3 text-sm text-ink transition outline-none focus:border-ink disabled:opacity-60"
               />
             </label>
 
             <div className="grid gap-3 sm:grid-cols-2">
-              <label className="text-xs font-medium text-neutral-400">
+              <label className="text-xs font-medium text-neutral-600">
                 SKU automático
                 <input
                   value={form.sku}
                   readOnly
-                  placeholder="Se genera al guardar"
-                  className="mt-1 h-11 w-full rounded-md border border-neutral-800 bg-neutral-950 px-3 text-sm text-neutral-500 transition outline-none"
+                  placeholder="Automático"
+                  className="mt-1 h-11 w-full rounded-md border border-control bg-white px-3 text-sm text-muted transition outline-none"
                 />
               </label>
-              <label className="text-xs font-medium text-neutral-400">
-                Codigo
+              <label className="text-xs font-medium text-neutral-600">
+                Código
                 <input
                   value={form.barcode}
                   onChange={(event) =>
                     updateField("barcode", event.target.value)
                   }
                   disabled={!canCreateProduct}
-                  className="mt-1 h-11 w-full rounded-md border border-neutral-800 bg-neutral-950 px-3 text-sm text-neutral-100 transition outline-none focus:border-neutral-300 disabled:opacity-60"
+                  className="mt-1 h-11 w-full rounded-md border border-control bg-white px-3 text-sm text-ink transition outline-none focus:border-ink disabled:opacity-60"
                 />
               </label>
             </div>
 
-            <label className="text-xs font-medium text-neutral-400">
-              Descripcion
+            <label className="text-xs font-medium text-neutral-600">
+              Descripción
               <textarea
                 value={form.description}
                 onChange={(event) =>
@@ -839,11 +829,11 @@ export default function ProductsManagerClient({
                 }
                 disabled={!canCreateProduct}
                 rows={3}
-                className="mt-1 w-full resize-none rounded-md border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm text-neutral-100 transition outline-none focus:border-neutral-300 disabled:opacity-60"
+                className="mt-1 w-full resize-none rounded-md border border-control bg-white px-3 py-2 text-sm text-ink transition outline-none focus:border-ink disabled:opacity-60"
               />
             </label>
 
-            <label className="text-xs font-medium text-neutral-400">
+            <label className="text-xs font-medium text-neutral-600">
               Categoría
               <select
                 value={form.categoryId}
@@ -851,7 +841,7 @@ export default function ProductsManagerClient({
                   updateField("categoryId", event.target.value)
                 }
                 disabled={!canCreateProduct || (!canManage && Boolean(form.id))}
-                className="mt-1 h-11 w-full rounded-md border border-neutral-800 bg-neutral-950 px-3 text-sm text-neutral-100"
+                className="mt-1 h-11 w-full rounded-md border border-line bg-canvas px-3 text-sm text-ink"
               >
                 <option value="">Sin categoría</option>
                 {categories
@@ -865,7 +855,7 @@ export default function ProductsManagerClient({
             </label>
 
             <div className="grid gap-3 sm:grid-cols-3">
-              <label className="text-xs font-medium text-neutral-400">
+              <label className="text-xs font-medium text-neutral-600">
                 Precio
                 <input
                   value={form.price}
@@ -874,10 +864,10 @@ export default function ProductsManagerClient({
                   type="number"
                   min="0"
                   step="0.01"
-                  className="mt-1 h-11 w-full rounded-md border border-neutral-800 bg-neutral-950 px-3 text-sm text-neutral-100 transition outline-none focus:border-neutral-300 disabled:opacity-60"
+                  className="mt-1 h-11 w-full rounded-md border border-control bg-white px-3 text-sm text-ink transition outline-none focus:border-ink disabled:opacity-60"
                 />
               </label>
-              <label className="text-xs font-medium text-neutral-400">
+              <label className="text-xs font-medium text-neutral-600">
                 Costo
                 <input
                   value={form.cost}
@@ -886,16 +876,16 @@ export default function ProductsManagerClient({
                   type="number"
                   min="0"
                   step="0.01"
-                  className="mt-1 h-11 w-full rounded-md border border-neutral-800 bg-neutral-950 px-3 text-sm text-neutral-100 transition outline-none focus:border-neutral-300 disabled:opacity-60"
+                  className="mt-1 h-11 w-full rounded-md border border-control bg-white px-3 text-sm text-ink transition outline-none focus:border-ink disabled:opacity-60"
                 />
               </label>
-              <label className="text-xs font-medium text-neutral-400">
+              <label className="text-xs font-medium text-neutral-600">
                 Unidad
                 <select
                   value={form.unit}
                   onChange={(event) => updateField("unit", event.target.value)}
                   disabled={!canCreateProduct}
-                  className="mt-1 h-11 w-full rounded-md border border-neutral-800 bg-neutral-950 px-3 text-sm text-neutral-100 transition outline-none focus:border-neutral-300 disabled:opacity-60"
+                  className="mt-1 h-11 w-full rounded-md border border-control bg-white px-3 text-sm text-ink transition outline-none focus:border-ink disabled:opacity-60"
                 >
                   <option value="unit">Unidad</option>
                   <option value="kg">Kg</option>
@@ -905,7 +895,7 @@ export default function ProductsManagerClient({
               </label>
             </div>
 
-            <label className="flex items-center gap-2 text-sm text-neutral-300">
+            <label className="flex items-center gap-2 text-sm text-neutral-700">
               <input
                 checked={form.isActive}
                 onChange={(event) =>
@@ -913,15 +903,15 @@ export default function ProductsManagerClient({
                 }
                 disabled={!canCreateProduct}
                 type="checkbox"
-                className="size-4 accent-neutral-100"
+                className="size-4 accent-ink"
               />
               Producto activo
             </label>
           </div>
 
           {canManage ? (
-            <div className="mt-5 border-t border-neutral-800 pt-4">
-              <p className="text-xs font-medium text-neutral-500 uppercase">
+            <div className="mt-5 border-t border-line pt-4">
+              <p className="text-xs font-medium text-muted uppercase">
                 Stock por sucursal
               </p>
               <div className="mt-3 space-y-2">
@@ -932,7 +922,7 @@ export default function ProductsManagerClient({
                       key={branch.id}
                       className="grid grid-cols-[1fr_90px_90px] items-center gap-2"
                     >
-                      <span className="truncate text-sm text-neutral-300">
+                      <span className="truncate text-sm text-neutral-700">
                         {branch.name}
                       </span>
                       <input
@@ -944,7 +934,7 @@ export default function ProductsManagerClient({
                         type="number"
                         min="0"
                         step="0.01"
-                        className="h-10 rounded-md border border-neutral-800 bg-neutral-950 px-2 text-sm text-neutral-100 transition outline-none focus:border-neutral-300 disabled:opacity-60"
+                        className="h-10 rounded-md border border-control bg-white px-2 text-sm text-ink transition outline-none focus:border-ink disabled:opacity-60"
                       />
                       <input
                         value={form.stockByBranch[branch.id]?.minStock ?? 0}
@@ -955,12 +945,12 @@ export default function ProductsManagerClient({
                         type="number"
                         min="0"
                         step="0.01"
-                        className="h-10 rounded-md border border-neutral-800 bg-neutral-950 px-2 text-sm text-neutral-100 transition outline-none focus:border-neutral-300 disabled:opacity-60"
+                        className="h-10 rounded-md border border-control bg-white px-2 text-sm text-ink transition outline-none focus:border-ink disabled:opacity-60"
                       />
                     </div>
                   ))}
               </div>
-              <div className="mt-2 grid grid-cols-[1fr_90px_90px] gap-2 text-xs text-neutral-600">
+              <div className="mt-2 grid grid-cols-[1fr_90px_90px] gap-2 text-xs text-muted">
                 <span />
                 <span>Cantidad</span>
                 <span>Minimo</span>
@@ -972,7 +962,7 @@ export default function ProductsManagerClient({
             <button
               type="submit"
               disabled={isSaving}
-              className="mt-5 h-12 w-full rounded-md bg-neutral-100 text-sm font-semibold text-neutral-950 transition hover:bg-white disabled:cursor-not-allowed disabled:bg-neutral-700 disabled:text-neutral-400"
+              className="mt-5 h-12 w-full rounded-md bg-ink text-sm font-semibold text-white transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:bg-neutral-200 disabled:text-neutral-600"
             >
               {isSaving ? "Guardando..." : "Guardar producto"}
             </button>
@@ -981,14 +971,14 @@ export default function ProductsManagerClient({
       ) : null}
 
       {photoProduct ? (
-        <div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-black/75 px-4 py-4">
-          <div className="w-full max-w-md rounded-md border border-neutral-700 bg-neutral-950 p-5 shadow-2xl">
+        <div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-black/45 px-4 py-4">
+          <div className="w-full max-w-md rounded-md border border-control bg-canvas p-5 shadow-2xl">
             <div className="flex items-start justify-between gap-2">
               <div>
-                <p className="text-xs text-neutral-500 uppercase">
+                <p className="text-xs text-muted uppercase">
                   Foto de producto
                 </p>
-                <h2 className="mt-1 text-lg font-semibold">
+                <h2 className="mt-1 text-base font-semibold">
                   {photoProduct.name}
                 </h2>
               </div>
@@ -996,7 +986,7 @@ export default function ProductsManagerClient({
                 type="button"
                 onClick={() => setPhotoProduct(null)}
                 aria-label="Cerrar"
-                className="p-2 text-neutral-400"
+                className="p-2 text-neutral-600"
               >
                 <X className="size-5" />
               </button>
@@ -1008,11 +998,11 @@ export default function ProductsManagerClient({
                 className="mt-4 max-h-52 w-full rounded-md object-contain"
               />
             ) : null}
-            <p className="mt-4 text-sm text-neutral-400">
+            <p className="mt-4 text-sm text-neutral-600">
               La foto se reduce y se guarda en formato WebP.
             </p>
             <div className="mt-4 grid gap-2 sm:grid-cols-2">
-              <label className="flex cursor-pointer items-center justify-center gap-2 rounded-md bg-neutral-100 px-3 py-3 text-sm font-semibold text-neutral-950">
+              <label className="flex cursor-pointer items-center justify-center gap-2 rounded-md bg-ink px-3 py-3 text-sm font-semibold text-white">
                 <ImagePlus className="size-4" /> Subir foto
                 <input
                   type="file"
@@ -1022,7 +1012,7 @@ export default function ProductsManagerClient({
                   onChange={(event) => uploadPhoto(event.target.files?.[0])}
                 />
               </label>
-              <label className="flex cursor-pointer items-center justify-center gap-2 rounded-md border border-neutral-600 px-3 py-3 text-sm font-semibold">
+              <label className="flex cursor-pointer items-center justify-center gap-2 rounded-md border border-neutral-400 px-3 py-3 text-sm font-semibold">
                 <Camera className="size-4" /> Sacar foto
                 <input
                   type="file"
@@ -1035,7 +1025,7 @@ export default function ProductsManagerClient({
               </label>
             </div>
             {isSaving ? (
-              <p className="mt-3 text-sm text-neutral-400">
+              <p className="mt-3 text-sm text-neutral-600">
                 Comprimiendo y subiendo…
               </p>
             ) : null}
@@ -1044,24 +1034,24 @@ export default function ProductsManagerClient({
       ) : null}
 
       {inventoryForm ? (
-        <div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-black/70 px-4 py-4">
+        <div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-black/45 px-4 py-4">
           <form
             onSubmit={saveInventoryIncrease}
-            className="w-full max-w-md rounded-md border border-neutral-800 bg-neutral-950 p-4 shadow-2xl"
+            className="w-full max-w-md rounded-md border border-line bg-canvas p-4 shadow-2xl"
           >
-            <div className="flex items-start justify-between gap-3 border-b border-neutral-800 pb-4">
+            <div className="flex items-start justify-between gap-3 border-b border-line pb-4">
               <div className="min-w-0">
-                <p className="text-xs font-medium text-neutral-500 uppercase">
+                <p className="text-xs font-medium text-muted uppercase">
                   Inventario
                 </p>
-                <h2 className="mt-1 truncate text-lg font-semibold text-neutral-100">
+                <h2 className="mt-1 truncate text-base font-semibold text-ink">
                   {inventoryForm.product.name}
                 </h2>
               </div>
               <button
                 type="button"
                 onClick={() => setInventoryForm(null)}
-                className="grid size-9 shrink-0 place-items-center rounded-md text-neutral-400 transition hover:bg-neutral-900 hover:text-neutral-100"
+                className="grid size-9 shrink-0 place-items-center rounded-md text-neutral-600 transition hover:bg-subtle hover:text-ink"
                 aria-label="Cerrar"
                 title="Cerrar"
               >
@@ -1070,12 +1060,12 @@ export default function ProductsManagerClient({
             </div>
 
             <div className="mt-4 grid gap-3">
-              <label className="text-xs font-medium text-neutral-400">
+              <label className="text-xs font-medium text-neutral-600">
                 Sucursal
                 <select
                   value={inventoryForm.branchId}
                   disabled
-                  className="mt-1 h-11 w-full rounded-md border border-neutral-800 bg-neutral-900 px-3 text-sm text-neutral-100 transition outline-none focus:border-neutral-300 disabled:opacity-60"
+                  className="mt-1 h-11 w-full rounded-md border border-control bg-white px-3 text-sm text-ink transition outline-none focus:border-ink disabled:opacity-60"
                 >
                   {inventoryBranches
                     .filter(
@@ -1090,15 +1080,15 @@ export default function ProductsManagerClient({
                 </select>
               </label>
 
-              <div className="rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm text-neutral-300">
+              <div className="rounded-md border border-line bg-white px-3 py-2 text-sm text-neutral-700">
                 Stock actual:{" "}
-                <span className="font-semibold text-neutral-100">
+                <span className="font-semibold text-ink">
                   {inventoryForm.product.stockByBranch[inventoryForm.branchId]
                     ?.quantity || 0}
                 </span>
               </div>
 
-              <label className="text-xs font-medium text-neutral-400">
+              <label className="text-xs font-medium text-neutral-600">
                 Cantidad a subir
                 <input
                   value={inventoryForm.quantity}
@@ -1110,11 +1100,11 @@ export default function ProductsManagerClient({
                   min="0.01"
                   step="0.01"
                   required
-                  className="mt-1 h-11 w-full rounded-md border border-neutral-800 bg-neutral-900 px-3 text-sm text-neutral-100 transition outline-none focus:border-neutral-300 disabled:opacity-60"
+                  className="mt-1 h-11 w-full rounded-md border border-line bg-white px-3 text-sm text-ink transition outline-none focus:border-ink disabled:opacity-60"
                 />
               </label>
 
-              <label className="text-xs font-medium text-neutral-400">
+              <label className="text-xs font-medium text-neutral-600">
                 Motivo
                 <input
                   value={inventoryForm.reason}
@@ -1123,7 +1113,7 @@ export default function ProductsManagerClient({
                   }
                   disabled={isSaving}
                   maxLength={200}
-                  className="mt-1 h-11 w-full rounded-md border border-neutral-800 bg-neutral-900 px-3 text-sm text-neutral-100 transition outline-none focus:border-neutral-300 disabled:opacity-60"
+                  className="mt-1 h-11 w-full rounded-md border border-line bg-white px-3 text-sm text-ink transition outline-none focus:border-ink disabled:opacity-60"
                 />
               </label>
             </div>
@@ -1131,7 +1121,7 @@ export default function ProductsManagerClient({
             <button
               type="submit"
               disabled={isSaving}
-              className="mt-5 h-12 w-full rounded-md bg-neutral-100 text-sm font-semibold text-neutral-950 transition hover:bg-white disabled:cursor-not-allowed disabled:bg-neutral-700 disabled:text-neutral-400"
+              className="mt-5 h-12 w-full rounded-md bg-ink text-sm font-semibold text-white transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:bg-neutral-200 disabled:text-neutral-600"
             >
               {isSaving ? "Guardando..." : "Subir inventario"}
             </button>

@@ -1,5 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Keep the bottom-left sign-out and checkout controls accessible in local previews.
+  devIndicators: false,
   async headers() {
     return [
       {

@@ -81,15 +81,15 @@ export default function PaymentLinksHistory({
         )
           onClose();
       }}
-      className="m-auto max-h-[85dvh] w-[calc(100%-2rem)] max-w-6xl overflow-hidden rounded-xl border border-neutral-700 bg-neutral-950 p-0 text-neutral-100 shadow-2xl backdrop:bg-black/75"
+      className="m-auto max-h-[85dvh] w-[calc(100%-2rem)] max-w-6xl overflow-hidden rounded-xl border border-control bg-white p-0 text-ink shadow-xl backdrop:bg-black/45"
     >
       <div className="flex max-h-[85dvh] flex-col">
-        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-neutral-800 px-5 py-4">
+        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-line px-5 py-4">
           <div>
             <h2 id="payment-history-title" className="text-lg font-semibold">
               Historial de enlaces de pago
             </h2>
-            <p className="mt-1 text-xs text-neutral-400">
+            <p className="mt-1 text-xs text-neutral-600">
               {branchName} · {links.length} enlaces
             </p>
           </div>
@@ -99,7 +99,7 @@ export default function PaymentLinksHistory({
               disabled={isLoading}
               onClick={onRefresh}
               aria-label="Actualizar historial"
-              className="grid size-9 place-items-center rounded-md border border-neutral-700 hover:bg-neutral-800 disabled:opacity-50"
+              className="grid size-9 place-items-center rounded-md border border-control hover:bg-subtle disabled:opacity-50"
             >
               <RefreshCw
                 className={`size-4 ${isLoading ? "animate-spin" : ""}`}
@@ -109,7 +109,7 @@ export default function PaymentLinksHistory({
               type="button"
               onClick={onClose}
               aria-label="Cerrar historial"
-              className="grid size-9 place-items-center rounded-md hover:bg-neutral-800"
+              className="grid size-9 place-items-center rounded-md hover:bg-subtle"
             >
               <X className="size-5" />
             </button>
@@ -118,7 +118,7 @@ export default function PaymentLinksHistory({
         {error ? (
           <p
             role="alert"
-            className="mx-5 mt-3 rounded-md border border-red-900 bg-red-950/50 p-3 text-sm text-red-200"
+            className="mx-5 mt-3 rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-800"
           >
             {error}
           </p>
@@ -128,7 +128,7 @@ export default function PaymentLinksHistory({
             <caption className="sr-only">
               Enlaces de pago de {branchName}
             </caption>
-            <thead className="sticky top-0 bg-neutral-900 text-xs text-neutral-400">
+            <thead className="sticky top-0 bg-white text-xs text-neutral-600">
               <tr>
                 {[
                   "Acciones",
@@ -155,7 +155,7 @@ export default function PaymentLinksHistory({
                 return (
                   <tr
                     key={link.id}
-                    className="border-t border-neutral-800 align-top hover:bg-neutral-900/60"
+                    className="border-t border-line align-top hover:bg-subtle"
                   >
                     <td data-label="Acciones" className="px-4 py-3">
                       <div className="flex items-center gap-1">
@@ -164,7 +164,7 @@ export default function PaymentLinksHistory({
                           target="_blank"
                           rel="noreferrer"
                           aria-label="Abrir enlace de pago"
-                          className="grid size-8 place-items-center rounded hover:bg-neutral-800"
+                          className="grid size-8 place-items-center rounded hover:bg-subtle"
                         >
                           <ExternalLink className="size-4" />
                         </a>
@@ -174,7 +174,7 @@ export default function PaymentLinksHistory({
                             onClick={() => onPrint?.(link)}
                             disabled={printingId === link.id}
                             aria-label={`Imprimir recibo ${link.saleNumber}`}
-                            className="grid size-8 place-items-center rounded text-cyan-300 hover:bg-cyan-950 disabled:opacity-50"
+                            className="grid size-8 place-items-center rounded text-neutral-700 hover:bg-neutral-200 disabled:opacity-50"
                           >
                             {printingId === link.id ? (
                               <Loader2 className="size-4 animate-spin" />
@@ -185,7 +185,7 @@ export default function PaymentLinksHistory({
                         ) : null}
                       </div>
                     </td>
-                    <td data-label="Creación" className="px-4 py-3 text-xs whitespace-nowrap text-neutral-400">
+                    <td data-label="Creación" className="px-4 py-3 text-xs whitespace-nowrap text-neutral-600">
                       {date(link.createdAt, timeZone)}
                     </td>
                     <td data-label="Monto" className="px-4 py-3 font-semibold whitespace-nowrap">
@@ -193,12 +193,12 @@ export default function PaymentLinksHistory({
                     </td>
                     <td data-label="Estado" className="px-4 py-3">
                       <span
-                        className={`inline-flex rounded-full border px-2 py-0.5 text-xs whitespace-nowrap ${status === "paid" ? "border-emerald-800 bg-emerald-950 text-emerald-300" : status === "expired" ? "border-red-800 bg-red-950 text-red-300" : status === "cancelled" ? "border-neutral-700 bg-neutral-900 text-neutral-400" : "border-amber-800 bg-amber-950 text-amber-300"}`}
+                        className={`inline-flex rounded-full border px-2 py-0.5 text-xs whitespace-nowrap ${status === "paid" ? "border-emerald-200 bg-emerald-50 text-emerald-700" : status === "expired" ? "border-red-200 bg-red-50 text-red-700" : status === "cancelled" ? "border-control bg-white text-neutral-600" : "border-amber-200 bg-amber-50 text-amber-700"}`}
                       >
                         {labels[status] || status}
                       </span>
                       {link.status === "paid" ? (
-                        <p className="mt-1 text-[10px] text-neutral-500">
+                        <p className="mt-1 text-[10px] text-muted">
                           Recibo:{" "}
                           {link.receiptPrintStatus === "printed"
                             ? "impreso"
@@ -210,25 +210,25 @@ export default function PaymentLinksHistory({
                         </p>
                       ) : null}
                       {link.lastError ? (
-                        <p className="mt-1 max-w-48 text-xs text-amber-300">
+                        <p className="mt-1 max-w-48 text-xs text-amber-700">
                           {link.lastError}
                         </p>
                       ) : null}
                     </td>
-                    <td data-label="Detalle" className="sm:min-w-44 px-4 py-3 text-xs text-neutral-300">
+                    <td data-label="Detalle" className="sm:min-w-44 px-4 py-3 text-xs text-neutral-700">
                       <p>
                         {link.items
                           .map((item) => `${item.quantity}× ${item.name}`)
                           .join(" · ")}
                       </p>
                       {link.notes ? (
-                        <p className="mt-1 text-neutral-500">{link.notes}</p>
+                        <p className="mt-1 text-muted">{link.notes}</p>
                       ) : null}
                     </td>
-                    <td data-label="Vencimiento" className="px-4 py-3 text-xs whitespace-nowrap text-neutral-400">
+                    <td data-label="Vencimiento" className="px-4 py-3 text-xs whitespace-nowrap text-neutral-600">
                       {date(link.expiresAt)}
                     </td>
-                    <td data-label="Venta" className="px-4 py-3 text-xs text-neutral-400">
+                    <td data-label="Venta" className="px-4 py-3 text-xs text-neutral-600">
                       {link.saleNumber || "—"}
                     </td>
                   </tr>
@@ -238,7 +238,7 @@ export default function PaymentLinksHistory({
                 <tr>
                   <td
                     colSpan={7}
-                    className="px-4 py-10 text-center text-neutral-500"
+                    className="px-4 py-10 text-center text-muted"
                   >
                     {isLoading
                       ? "Cargando historial…"
@@ -251,12 +251,12 @@ export default function PaymentLinksHistory({
             </tbody>
           </table>
         </div>
-        <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-neutral-800 px-5 py-3 text-xs text-neutral-400">
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-line px-5 py-3 text-xs text-neutral-600">
           <p aria-live="polite">
             {links.length
               ? `${(page - 1) * 50 + 1}–${(page - 1) * 50 + links.length} de ${total}`
               : "0 enlaces"}
-            <span className="ml-3 text-neutral-500">
+            <span className="ml-3 text-muted">
               Se actualiza cada 30 segundos
             </span>
           </p>
@@ -266,7 +266,7 @@ export default function PaymentLinksHistory({
               aria-label="Página anterior"
               disabled={page === 1 || isLoading}
               onClick={onPrevious}
-              className="grid size-8 place-items-center rounded border border-neutral-700 hover:bg-neutral-800 disabled:opacity-30"
+              className="grid size-8 place-items-center rounded border border-control hover:bg-subtle disabled:opacity-30"
             >
               <ChevronLeft className="size-4" />
             </button>
@@ -279,7 +279,7 @@ export default function PaymentLinksHistory({
               aria-label="Página siguiente"
               disabled={!hasNext || isLoading}
               onClick={onNext}
-              className="grid size-8 place-items-center rounded border border-neutral-700 hover:bg-neutral-800 disabled:opacity-30"
+              className="grid size-8 place-items-center rounded border border-control hover:bg-subtle disabled:opacity-30"
             >
               <ChevronRight className="size-4" />
             </button>

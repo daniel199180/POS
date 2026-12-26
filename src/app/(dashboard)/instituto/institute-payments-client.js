@@ -261,19 +261,19 @@ export default function InstitutePaymentsClient({
   }
 
   const searchForm = (
-    <section className="rounded-lg border border-neutral-800 bg-neutral-900/60 p-4">
+    <section className="rounded-card border border-line bg-white p-4">
       <form className="flex flex-wrap gap-3" onSubmit={searchStudent}>
-        <label className="flex min-w-0 flex-1 items-center gap-2 rounded-md border border-neutral-700 bg-neutral-950 px-3 text-neutral-400 focus-within:border-cyan-400">
+        <label className="flex min-w-0 flex-[1_1_260px] items-center gap-2 rounded-md border border-control bg-white px-3 text-neutral-600 focus-within:border-ink">
           <Search className="size-4" />
           <input
-            className="h-11 min-w-0 flex-1 bg-transparent text-sm text-neutral-100 outline-none placeholder:text-neutral-600"
+            className="h-11 min-w-0 flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-muted"
             onChange={(event) => setCi(event.target.value)}
-            placeholder="Carnet de identidad del estudiante"
+            placeholder="Carnet de identidad"
             value={ci}
           />
         </label>
         <button
-          className="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-cyan-400 px-4 text-sm font-semibold text-cyan-950 transition hover:bg-cyan-300 disabled:cursor-not-allowed disabled:opacity-60"
+          className="inline-flex h-11 grow items-center justify-center gap-2 rounded-md bg-ink px-4 text-sm font-semibold text-white transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-60"
           disabled={isLoading}
           type="submit"
         >
@@ -291,12 +291,12 @@ export default function InstitutePaymentsClient({
   const messages = (
     <>
       {error ? (
-        <p className="rounded-md border border-red-900 bg-red-950/50 px-4 py-3 text-sm text-red-200">
+        <p className="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
           {error}
         </p>
       ) : null}
       {notice ? (
-        <p className="rounded-md border border-emerald-900 bg-emerald-950/50 px-4 py-3 text-sm text-emerald-200">
+        <p className="rounded-md border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
           {notice}
         </p>
       ) : null}
@@ -305,14 +305,14 @@ export default function InstitutePaymentsClient({
 
   const studentLedger = ledger ? (
     <div className="space-y-4">
-      <header className="rounded-lg border border-neutral-800 bg-neutral-900/60 p-4">
+      <header className="rounded-card border border-line bg-white p-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <p className="text-sm text-neutral-500">Estudiante</p>
+            <p className="text-sm text-muted">Estudiante</p>
             <h2 className="mt-1 text-lg font-semibold">
               {ledger.estudiante.nombre}
             </h2>
-            <p className="mt-1 text-sm text-neutral-400">
+            <p className="mt-1 text-sm text-neutral-600">
               CI {ledger.estudiante.documento} · Deuda total{" "}
               {money(ledger.deudaTotal)}
             </p>
@@ -321,10 +321,10 @@ export default function InstitutePaymentsClient({
             const status = getStudentStatus(ledger.estudiante);
             const tone =
               status.tone === "active"
-                ? "border-emerald-800 bg-emerald-950/60 text-emerald-200"
+                ? "border-emerald-200 bg-emerald-50 text-emerald-800"
                 : status.tone === "inactive"
-                  ? "border-red-800 bg-red-950/60 text-red-200"
-                  : "border-neutral-700 bg-neutral-950 text-neutral-300";
+                  ? "border-red-200 bg-red-50 text-red-800"
+                  : "border-control bg-canvas text-neutral-700";
 
             return (
               <span
@@ -341,35 +341,29 @@ export default function InstitutePaymentsClient({
         <article
           className={`overflow-hidden rounded-lg border ${
             belongsToSelectedBranch(course.sucursalNombre, selectedBranchName)
-              ? "border-cyan-800 bg-cyan-950/20"
-              : "border-neutral-800 bg-neutral-900/50 opacity-60"
+              ? "border-line bg-subtle"
+              : "border-line bg-white opacity-60"
           }`}
           key={course.enrollmentId}
         >
           <header
             className={`flex items-center justify-between gap-4 border-b px-4 py-3 ${
               belongsToSelectedBranch(course.sucursalNombre, selectedBranchName)
-                ? "border-cyan-800 bg-cyan-950/45"
-                : "border-neutral-800 bg-neutral-950/50"
+                ? "border-line bg-subtle"
+                : "border-line bg-canvas"
             }`}
           >
             <div>
               <h3 className="font-semibold">{course.courseName}</h3>
-              <p className="mt-1 text-sm text-neutral-500">
+              <p className="mt-1 text-sm text-muted">
                 {course.sucursalNombre}
               </p>
             </div>
-            <strong className="text-cyan-300">
+            <strong className="text-neutral-700">
               {money(course.deudaTotal)}
             </strong>
           </header>
-          <div
-            className={
-              belongsToSelectedBranch(course.sucursalNombre, selectedBranchName)
-                ? "divide-y divide-cyan-950/80"
-                : "divide-y divide-neutral-800"
-            }
-          >
+          <div className="divide-y divide-line">
             {(course.pagosPendientes || []).map((payment) => {
               const selected = selectedPaymentIds.includes(payment.$id);
               const canCharge = belongsToSelectedBranch(
@@ -378,12 +372,12 @@ export default function InstitutePaymentsClient({
               );
               return (
                 <div
-                  className={`flex items-center justify-between gap-3 px-4 py-3 transition ${selected ? "bg-cyan-950/60" : "hover:bg-cyan-950/35"}`}
+                  className={`flex items-center justify-between gap-3 px-4 py-3 transition ${selected ? "bg-subtle" : "hover:bg-neutral-200"}`}
                   key={payment.$id}
                 >
                   <span className="min-w-0">
                     <strong className="block text-sm">{payment.periodo}</strong>
-                    <span className="text-xs text-neutral-400">
+                    <span className="text-xs text-neutral-600">
                       Vence {formatDate(payment.fechaVencimiento)}
                     </span>
                   </span>
@@ -393,10 +387,10 @@ export default function InstitutePaymentsClient({
                       aria-pressed={selected}
                       className={`inline-flex h-9 items-center gap-2 rounded-md px-3 text-sm font-semibold transition ${
                         !canCharge
-                          ? "cursor-not-allowed bg-neutral-800 text-neutral-500"
+                          ? "cursor-not-allowed bg-subtle text-muted"
                           : selected
-                            ? "bg-cyan-100 text-cyan-950 hover:bg-white"
-                            : "bg-cyan-400 text-cyan-950 hover:bg-cyan-300"
+                            ? "bg-white text-ink ring-1 ring-ink hover:bg-subtle"
+                            : "bg-ink text-white hover:bg-neutral-800"
                       }`}
                       disabled={!canCharge}
                       onClick={() => togglePayment(payment.$id)}
@@ -418,7 +412,7 @@ export default function InstitutePaymentsClient({
               );
             })}
             {!course.pagosPendientes?.length ? (
-              <p className="px-4 py-4 text-sm text-neutral-500">
+              <p className="px-4 py-4 text-sm text-muted">
                 No tiene cuotas pendientes.
               </p>
             ) : null}
@@ -426,7 +420,7 @@ export default function InstitutePaymentsClient({
         </article>
       ))}
       {!ledger.cursos?.length ? (
-        <div className="rounded-lg border border-neutral-800 bg-neutral-900/60 p-8 text-center text-sm text-neutral-500">
+        <div className="rounded-lg border border-line bg-white p-8 text-center text-sm text-muted">
           El estudiante no tiene inscripciones activas.
         </div>
       ) : null}
@@ -434,8 +428,8 @@ export default function InstitutePaymentsClient({
   ) : null;
 
   const standaloneCheckout = (
-    <aside className="h-fit rounded-lg border border-neutral-800 bg-neutral-900/60 p-4 lg:sticky lg:top-6">
-      <p className="text-sm text-neutral-500">Cobro POS</p>
+    <aside className="h-fit rounded-card border border-line bg-white p-4 lg:sticky lg:top-6">
+      <p className="text-sm text-muted">Cobro POS</p>
       <h2 className="mt-1 text-lg font-semibold">
         {selectedPayments.length
           ? `${selectedPayments.length} cuota(s) seleccionada(s)`
@@ -443,14 +437,14 @@ export default function InstitutePaymentsClient({
       </h2>
       <dl className="mt-5 space-y-3 text-sm">
         <div className="flex justify-between gap-3">
-          <dt className="text-neutral-500">Saldo seleccionado</dt>
+          <dt className="text-muted">Saldo seleccionado</dt>
           <dd>{money(selectedTotal)}</dd>
         </div>
       </dl>
-      <label className="mt-5 grid gap-2 text-sm text-neutral-300">
+      <label className="mt-5 grid gap-2 text-sm text-neutral-700">
         Monto a cobrar
         <input
-          className="h-11 rounded-md border border-neutral-700 bg-neutral-950 px-3 text-neutral-100 outline-none focus:border-cyan-400 disabled:opacity-50"
+          className="h-11 rounded-md border border-control bg-white px-3 text-ink outline-none focus:border-ink disabled:opacity-50"
           disabled={!selectedPayments.length}
           max={selectedTotal || 0}
           min="0.01"
@@ -461,10 +455,10 @@ export default function InstitutePaymentsClient({
           value={amount}
         />
       </label>
-      <label className="mt-4 grid gap-2 text-sm text-neutral-300">
+      <label className="mt-4 grid gap-2 text-sm text-neutral-700">
         Método confirmado
         <select
-          className="h-11 rounded-md border border-neutral-700 bg-neutral-950 px-3 text-neutral-100 outline-none focus:border-cyan-400"
+          className="h-11 rounded-md border border-control bg-white px-3 text-ink outline-none focus:border-ink"
           onChange={(event) => setMethod(event.target.value)}
           value={method}
         >
@@ -472,17 +466,17 @@ export default function InstitutePaymentsClient({
           <option value="qr">QR confirmado</option>
         </select>
       </label>
-      <label className="mt-4 grid gap-2 text-sm text-neutral-300">
+      <label className="mt-4 grid gap-2 text-sm text-neutral-700">
         Referencia
         <input
-          className="h-11 rounded-md border border-neutral-700 bg-neutral-950 px-3 text-neutral-100 outline-none focus:border-cyan-400"
+          className="h-11 rounded-md border border-control bg-white px-3 text-ink outline-none focus:border-ink"
           onChange={(event) => setReference(event.target.value)}
           placeholder="Opcional"
           value={reference}
         />
       </label>
       <button
-        className="mt-5 inline-flex h-11 w-full items-center justify-center gap-2 rounded-md bg-emerald-400 px-4 text-sm font-semibold text-emerald-950 transition hover:bg-emerald-300 disabled:cursor-not-allowed disabled:opacity-50"
+        className="mt-5 inline-flex h-11 w-full items-center justify-center gap-2 rounded-md bg-ink px-4 text-sm font-semibold text-white transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-50"
         disabled={!isAmountValid || isRegistering}
         onClick={registerPayment}
         type="button"
@@ -496,7 +490,7 @@ export default function InstitutePaymentsClient({
         )}
         Registrar pago
       </button>
-      <p className="mt-3 text-xs leading-5 text-neutral-500">
+      <p className="mt-3 text-xs leading-5 text-muted">
         Para QR, registra el pago solo después de confirmar la transacción.
       </p>
     </aside>
@@ -506,8 +500,8 @@ export default function InstitutePaymentsClient({
     return (
       <section className="min-h-0 flex-1 overflow-y-auto p-4">
         <div className="space-y-4">
-          <div className="flex items-center gap-2 text-sm text-neutral-300">
-            <GraduationCap className="size-4 text-cyan-400" />
+          <div className="flex items-center gap-2 text-sm text-neutral-700">
+            <GraduationCap className="size-4 shrink-0 text-neutral-700" />
             <span className="font-medium">
               Selecciona las cuotas para agregarlas al carrito POS.
             </span>
@@ -516,7 +510,7 @@ export default function InstitutePaymentsClient({
           {messages}
           {studentLedger}
           {ledger ? (
-            <p className="rounded-md border border-cyan-900 bg-cyan-950/30 px-4 py-3 text-sm text-cyan-100">
+            <p className="rounded-md border border-line bg-subtle px-4 py-3 text-sm text-neutral-700">
               {selectedPayments.length
                 ? `${selectedPayments.length} cuota(s), por ${money(selectedTotal)}, están listas en el carrito lateral.`
                 : "Selecciona una o más cuotas; el pago se realiza desde el carrito lateral."}
@@ -528,18 +522,18 @@ export default function InstitutePaymentsClient({
   }
 
   return (
-    <main className="min-h-full bg-neutral-950 p-4 text-neutral-100 lg:p-6">
+    <main className="min-h-full bg-canvas p-4 text-ink lg:p-6">
       <div className="mx-auto max-w-6xl space-y-5">
         <header className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold tracking-[0.18em] text-cyan-400 uppercase">
+            <p className="text-xs font-semibold tracking-[0.18em] text-neutral-700 uppercase">
               Control Instituto
             </p>
             <h1 className="mt-1 text-2xl font-semibold">
               Cobro de mensualidades
             </h1>
           </div>
-          <div className="inline-flex items-center gap-2 rounded-md border border-cyan-900 bg-cyan-950/40 px-3 py-2 text-sm text-cyan-100">
+          <div className="inline-flex items-center gap-2 rounded-md border border-line bg-subtle px-3 py-2 text-sm text-neutral-700">
             <GraduationCap className="size-4" />
             Conectado al Instituto
           </div>

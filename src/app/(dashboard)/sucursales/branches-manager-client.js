@@ -153,60 +153,54 @@ export default function BranchesManagerClient({ initialBranches, canManage }) {
   }
 
   return (
-    <section className="mx-auto grid max-w-7xl gap-5 px-4 py-5 sm:px-6 xl:grid-cols-[minmax(0,1fr)_390px]">
-      <div className="space-y-4">
-        <div className="flex flex-col gap-3 border-b border-neutral-800 pb-4 lg:flex-row lg:items-end lg:justify-between">
-          <div>
-            <p className="text-xs font-medium text-neutral-500 uppercase">
-              Operacion
-            </p>
-            <h1 className="mt-1 text-2xl font-semibold tracking-tight">
-              Sucursales
-            </h1>
-            <p className="mt-1 text-sm text-neutral-500">
-              {activeBranches.length} sucursales activas
-            </p>
-          </div>
-
-          <div className="relative w-full lg:max-w-md">
-            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-neutral-500" />
-            <input
-              value={searchTerm}
-              onChange={(event) => setSearchTerm(event.target.value)}
-              placeholder="Buscar por nombre, codigo o ciudad"
-              className="h-12 w-full rounded-md border border-neutral-800 bg-neutral-900 px-10 pr-11 text-sm text-neutral-100 transition outline-none placeholder:text-neutral-600 focus:border-neutral-300"
-            />
-            {searchTerm ? (
-              <button
-                type="button"
-                onClick={() => setSearchTerm("")}
-                className="absolute top-1/2 right-2 grid size-8 -translate-y-1/2 place-items-center rounded-md text-neutral-400 transition hover:bg-neutral-800 hover:text-neutral-100"
-                aria-label="Limpiar busqueda"
-              >
-                <X className="size-4" />
-              </button>
-            ) : null}
-          </div>
+    <section className="sie-page sie-columns grid gap-5">
+      <header className="sie-top">
+        <div>
+          <h1>Sucursales</h1>
+          <p className="mt-1 text-sm text-muted">
+            {activeBranches.length} sucursales activas
+          </p>
         </div>
 
+        <div className="relative w-full sm:max-w-sm">
+          <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted" />
+          <input
+            value={searchTerm}
+            onChange={(event) => setSearchTerm(event.target.value)}
+            placeholder="Nombre, código o ciudad"
+            className="h-11 w-full rounded-md border border-control bg-white px-10 pr-11 text-sm text-ink transition outline-none placeholder:text-muted focus:border-ink"
+          />
+          {searchTerm ? (
+            <button
+              type="button"
+              onClick={() => setSearchTerm("")}
+              className="absolute top-1/2 right-2 grid size-8 -translate-y-1/2 place-items-center rounded-md text-neutral-600 transition hover:bg-subtle hover:text-ink"
+              aria-label="Limpiar búsqueda"
+            >
+              <X className="size-4" />
+            </button>
+          ) : null}
+        </div>
+      </header>
+      <div className="space-y-4">
         {message ? (
-          <div className="rounded-md border border-emerald-900 bg-emerald-950 px-4 py-3 text-sm text-emerald-200">
+          <div className="rounded-md border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
             {message}
           </div>
         ) : null}
 
         {error ? (
-          <div className="rounded-md border border-red-900 bg-red-950 px-4 py-3 text-sm text-red-200">
+          <div className="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
             {error}
           </div>
         ) : null}
 
-        <div className="overflow-hidden rounded-md border border-neutral-800 bg-neutral-900">
+        <div className="overflow-hidden rounded-card border border-line bg-white">
           <div className="overflow-x-auto">
-            <div className="responsive-records min-w-[760px]">
-              <div className="record-heading grid grid-cols-[minmax(220px,1fr)_100px_150px_130px_160px] border-b border-neutral-800 bg-neutral-950 px-4 py-3 text-xs font-medium text-neutral-500 uppercase">
+            <div className="responsive-records min-w-[606px]">
+              <div className="record-heading grid grid-cols-[minmax(150px,1fr)_80px_104px_92px_134px] border-b border-line bg-canvas px-4 py-3 text-xs font-medium text-muted uppercase">
                 <span>Sucursal</span>
-                <span>Codigo</span>
+                <span>Código</span>
                 <span>Ciudad</span>
                 <span>Estado</span>
                 <span className="text-right">Acciones</span>
@@ -216,25 +210,25 @@ export default function BranchesManagerClient({ initialBranches, canManage }) {
                 {branches.map((branch) => (
                   <div
                     key={branch.id}
-                    className="record-row grid grid-cols-[minmax(220px,1fr)_100px_150px_130px_160px] items-center border-b border-neutral-800 px-4 py-3 text-sm last:border-b-0 hover:bg-neutral-800/50"
+                    className="record-row grid grid-cols-[minmax(150px,1fr)_80px_104px_92px_134px] items-center border-b border-line px-4 py-3 text-sm last:border-b-0 hover:bg-subtle"
                   >
                     <div className="min-w-0">
-                      <p className="truncate font-medium text-neutral-100">
+                      <p className="truncate font-medium text-ink">
                         {branch.name}
                       </p>
-                      <p className="mt-1 truncate text-xs text-neutral-500">
+                      <p className="mt-1 truncate text-xs text-muted">
                         {branch.address || "Sin direccion"}
                       </p>
                     </div>
-                    <span data-label="Código" className="font-medium text-neutral-300">
+                    <span data-label="Código" className="font-medium text-neutral-700">
                       {branch.code}
                     </span>
-                    <span data-label="Ciudad" className="text-neutral-300">{branch.city}</span>
+                    <span data-label="Ciudad" className="text-neutral-700">{branch.city}</span>
                     <span
                       className={`w-fit rounded-md border px-2 py-1 text-xs font-medium ${
                         branch.isActive
-                          ? "border-emerald-900 bg-emerald-950 text-emerald-200"
-                          : "border-neutral-700 bg-neutral-950 text-neutral-400"
+                          ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                          : "border-control bg-canvas text-neutral-600"
                       }`}
                     >
                       {branch.isActive ? "Activa" : "Inactiva"}
@@ -248,7 +242,7 @@ export default function BranchesManagerClient({ initialBranches, canManage }) {
                           href={publicCatalogPath(branch.code)}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="grid size-9 place-items-center rounded-md border border-neutral-700 text-neutral-300 transition hover:border-emerald-500 hover:text-emerald-200"
+                          className="grid size-9 place-items-center rounded-md border border-control text-neutral-700 transition hover:border-emerald-300 hover:text-emerald-800"
                           title="Abrir catálogo público"
                           aria-label={`Abrir catálogo público de ${branch.name}`}
                         >
@@ -258,7 +252,7 @@ export default function BranchesManagerClient({ initialBranches, canManage }) {
                       <button
                         type="button"
                         onClick={() => editBranch(branch)}
-                        className="grid size-9 place-items-center rounded-md border border-neutral-700 text-neutral-300 transition hover:border-neutral-300 hover:text-neutral-100"
+                        className="grid size-9 place-items-center rounded-md border border-control text-neutral-700 transition hover:border-ink hover:text-ink"
                         title={canManage ? "Editar" : "Ver"}
                       >
                         <Edit3 className="size-4" />
@@ -267,7 +261,7 @@ export default function BranchesManagerClient({ initialBranches, canManage }) {
                         <button
                           type="button"
                           onClick={() => deleteBranch(branch.id)}
-                          className="grid size-9 place-items-center rounded-md border border-neutral-700 text-neutral-300 transition hover:border-red-500 hover:text-red-200"
+                          className="grid size-9 place-items-center rounded-md border border-control text-neutral-700 transition hover:border-red-300 hover:text-red-800"
                           title="Desactivar"
                         >
                           <Trash2 className="size-4" />
@@ -278,7 +272,7 @@ export default function BranchesManagerClient({ initialBranches, canManage }) {
                 ))}
 
                 {branches.length === 0 ? (
-                  <div className="px-4 py-12 text-center text-sm text-neutral-500">
+                  <div className="px-4 py-12 text-center text-sm text-muted">
                     No hay sucursales para mostrar.
                   </div>
                 ) : null}
@@ -290,20 +284,20 @@ export default function BranchesManagerClient({ initialBranches, canManage }) {
 
       <form
         onSubmit={saveBranch}
-        className="h-fit rounded-md border border-neutral-800 bg-neutral-900 p-4"
+        className="h-fit rounded-card border border-line bg-white p-5"
       >
-        <div className="flex items-center justify-between gap-3 border-b border-neutral-800 pb-4">
+        <div className="flex items-center justify-between gap-3 border-b border-line pb-4">
           <div>
-            <p className="text-xs font-medium text-neutral-500 uppercase">
-              {form.id ? "Edicion" : "Nueva"}
+            <p className="text-xs font-medium text-muted uppercase">
+              {form.id ? "Edición" : "Nueva"}
             </p>
-            <h2 className="mt-1 text-lg font-semibold">Sucursal</h2>
+            <h2 className="mt-1 text-base font-semibold">Sucursal</h2>
           </div>
           {canManage ? (
             <button
               type="button"
               onClick={resetForm}
-              className="inline-flex h-10 items-center gap-2 rounded-md border border-neutral-700 px-3 text-sm text-neutral-300 transition hover:border-neutral-300 hover:text-neutral-100"
+              className="inline-flex h-10 items-center gap-2 rounded-md border border-control px-3 text-sm text-neutral-700 transition hover:border-ink hover:text-ink"
             >
               <Store className="size-4" />
               Nueva
@@ -312,64 +306,64 @@ export default function BranchesManagerClient({ initialBranches, canManage }) {
         </div>
 
         {!canManage ? (
-          <p className="mt-4 rounded-md border border-yellow-900 bg-yellow-950 px-3 py-2 text-sm text-yellow-100">
+          <p className="mt-4 rounded-md border border-yellow-200 bg-yellow-50 px-3 py-2 text-sm text-yellow-800">
             Tu usuario solo puede consultar sucursales asignadas.
           </p>
         ) : null}
 
         <div className="mt-4 grid gap-3">
-          <label className="text-xs font-medium text-neutral-400">
+          <label className="text-xs font-medium text-neutral-600">
             Nombre
             <input
               value={form.name}
               onChange={(event) => updateField("name", event.target.value)}
               disabled={!canManage}
-              className="mt-1 h-11 w-full rounded-md border border-neutral-800 bg-neutral-950 px-3 text-sm text-neutral-100 transition outline-none focus:border-neutral-300 disabled:opacity-60"
+              className="mt-1 h-11 w-full rounded-md border border-control bg-white px-3 text-sm text-ink transition outline-none focus:border-ink disabled:opacity-60"
             />
           </label>
 
           <div className="grid gap-3 sm:grid-cols-2">
-            <label className="text-xs font-medium text-neutral-400">
-              Codigo
+            <label className="text-xs font-medium text-neutral-600">
+              Código
               <input
                 value={form.code}
                 onChange={(event) => updateField("code", event.target.value)}
                 disabled={!canManage}
-                className="mt-1 h-11 w-full rounded-md border border-neutral-800 bg-neutral-950 px-3 text-sm text-neutral-100 transition outline-none focus:border-neutral-300 disabled:opacity-60"
+                className="mt-1 h-11 w-full rounded-md border border-control bg-white px-3 text-sm text-ink transition outline-none focus:border-ink disabled:opacity-60"
               />
             </label>
-            <label className="text-xs font-medium text-neutral-400">
+            <label className="text-xs font-medium text-neutral-600">
               Ciudad
               <input
                 value={form.city}
                 onChange={(event) => updateField("city", event.target.value)}
                 disabled={!canManage}
-                className="mt-1 h-11 w-full rounded-md border border-neutral-800 bg-neutral-950 px-3 text-sm text-neutral-100 transition outline-none focus:border-neutral-300 disabled:opacity-60"
+                className="mt-1 h-11 w-full rounded-md border border-control bg-white px-3 text-sm text-ink transition outline-none focus:border-ink disabled:opacity-60"
               />
             </label>
           </div>
 
-          <label className="text-xs font-medium text-neutral-400">
-            Direccion
+          <label className="text-xs font-medium text-neutral-600">
+            Dirección
             <input
               value={form.address}
               onChange={(event) => updateField("address", event.target.value)}
               disabled={!canManage}
-              className="mt-1 h-11 w-full rounded-md border border-neutral-800 bg-neutral-950 px-3 text-sm text-neutral-100 transition outline-none focus:border-neutral-300 disabled:opacity-60"
+              className="mt-1 h-11 w-full rounded-md border border-control bg-white px-3 text-sm text-ink transition outline-none focus:border-ink disabled:opacity-60"
             />
           </label>
 
-          <label className="text-xs font-medium text-neutral-400">
-            Telefono
+          <label className="text-xs font-medium text-neutral-600">
+            Teléfono
             <input
               value={form.phone}
               onChange={(event) => updateField("phone", event.target.value)}
               disabled={!canManage}
-              className="mt-1 h-11 w-full rounded-md border border-neutral-800 bg-neutral-950 px-3 text-sm text-neutral-100 transition outline-none focus:border-neutral-300 disabled:opacity-60"
+              className="mt-1 h-11 w-full rounded-md border border-control bg-white px-3 text-sm text-ink transition outline-none focus:border-ink disabled:opacity-60"
             />
           </label>
 
-          <label className="text-xs font-medium text-neutral-400">
+          <label className="text-xs font-medium text-neutral-600">
             WhatsApp de la sucursal para catálogo y recibos (con código de país)
             <input
               value={form.whatsappNumber}
@@ -380,11 +374,11 @@ export default function BranchesManagerClient({ initialBranches, canManage }) {
               type="tel"
               inputMode="tel"
               placeholder="5917XXXXXXX"
-              className="mt-1 h-11 w-full rounded-md border border-neutral-800 bg-neutral-950 px-3 text-sm text-neutral-100 transition outline-none focus:border-neutral-300 disabled:opacity-60"
+              className="mt-1 h-11 w-full rounded-md border border-control bg-white px-3 text-sm text-ink transition outline-none focus:border-ink disabled:opacity-60"
             />
           </label>
 
-          <label className="flex items-center gap-2 text-sm text-neutral-300">
+          <label className="flex items-center gap-2 text-sm text-neutral-700">
             <input
               checked={form.isActive}
               onChange={(event) =>
@@ -392,7 +386,7 @@ export default function BranchesManagerClient({ initialBranches, canManage }) {
               }
               disabled={!canManage}
               type="checkbox"
-              className="size-4 accent-neutral-100"
+              className="size-4 accent-ink"
             />
             Sucursal activa
           </label>
@@ -402,7 +396,7 @@ export default function BranchesManagerClient({ initialBranches, canManage }) {
           <button
             type="submit"
             disabled={isSaving}
-            className="mt-5 h-12 w-full rounded-md bg-neutral-100 text-sm font-semibold text-neutral-950 transition hover:bg-white disabled:cursor-not-allowed disabled:bg-neutral-700 disabled:text-neutral-400"
+            className="mt-5 h-12 w-full rounded-md bg-ink text-sm font-semibold text-white transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:bg-neutral-200 disabled:text-neutral-600"
           >
             {isSaving ? "Guardando..." : "Guardar sucursal"}
           </button>

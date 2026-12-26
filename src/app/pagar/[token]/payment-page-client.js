@@ -152,7 +152,7 @@ export default function PaymentPageClient({ token }) {
   if (isLoading) {
     return (
       <main className="grid min-h-[100dvh] place-items-center px-5">
-        <Loader2 className="size-9 animate-spin text-cyan-300" />
+        <Loader2 className="size-9 animate-spin text-neutral-700" />
       </main>
     );
   }
@@ -160,10 +160,10 @@ export default function PaymentPageClient({ token }) {
   if (!link) {
     return (
       <main className="grid min-h-[100dvh] place-items-center px-5">
-        <div className="max-w-md rounded-xl border border-red-900 bg-red-950/40 p-6 text-center">
-          <TriangleAlert className="mx-auto size-10 text-red-300" />
+        <div className="max-w-md rounded-xl border border-red-200 bg-red-50 p-6 text-center">
+          <TriangleAlert className="mx-auto size-10 text-red-700" />
           <h1 className="mt-4 text-xl font-semibold">Enlace no disponible</h1>
-          <p className="mt-2 text-sm text-red-200">{error}</p>
+          <p className="mt-2 text-sm text-red-800">{error}</p>
         </div>
       </main>
     );
@@ -181,7 +181,7 @@ export default function PaymentPageClient({ token }) {
   const showQr = Boolean(link.qrImage) && !isPaid && !expiredLocally;
 
   return (
-    <main className="min-h-[100dvh] bg-neutral-950 px-3 py-4 text-neutral-100 sm:px-4 sm:py-12">
+    <main className="min-h-[100dvh] bg-canvas px-3 py-4 text-ink sm:px-4 sm:py-12">
       <audio
         ref={successAudioRef}
         src="/sounds/payment-success.mp3"
@@ -191,7 +191,7 @@ export default function PaymentPageClient({ token }) {
       <div className="mx-auto w-full max-w-xl">
         <div className="mb-3 flex items-center gap-3 sm:mb-5 sm:gap-4">
           {!logoFailed ? (
-            <div className="grid size-14 shrink-0 place-items-center overflow-hidden rounded-full border border-neutral-700 bg-white p-1.5 sm:size-20 sm:p-2">
+            <div className="grid size-14 shrink-0 place-items-center overflow-hidden rounded-full border border-control bg-white p-1.5 sm:size-20 sm:p-2">
               <img
                 src={`/api/public/payment-links/${encodeURIComponent(token)}/logo`}
                 alt="Logo de la institucion"
@@ -201,28 +201,28 @@ export default function PaymentPageClient({ token }) {
             </div>
           ) : null}
           <div className="flex-1">
-            <p className="text-[10px] font-semibold tracking-[0.14em] text-cyan-300 uppercase sm:text-xs sm:tracking-[0.18em]">
+            <p className="text-[10px] font-semibold tracking-[0.14em] text-neutral-700 uppercase sm:text-xs sm:tracking-[0.18em]">
               Cobro por enlace
             </p>
             <h1 className="mt-0.5 text-xl leading-tight font-semibold sm:mt-2 sm:text-2xl">
               Detalle a pagar
             </h1>
           </div>
-          <ShieldCheck className="size-7 shrink-0 text-cyan-300 sm:size-9" />
+          <ShieldCheck className="size-7 shrink-0 text-neutral-700 sm:size-9" />
         </div>
 
-        <section className="overflow-hidden rounded-xl border border-neutral-800 bg-neutral-900 shadow-2xl">
-          <div className="border-b border-neutral-800 px-3 py-3 sm:px-5 sm:py-4">
-            <p className="flex items-center gap-2 text-sm text-neutral-300">
-              <MapPin className="size-4 text-cyan-300" />
+        <section className="overflow-hidden rounded-xl border border-line bg-white shadow-xl">
+          <div className="border-b border-line px-3 py-3 sm:px-5 sm:py-4">
+            <p className="flex items-center gap-2 text-sm text-neutral-700">
+              <MapPin className="size-4 text-neutral-700" />
               {link.branchName}
             </p>
-            <p className="mt-1.5 flex items-center gap-2 text-[11px] text-neutral-500 sm:mt-2 sm:text-xs">
+            <p className="mt-1.5 flex items-center gap-2 text-[11px] text-muted sm:mt-2 sm:text-xs">
               <Clock3 className="size-4" />
               Valido hasta {new Date(link.expiresAt).toLocaleString("es-BO")}
             </p>
             {link.notes ? (
-              <p className="mt-3 rounded-md border border-cyan-900 bg-cyan-950/30 px-3 py-2 text-sm text-cyan-100">
+              <p className="mt-3 rounded-md border border-line bg-subtle px-3 py-2 text-sm text-neutral-700">
                 {link.notes}
               </p>
             ) : null}
@@ -232,14 +232,14 @@ export default function PaymentPageClient({ token }) {
             {link.items.map((item) => (
               <article
                 key={`${item.productId}-${item.name}`}
-                className="rounded-lg border border-emerald-800 bg-emerald-950/30 p-3 sm:p-4"
+                className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 sm:p-4"
               >
                 <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3 sm:gap-4">
                   <div className="min-w-0">
-                    <p className="text-sm leading-snug font-semibold break-words text-neutral-100 sm:text-base">
+                    <p className="text-sm leading-snug font-semibold break-words text-ink sm:text-base">
                       {item.name}
                     </p>
-                    <p className="mt-1 text-[11px] text-emerald-300 sm:text-xs">
+                    <p className="mt-1 text-[11px] text-emerald-700 sm:text-xs">
                       {item.quantity} × {money(item.unitPrice)}
                       {item.sku ? ` · ${item.sku}` : ""}
                     </p>
@@ -252,30 +252,30 @@ export default function PaymentPageClient({ token }) {
             ))}
           </div>
 
-          <div className="border-t border-neutral-800 p-3 sm:p-5">
+          <div className="border-t border-line p-3 sm:p-5">
             <div className="flex items-center justify-between text-lg font-semibold sm:text-xl">
               <span>Total</span>
               <span>{money(link.total)}</span>
             </div>
 
             {isPaid ? (
-              <div className="mt-4 rounded-lg border border-emerald-700 bg-emerald-950 p-4 text-center sm:mt-5 sm:p-5">
-                <CheckCircle2 className="mx-auto size-10 text-emerald-300 sm:size-12" />
-                <p className="mt-3 text-lg font-semibold text-emerald-100">
+              <div className="mt-4 rounded-lg border border-emerald-300 bg-emerald-50 p-4 text-center sm:mt-5 sm:p-5">
+                <CheckCircle2 className="mx-auto size-10 text-emerald-700 sm:size-12" />
+                <p className="mt-3 text-lg font-semibold text-emerald-800">
                   Pago confirmado
                 </p>
-                <p className="mt-1 text-sm text-emerald-300">
+                <p className="mt-1 text-sm text-emerald-700">
                   {link.saleNumber
                     ? `Venta ${link.saleNumber}`
                     : "Gracias por tu pago."}
                 </p>
               </div>
             ) : unavailable ? (
-              <div className="mt-5 rounded-lg border border-red-900 bg-red-950/40 p-4 text-sm text-red-200">
+              <div className="mt-5 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800">
                 {unavailable}
               </div>
             ) : paymentReceived ? (
-              <div className="mt-5 rounded-lg border border-amber-700 bg-amber-950/40 p-4 text-center text-sm text-amber-100">
+              <div className="mt-5 rounded-lg border border-amber-300 bg-amber-50 p-4 text-center text-sm text-amber-800">
                 El pago fue confirmado. El comercio esta terminando de registrar
                 la venta.
               </div>
@@ -289,10 +289,10 @@ export default function PaymentPageClient({ token }) {
                     src={qrSource(link.qrImage)}
                   />
                 </div>
-                <p className="mt-3 text-sm text-neutral-400">
+                <p className="mt-3 text-sm text-neutral-600">
                   Escanea el QR desde la app de tu banco.
                 </p>
-                <div className="mt-2 flex items-center justify-center gap-2 text-xs text-cyan-300">
+                <div className="mt-2 flex items-center justify-center gap-2 text-xs text-neutral-700">
                   {isChecking ? (
                     <Loader2 className="size-4 animate-spin" />
                   ) : (
@@ -306,7 +306,7 @@ export default function PaymentPageClient({ token }) {
                 type="button"
                 onClick={generateQr}
                 disabled={isGenerating}
-                className="mt-4 inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-cyan-300 text-sm font-semibold text-cyan-950 transition hover:bg-cyan-200 disabled:cursor-wait disabled:opacity-60 sm:mt-5 sm:h-13 sm:text-base"
+                className="mt-4 inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-ink text-sm font-semibold text-white transition hover:bg-neutral-800 disabled:cursor-wait disabled:opacity-60 sm:mt-5 sm:h-13 sm:text-base"
               >
                 {isGenerating ? (
                   <Loader2 className="size-5 animate-spin" />
@@ -318,13 +318,13 @@ export default function PaymentPageClient({ token }) {
             )}
 
             {error && !unavailable ? (
-              <p className="mt-4 rounded-md border border-red-900 bg-red-950/40 px-3 py-2 text-sm text-red-200">
+              <p className="mt-4 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
                 {error}
               </p>
             ) : null}
           </div>
         </section>
-        <p className="mt-4 text-center text-xs text-neutral-600">
+        <p className="mt-4 text-center text-xs text-muted">
           El QR se genera al confirmar que deseas pagar.
         </p>
       </div>

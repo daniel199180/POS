@@ -88,8 +88,8 @@ function getConnectionMeta(credentials, isChecking) {
       Icon: Loader2,
       label: "Probando conexion Baneco",
       message: "Validando las credenciales con el servidor de Baneco.",
-      className: "border-sky-900 bg-sky-950 text-sky-100",
-      iconClassName: "animate-spin text-sky-300",
+      className: "border-sky-200 bg-sky-50 text-sky-800",
+      iconClassName: "animate-spin text-sky-700",
     };
   }
 
@@ -100,8 +100,8 @@ function getConnectionMeta(credentials, isChecking) {
       message: `Ultima prueba: ${
         formatCheckedAt(credentials.connectionCheckedAt) || "reciente"
       }.`,
-      className: "border-emerald-900 bg-emerald-950 text-emerald-100",
-      iconClassName: "text-emerald-300",
+      className: "border-emerald-200 bg-emerald-50 text-emerald-800",
+      iconClassName: "text-emerald-700",
     };
   }
 
@@ -112,8 +112,8 @@ function getConnectionMeta(credentials, isChecking) {
       message:
         credentials.connectionMessage ||
         "Baneco no confirmo la conexion con estas credenciales.",
-      className: "border-red-900 bg-red-950 text-red-100",
-      iconClassName: "text-red-300",
+      className: "border-red-200 bg-red-50 text-red-800",
+      iconClassName: "text-red-700",
     };
   }
 
@@ -122,8 +122,8 @@ function getConnectionMeta(credentials, isChecking) {
       Icon: WifiOff,
       label: "Conexion no comprobada",
       message: "Las credenciales estan guardadas, pero falta probar conexion.",
-      className: "border-yellow-900 bg-yellow-950 text-yellow-100",
-      iconClassName: "text-yellow-300",
+      className: "border-yellow-200 bg-yellow-50 text-yellow-800",
+      iconClassName: "text-yellow-700",
     };
   }
 
@@ -131,8 +131,8 @@ function getConnectionMeta(credentials, isChecking) {
     Icon: WifiOff,
     label: "Sin credenciales Baneco",
     message: "Guarda las llaves de esta sucursal para probar la conexion.",
-    className: "border-neutral-800 bg-neutral-950 text-neutral-300",
-    iconClassName: "text-neutral-500",
+    className: "border-line bg-canvas text-neutral-700",
+    iconClassName: "text-muted",
   };
 }
 
@@ -459,52 +459,46 @@ export default function PaymentsManagerClient({
   }
 
   return (
-    <section className="mx-auto grid max-w-7xl gap-5 px-4 py-5 sm:px-6 xl:grid-cols-[minmax(0,1fr)_390px]">
-      <div className="space-y-4">
-        <div className="flex flex-col gap-3 border-b border-neutral-800 pb-4 lg:flex-row lg:items-end lg:justify-between">
-          <div>
-            <p className="text-xs font-medium text-neutral-500 uppercase">
-              Configuracion
-            </p>
-            <h1 className="mt-1 text-2xl font-semibold tracking-tight">
-              Pagos
-            </h1>
-            <p className="mt-1 text-sm text-neutral-500">
-              {selectedBranch?.name || "Sin sucursal seleccionada"}
-            </p>
-          </div>
-
-          <label className="w-full text-xs font-medium text-neutral-400 lg:max-w-sm">
-            Sucursal
-            <select
-              value={selectedBranchId}
-              onChange={(event) => selectBranch(event.target.value)}
-              disabled={!canManage}
-              className="mt-1 h-12 w-full rounded-md border border-neutral-800 bg-neutral-900 px-3 text-sm text-neutral-100 transition outline-none focus:border-neutral-300 disabled:opacity-60"
-            >
-              {branches.map((branch) => (
-                <option key={branch.id} value={branch.id}>
-                  {branch.name}
-                </option>
-              ))}
-            </select>
-          </label>
+    <section className="sie-page sie-columns grid gap-5">
+      <header className="sie-top">
+        <div>
+          <h1>Pagos</h1>
+          <p className="mt-1 text-sm text-muted">
+            {selectedBranch?.name || "Sin sucursal seleccionada"}
+          </p>
         </div>
 
+        <label className="w-full text-xs font-medium text-neutral-600 sm:max-w-sm">
+          Sucursal
+          <select
+            value={selectedBranchId}
+            onChange={(event) => selectBranch(event.target.value)}
+            disabled={!canManage}
+            className="mt-1 h-11 w-full rounded-md border border-control bg-white px-3 text-sm text-ink transition outline-none focus:border-ink disabled:opacity-60"
+          >
+            {branches.map((branch) => (
+              <option key={branch.id} value={branch.id}>
+                {branch.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      </header>
+      <div className="space-y-4">
         {!canManage ? (
-          <div className="rounded-md border border-yellow-900 bg-yellow-950 px-4 py-3 text-sm text-yellow-100">
+          <div className="rounded-md border border-yellow-200 bg-yellow-50 px-4 py-3 text-sm text-yellow-800">
             Solo un administrador puede gestionar metodos de pago.
           </div>
         ) : null}
 
         {message ? (
-          <div className="rounded-md border border-emerald-900 bg-emerald-950 px-4 py-3 text-sm text-emerald-200">
+          <div className="rounded-md border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
             {message}
           </div>
         ) : null}
 
         {error ? (
-          <div className="rounded-md border border-red-900 bg-red-950 px-4 py-3 text-sm text-red-200">
+          <div className="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
             {error}
           </div>
         ) : null}
@@ -523,13 +517,13 @@ export default function PaymentsManagerClient({
           }
         />
 
-        <div className="responsive-records overflow-x-auto rounded-md border border-neutral-800 bg-neutral-900">
-          <div className="record-heading grid grid-cols-[minmax(220px,1fr)_150px_130px_120px_140px] border-b border-neutral-800 bg-neutral-950 px-4 py-3 text-xs font-medium text-neutral-500 uppercase">
-            <span>Metodo</span>
+        <div className="responsive-records overflow-x-auto rounded-card border border-line bg-white">
+          <div className="record-heading grid grid-cols-[minmax(155px,1fr)_118px_65px_96px_130px] border-b border-line bg-canvas px-4 py-3 text-xs font-medium text-muted uppercase">
+            <span>Método</span>
             <span>Proveedor</span>
             <span>Orden</span>
             <span>Estado</span>
-            <span className="text-right">Accion</span>
+            <span className="text-right">Acción</span>
           </div>
 
           <div>
@@ -540,30 +534,30 @@ export default function PaymentsManagerClient({
               return (
                 <div
                   key={method.id}
-                  className="record-row grid grid-cols-[minmax(220px,1fr)_150px_130px_120px_140px] items-center border-b border-neutral-800 px-4 py-3 text-sm last:border-b-0 hover:bg-neutral-800/50"
+                  className="record-row grid grid-cols-[minmax(155px,1fr)_118px_65px_96px_130px] items-center border-b border-line px-4 py-3 text-sm last:border-b-0 hover:bg-subtle"
                 >
                   <div className="flex min-w-0 items-center gap-3">
-                    <div className="grid size-10 shrink-0 place-items-center rounded-md border border-neutral-800 bg-neutral-950 text-neutral-300">
+                    <div className="grid size-10 shrink-0 place-items-center rounded-md border border-line bg-canvas text-neutral-700">
                       <Icon className="size-5" />
                     </div>
                     <div className="min-w-0">
-                      <p className="truncate font-medium text-neutral-100">
+                      <p className="truncate font-medium text-ink">
                         {method.label}
                       </p>
-                      <p className="mt-1 truncate text-xs text-neutral-500">
+                      <p className="mt-1 truncate text-xs text-muted">
                         {paymentNames[method.type]}
                       </p>
                     </div>
                   </div>
-                  <span data-label="Proveedor" className="truncate text-neutral-300">
+                  <span data-label="Proveedor" className="truncate text-neutral-700">
                     {providerLabel(method)}
                   </span>
-                  <span data-label="Orden" className="text-neutral-300">{method.sortOrder}</span>
+                  <span data-label="Orden" className="text-neutral-700">{method.sortOrder}</span>
                   <span
                     className={`w-fit rounded-md border px-2 py-1 text-xs font-medium ${
                       method.isEnabled
-                        ? "border-emerald-900 bg-emerald-950 text-emerald-200"
-                        : "border-neutral-700 bg-neutral-950 text-neutral-400"
+                        ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                        : "border-control bg-canvas text-neutral-600"
                     }`}
                   >
                     {method.isEnabled ? "Activo" : "Inactivo"}
@@ -575,8 +569,8 @@ export default function PaymentsManagerClient({
                       disabled={!canManage || Boolean(togglingMethodId)}
                       className={`grid size-9 place-items-center rounded-md border transition disabled:cursor-not-allowed disabled:opacity-50 ${
                         method.isEnabled
-                          ? "border-emerald-900 text-emerald-300 hover:border-emerald-600 hover:text-emerald-100"
-                          : "border-neutral-700 text-neutral-500 hover:border-neutral-300 hover:text-neutral-100"
+                          ? "border-emerald-200 text-emerald-700 hover:border-emerald-300 hover:text-emerald-800"
+                          : "border-control text-muted hover:border-ink hover:text-ink"
                       }`}
                       title={
                         method.isEnabled
@@ -593,8 +587,8 @@ export default function PaymentsManagerClient({
                     <button
                       type="button"
                       onClick={() => editMethod(method)}
-                      className={`grid size-9 place-items-center rounded-md border text-neutral-300 transition hover:border-neutral-300 hover:text-neutral-100 ${
-                        isEditing ? "border-neutral-300" : "border-neutral-700"
+                      className={`grid size-9 place-items-center rounded-md border text-neutral-700 transition hover:border-ink hover:text-ink ${
+                        isEditing ? "border-ink" : "border-control"
                       }`}
                       title="Editar"
                     >
@@ -606,38 +600,38 @@ export default function PaymentsManagerClient({
             })}
 
             {branchMethods.length === 0 ? (
-              <div className="px-4 py-12 text-center text-sm text-neutral-500">
+              <div className="px-4 py-12 text-center text-sm text-muted">
                 No hay metodos para esta sucursal.
               </div>
             ) : null}
           </div>
         </div>
 
-        <div className="rounded-md border border-neutral-800 bg-neutral-900 p-4">
+        <div className="rounded-card border border-line bg-white p-4">
           <div className="grid gap-3 text-sm md:grid-cols-2">
             <div>
-              <p className="text-xs font-medium text-neutral-500 uppercase">
+              <p className="text-xs font-medium text-muted uppercase">
                 QR Simple Baneco
               </p>
-              <p className="mt-2 font-medium text-neutral-100">
+              <p className="mt-2 font-medium text-ink">
                 {banecoOnlineCount > 0
                   ? "Con conexion Baneco"
                   : banecoConfiguredCount > 0
                     ? "Credenciales sin conexion activa"
                     : "Sin credenciales por sucursal"}
               </p>
-              <p className="mt-1 text-xs text-neutral-500">
+              <p className="mt-1 text-xs text-muted">
                 {banecoConfiguredCount > 0
                   ? `${banecoOnlineCount} de ${banecoConfiguredCount} configuradas con conexion`
                   : "Configura las llaves por sucursal"}
               </p>
             </div>
             <div className="md:text-right">
-              <p className="text-xs font-medium text-neutral-500 uppercase">
+              <p className="text-xs font-medium text-muted uppercase">
                 Ambiente Baneco
               </p>
-              <p className="mt-2 truncate text-neutral-300">Produccion</p>
-              <p className="mt-1 truncate text-xs text-neutral-500">
+              <p className="mt-2 truncate text-neutral-700">Produccion</p>
+              <p className="mt-1 truncate text-xs text-muted">
                 {selectedBanecoBaseUrl || "-"}
               </p>
             </div>
@@ -647,14 +641,14 @@ export default function PaymentsManagerClient({
 
       <form
         onSubmit={saveMethod}
-        className="h-fit rounded-md border border-neutral-800 bg-neutral-900 p-4"
+        className="h-fit rounded-card border border-line bg-white p-5"
       >
-        <div className="flex items-center justify-between gap-3 border-b border-neutral-800 pb-4">
+        <div className="flex items-center justify-between gap-3 border-b border-line pb-4">
           <div>
-            <p className="text-xs font-medium text-neutral-500 uppercase">
+            <p className="text-xs font-medium text-muted uppercase">
               Metodo
             </p>
-            <h2 className="mt-1 text-lg font-semibold">
+            <h2 className="mt-1 text-base font-semibold">
               {form.label || "Selecciona un metodo"}
             </h2>
           </div>
@@ -662,7 +656,7 @@ export default function PaymentsManagerClient({
             type="button"
             onClick={resetForm}
             disabled={!form.id}
-            className="grid size-10 place-items-center rounded-md border border-neutral-700 text-neutral-300 transition hover:border-neutral-300 hover:text-neutral-100 disabled:cursor-not-allowed disabled:opacity-50"
+            className="grid size-10 place-items-center rounded-md border border-control text-neutral-700 transition hover:border-ink hover:text-ink disabled:cursor-not-allowed disabled:opacity-50"
             title="Restablecer"
           >
             <RotateCcw className="size-4" />
@@ -670,18 +664,18 @@ export default function PaymentsManagerClient({
         </div>
 
         <div className="mt-4 grid gap-3">
-          <label className="text-xs font-medium text-neutral-400">
+          <label className="text-xs font-medium text-neutral-600">
             Nombre
             <input
               value={form.label}
               onChange={(event) => updateField("label", event.target.value)}
               disabled={!canManage || !form.id}
-              className="mt-1 h-11 w-full rounded-md border border-neutral-800 bg-neutral-950 px-3 text-sm text-neutral-100 transition outline-none focus:border-neutral-300 disabled:opacity-60"
+              className="mt-1 h-11 w-full rounded-md border border-control bg-white px-3 text-sm text-ink transition outline-none focus:border-ink disabled:opacity-60"
             />
           </label>
 
           <div className="grid gap-3 sm:grid-cols-2">
-            <label className="text-xs font-medium text-neutral-400">
+            <label className="text-xs font-medium text-neutral-600">
               Orden
               <input
                 value={form.sortOrder}
@@ -692,11 +686,11 @@ export default function PaymentsManagerClient({
                 type="number"
                 min="0"
                 max="99"
-                className="mt-1 h-11 w-full rounded-md border border-neutral-800 bg-neutral-950 px-3 text-sm text-neutral-100 transition outline-none focus:border-neutral-300 disabled:opacity-60"
+                className="mt-1 h-11 w-full rounded-md border border-control bg-white px-3 text-sm text-ink transition outline-none focus:border-ink disabled:opacity-60"
               />
             </label>
 
-            <label className="flex items-end gap-2 pb-3 text-sm text-neutral-300">
+            <label className="flex items-end gap-2 pb-3 text-sm text-neutral-700">
               <input
                 checked={form.isEnabled}
                 onChange={(event) =>
@@ -704,15 +698,15 @@ export default function PaymentsManagerClient({
                 }
                 disabled={!canManage || !form.id}
                 type="checkbox"
-                className="size-4 accent-neutral-100"
+                className="size-4 accent-ink"
               />
               Metodo activo
             </label>
           </div>
 
           {form.type === "qr" ? (
-            <div className="grid gap-3 border-t border-neutral-800 pt-4">
-              <label className="text-xs font-medium text-neutral-400">
+            <div className="grid gap-3 border-t border-line pt-4">
+              <label className="text-xs font-medium text-neutral-600">
                 Proveedor QR
                 <select
                   value={form.config?.provider || "manual"}
@@ -720,7 +714,7 @@ export default function PaymentsManagerClient({
                     updateConfig("provider", event.target.value)
                   }
                   disabled={!canManage || !form.id}
-                  className="mt-1 h-11 w-full rounded-md border border-neutral-800 bg-neutral-950 px-3 text-sm text-neutral-100 transition outline-none focus:border-neutral-300 disabled:opacity-60"
+                  className="mt-1 h-11 w-full rounded-md border border-control bg-white px-3 text-sm text-ink transition outline-none focus:border-ink disabled:opacity-60"
                 >
                   <option value="manual">Manual</option>
                   <option value="baneco">QR Simple Baneco</option>
@@ -729,7 +723,7 @@ export default function PaymentsManagerClient({
 
               {form.config?.provider === "baneco" ? (
                 <>
-                  <label className="text-xs font-medium text-neutral-400">
+                  <label className="text-xs font-medium text-neutral-600">
                     Prefijo descripcion
                     <input
                       value={form.config?.descriptionPrefix || ""}
@@ -737,12 +731,12 @@ export default function PaymentsManagerClient({
                         updateConfig("descriptionPrefix", event.target.value)
                       }
                       disabled={!canManage || !form.id}
-                      className="mt-1 h-11 w-full rounded-md border border-neutral-800 bg-neutral-950 px-3 text-sm text-neutral-100 transition outline-none focus:border-neutral-300 disabled:opacity-60"
+                      className="mt-1 h-11 w-full rounded-md border border-control bg-white px-3 text-sm text-ink transition outline-none focus:border-ink disabled:opacity-60"
                     />
                   </label>
 
                   <div className="grid gap-2">
-                    <label className="flex items-center gap-2 text-sm text-neutral-300">
+                    <label className="flex items-center gap-2 text-sm text-neutral-700">
                       <input
                         checked={form.config?.singleUse !== false}
                         onChange={(event) =>
@@ -750,11 +744,11 @@ export default function PaymentsManagerClient({
                         }
                         disabled={!canManage || !form.id}
                         type="checkbox"
-                        className="size-4 accent-neutral-100"
+                        className="size-4 accent-ink"
                       />
                       Un solo uso
                     </label>
-                    <label className="flex items-center gap-2 text-sm text-neutral-300">
+                    <label className="flex items-center gap-2 text-sm text-neutral-700">
                       <input
                         checked={
                           form.config?.requireOnlineConfirmation === true
@@ -767,7 +761,7 @@ export default function PaymentsManagerClient({
                         }
                         disabled={!canManage || !form.id}
                         type="checkbox"
-                        className="size-4 accent-neutral-100"
+                        className="size-4 accent-ink"
                       />
                       Confirmacion online
                     </label>
@@ -782,7 +776,7 @@ export default function PaymentsManagerClient({
           <button
             type="submit"
             disabled={isSaving || !form.id}
-            className="mt-5 inline-flex h-12 w-full items-center justify-center gap-2 rounded-md bg-neutral-100 text-sm font-semibold text-neutral-950 transition hover:bg-white disabled:cursor-not-allowed disabled:bg-neutral-700 disabled:text-neutral-400"
+            className="mt-5 inline-flex h-12 w-full items-center justify-center gap-2 rounded-md bg-ink text-sm font-semibold text-white transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:bg-neutral-200 disabled:text-neutral-600"
           >
             <Save className="size-4" />
             {isSaving ? "Guardando..." : "Guardar metodo"}
@@ -790,13 +784,13 @@ export default function PaymentsManagerClient({
         ) : null}
 
         {form.type === "qr" && form.config?.provider === "baneco" ? (
-          <div className="mt-5 border-t border-neutral-800 pt-4">
+          <div className="mt-5 border-t border-line pt-4">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-xs font-medium text-neutral-500 uppercase">
+                <p className="text-xs font-medium text-muted uppercase">
                   Llaves Baneco
                 </p>
-                <p className="mt-1 text-sm text-neutral-400">
+                <p className="mt-1 text-sm text-neutral-600">
                   {form.credentials?.configured
                     ? `Configuradas: ${form.credentials.apiUsernameMasked || "-"} / ${
                         form.credentials.accountCreditMasked || "-"
@@ -810,7 +804,7 @@ export default function PaymentsManagerClient({
                     type="button"
                     onClick={testConnection}
                     disabled={isTestingConnection || isSavingCredentials}
-                    className="grid size-10 place-items-center rounded-md border border-neutral-700 text-neutral-300 transition hover:border-neutral-300 hover:text-neutral-100 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="grid size-10 place-items-center rounded-md border border-control text-neutral-700 transition hover:border-ink hover:text-ink disabled:cursor-not-allowed disabled:opacity-50"
                     title="Probar conexion"
                   >
                     <Wifi className="size-4" />
@@ -819,7 +813,7 @@ export default function PaymentsManagerClient({
                 <button
                   type="button"
                   onClick={() => setShowCredentials((current) => !current)}
-                  className="grid size-10 place-items-center rounded-md border border-neutral-700 text-neutral-300 transition hover:border-neutral-300 hover:text-neutral-100"
+                  className="grid size-10 place-items-center rounded-md border border-control text-neutral-700 transition hover:border-ink hover:text-ink"
                   title={showCredentials ? "Ocultar llaves" : "Mostrar llaves"}
                 >
                   {showCredentials ? (
@@ -849,7 +843,7 @@ export default function PaymentsManagerClient({
 
             {showCredentials ? (
               <div className="mt-4 grid gap-3">
-                <label className="text-xs font-medium text-neutral-400">
+                <label className="text-xs font-medium text-neutral-600">
                   Usuario API
                   <input
                     value={credentialsForm.apiUsername}
@@ -858,11 +852,11 @@ export default function PaymentsManagerClient({
                     }
                     disabled={!canManage || !form.id}
                     autoComplete="off"
-                    className="mt-1 h-11 w-full rounded-md border border-neutral-800 bg-neutral-950 px-3 text-sm text-neutral-100 transition outline-none focus:border-neutral-300 disabled:opacity-60"
+                    className="mt-1 h-11 w-full rounded-md border border-control bg-white px-3 text-sm text-ink transition outline-none focus:border-ink disabled:opacity-60"
                   />
                 </label>
 
-                <label className="text-xs font-medium text-neutral-400">
+                <label className="text-xs font-medium text-neutral-600">
                   Password API
                   <input
                     value={credentialsForm.apiPassword}
@@ -872,11 +866,11 @@ export default function PaymentsManagerClient({
                     disabled={!canManage || !form.id}
                     type="password"
                     autoComplete="new-password"
-                    className="mt-1 h-11 w-full rounded-md border border-neutral-800 bg-neutral-950 px-3 text-sm text-neutral-100 transition outline-none focus:border-neutral-300 disabled:opacity-60"
+                    className="mt-1 h-11 w-full rounded-md border border-control bg-white px-3 text-sm text-ink transition outline-none focus:border-ink disabled:opacity-60"
                   />
                 </label>
 
-                <label className="text-xs font-medium text-neutral-400">
+                <label className="text-xs font-medium text-neutral-600">
                   AES key
                   <input
                     value={credentialsForm.aesKey}
@@ -886,11 +880,11 @@ export default function PaymentsManagerClient({
                     disabled={!canManage || !form.id}
                     autoComplete="off"
                     maxLength={32}
-                    className="mt-1 h-11 w-full rounded-md border border-neutral-800 bg-neutral-950 px-3 text-sm text-neutral-100 transition outline-none focus:border-neutral-300 disabled:opacity-60"
+                    className="mt-1 h-11 w-full rounded-md border border-control bg-white px-3 text-sm text-ink transition outline-none focus:border-ink disabled:opacity-60"
                   />
                 </label>
 
-                <label className="text-xs font-medium text-neutral-400">
+                <label className="text-xs font-medium text-neutral-600">
                   Cuenta de abono
                   <input
                     value={credentialsForm.accountCredit}
@@ -899,7 +893,7 @@ export default function PaymentsManagerClient({
                     }
                     disabled={!canManage || !form.id}
                     autoComplete="off"
-                    className="mt-1 h-11 w-full rounded-md border border-neutral-800 bg-neutral-950 px-3 text-sm text-neutral-100 transition outline-none focus:border-neutral-300 disabled:opacity-60"
+                    className="mt-1 h-11 w-full rounded-md border border-control bg-white px-3 text-sm text-ink transition outline-none focus:border-ink disabled:opacity-60"
                   />
                 </label>
 
@@ -909,7 +903,7 @@ export default function PaymentsManagerClient({
                   disabled={
                     isSavingCredentials || isTestingConnection || !form.id
                   }
-                  className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-md border border-neutral-700 px-3 text-sm font-semibold text-neutral-200 transition hover:border-neutral-300 hover:text-neutral-100 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-md border border-control px-3 text-sm font-semibold text-ink transition hover:border-ink hover:text-ink disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <KeyRound className="size-4" />
                   {isSavingCredentials
