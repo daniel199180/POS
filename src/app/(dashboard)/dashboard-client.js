@@ -47,14 +47,15 @@ const PRODUCT_PAGE_SIZE = 20;
 const SALE_SUCCESS_RESET_DELAY_MS = 1800;
 const CUSTOM_CHARGE_SKU = "CUSTOM";
 const INSTITUTE_CHARGE_SKU = "MENSUALIDAD";
-const POS_TAB_ORDER = [
-  "products",
-  "monthly",
-  "custom",
-  "staticQr",
-  "links",
-  "daily",
+const POS_TABS = [
+  { id: "products", icon: Package, label: "Productos", short: "Productos", compact: "Prod." },
+  { id: "monthly", icon: GraduationCap, label: "Mensualidades", short: "Cuotas" },
+  { id: "custom", icon: Plus, label: "Cobro personalizado", short: "Cobro" },
+  { id: "staticQr", icon: QrCode, label: "QR estático", short: "QR" },
+  { id: "links", icon: Link2, label: "Cobro por enlace", short: "Enlaces" },
+  { id: "daily", icon: ListChecks, label: "Ventas del día", short: "Ventas" },
 ];
+const POS_TAB_ORDER = POS_TABS.map(({ id }) => id);
 const DEFAULT_POS_TABS = Object.fromEntries(
   POS_TAB_ORDER.map((tabId) => [tabId, true]),
 );
@@ -277,7 +278,7 @@ export default function DashboardClient({
   const customerDisplaySnapshotRef = useRef(null);
   const paymentSuccessAudioRef = useRef(null);
   const checkoutRef = useRef(null);
-  const catalogRef = useRef(null);
+  const paymentRef = useRef(null);
   const [displaySessionId, setDisplaySessionId] = useState("");
   const [currentTime, setCurrentTime] = useState(null);
   const [selectedBranchId, setSelectedBranchId] = useState(
@@ -443,6 +444,7 @@ export default function DashboardClient({
     [branchPaymentMethods],
   );
 
+  const cartCount = cart.reduce((count, item) => count + item.quantity, 0);
   const totals = useMemo(() => {
     const subtotal = cart.reduce(
       (total, item) => total + item.price * item.quantity,
@@ -1688,6 +1690,26 @@ export default function DashboardClient({
   const dailyTotal = dailyIncome.summary?.total || 0;
   const dailySalesCount = dailyIncome.summary?.count || 0;
   const dailySales = Array.isArray(dailyIncome.sales) ? dailyIncome.sales : [];
+  function showCheckout(target) {
+    target.current?.focus({ preventScroll: true });
+    target.current?.scrollIntoView({ block: "start" });
+  }
+
+  function openMobileCheckout() {
+    // If another panel pushes the cart off screen, let the cashier review it first.
+    const cartTop = checkoutRef.current?.getBoundingClientRect().top;
+    const cartInView = cartTop >= 0 && cartTop < window.innerHeight / 2;
+    showCheckout(cartCount && cartInView ? paymentRef : checkoutRef);
+  }
+
+  function selectTab(id) {
+    setActivePosTab(id);
+    if (id === "daily") loadDailyIncome({ branchId: selectedBranchId });
+    if (id === "products" && window.matchMedia("(max-width: 767px)").matches) {
+      setIsProductPickerOpen(true);
+    }
+  }
+
   const actionLabel = isGeneratingQr
     ? "Generando QR..."
     : isCheckingQr
@@ -1711,7 +1733,7 @@ export default function DashboardClient({
         src="/sounds/payment-success.mp3"
         preload="auto"
       />
-      <section className="pos-workspace grid min-h-[calc(100dvh-72px)] w-full min-w-0 gap-4 px-3 pb-[calc(6rem+env(safe-area-inset-bottom))] md:px-5 xl:h-[100dvh] xl:grid-cols-[minmax(0,1fr)_360px] xl:grid-rows-[auto_minmax(0,1fr)] xl:overflow-hidden xl:pb-5 2xl:grid-cols-[minmax(0,1fr)_390px]">
+      <section className="pos-workspace grid min-h-[calc(100dvh-72px)] w-full min-w-0 content-start gap-3 md:gap-4 px-3 pb-[calc(6rem+env(safe-area-inset-bottom))] md:px-5 xl:h-[100dvh] xl:grid-cols-[minmax(0,1fr)_360px] xl:grid-rows-[auto_minmax(0,1fr)] xl:overflow-hidden xl:pb-5 2xl:grid-cols-[minmax(0,1fr)_390px]">
         <header className="sie-top">
           <div className="min-w-0 flex-1">
             <h1>Punto de venta</h1>
@@ -1728,13 +1750,13 @@ export default function DashboardClient({
               </span>
             </p>
           </div>
-          <div className="w-full min-w-0 min-[480px]:w-48">
+          <div className="w-[46%] min-w-0 max-w-48 sm:w-48">
             <select
               aria-label="Sucursal"
               disabled={isCreatingPaymentLink}
               value={selectedBranchId}
               onChange={(event) => setSelectedBranchId(event.target.value)}
-              className="h-11 w-full rounded-md border border-control bg-white px-3 text-sm font-medium text-ink transition outline-none focus:border-ink"
+              className="h-11 w-full truncate rounded-md border border-control bg-white px-2 text-sm font-medium text-ink transition outline-none focus:border-ink sm:px-3"
             >
               {catalog.branches.map((branch) => (
                 <option key={branch.id} value={branch.id}>
@@ -1755,7 +1777,7 @@ export default function DashboardClient({
             <ExternalLink className="size-4 text-muted" />
           </button>
         </header>
-        <div ref={catalogRef} tabIndex={-1} className="flex min-w-0 scroll-mt-20 flex-col gap-4 outline-none xl:min-h-0">
+        <div className="flex min-w-0 flex-col gap-3 md:gap-4 xl:min-h-0">
           {catalogError ? (
             <div className="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
               {catalogError}
@@ -1771,124 +1793,31 @@ export default function DashboardClient({
           <div className="pos-tab-bar shrink-0">
             <div
               aria-label="Secciones del punto de venta"
-              className="pos-tabs grid w-full min-w-0 grid-cols-3 gap-1 rounded-card border border-line bg-white p-1"
+              className="pos-tabs"
               role="tablist"
             >
-              {enabledPosTabs.products ? (
-                <button
-                  aria-label="Productos"
-                  title="Productos"
-                  aria-selected={activePosTab === "products"}
-                  className={`inline-flex h-9 items-center gap-2 rounded-md px-3 text-sm font-medium transition ${
-                    activePosTab === "products"
-                      ? "bg-ink text-white"
-                      : "text-neutral-600 hover:bg-subtle hover:text-ink"
-                  }`}
-                  onClick={() => setActivePosTab("products")}
-                  role="tab"
-                  type="button"
-                >
-                  <Package className="size-4" />
-                  Productos
-                </button>
-              ) : null}
-              {enabledPosTabs.monthly ? (
-                <button
-                  aria-label="Mensualidades"
-                  title="Mensualidades"
-                  aria-selected={activePosTab === "monthly"}
-                  className={`inline-flex h-9 items-center gap-2 rounded-md px-3 text-sm font-medium transition ${
-                    activePosTab === "monthly"
-                      ? "bg-ink text-white"
-                      : "text-neutral-600 hover:bg-subtle hover:text-ink"
-                  }`}
-                  onClick={() => setActivePosTab("monthly")}
-                  role="tab"
-                  type="button"
-                >
-                  <GraduationCap className="size-4" />
-                  <span className="md:hidden">Mensualidad</span>
-                  <span className="hidden md:inline">Mensualidades</span>
-                </button>
-              ) : null}
-              {enabledPosTabs.custom ? (
-                <button
-                  type="button"
-                  role="tab"
-                  aria-label="Cobro personalizado"
-                  title="Cobro personalizado"
-                  aria-selected={activePosTab === "custom"}
-                  onClick={() => setActivePosTab("custom")}
-                  className={`inline-flex h-9 items-center gap-2 rounded-md px-3 text-sm font-medium transition ${activePosTab === "custom" ? "bg-ink text-white" : "text-neutral-600 hover:bg-subtle hover:text-ink"}`}
-                >
-                  <Plus className="size-4" />
-                  <span className="md:hidden">Cobro</span>
-                  <span className="hidden md:inline">Cobro personalizado</span>
-                </button>
-              ) : null}
-              {enabledPosTabs.staticQr ? (
-                <button
-                  aria-label="QR estático"
-                  title="QR estático"
-                  aria-selected={activePosTab === "staticQr"}
-                  className={`inline-flex h-9 items-center gap-2 rounded-md px-3 text-sm font-medium transition ${
-                    activePosTab === "staticQr"
-                      ? "bg-ink text-white"
-                      : "text-neutral-600 hover:bg-subtle hover:text-ink"
-                  }`}
-                  onClick={() => setActivePosTab("staticQr")}
-                  role="tab"
-                  type="button"
-                >
-                  <QrCode className="size-4" />
-                  QR estático
-                </button>
-              ) : null}
-              {enabledPosTabs.links ? (
-                <button
-                  aria-label="Cobro por enlace"
-                  title="Cobro por enlace"
-                  aria-selected={activePosTab === "links"}
-                  className={`inline-flex h-9 items-center gap-2 rounded-md px-3 text-sm font-medium transition ${
-                    activePosTab === "links"
-                      ? "bg-ink text-white"
-                      : "text-neutral-600 hover:bg-subtle hover:text-ink"
-                  }`}
-                  onClick={() => setActivePosTab("links")}
-                  role="tab"
-                  type="button"
-                >
-                  <Link2 className="size-4" />
-                  <span className="md:hidden">Enlaces</span>
-                  <span className="hidden md:inline">Cobro por enlace</span>
-                </button>
-              ) : null}
-              {enabledPosTabs.daily ? (
-                <button
-                  aria-label="Ventas del día"
-                  title="Ventas del día"
-                  aria-selected={activePosTab === "daily"}
-                  className={`inline-flex h-9 items-center gap-2 rounded-md px-3 text-sm font-medium transition ${
-                    activePosTab === "daily"
-                      ? "bg-ink text-white"
-                      : "text-neutral-600 hover:bg-subtle hover:text-ink"
-                  }`}
-                  onClick={() => {
-                    setActivePosTab("daily");
-                    loadDailyIncome({ branchId: selectedBranchId });
-                  }}
-                  role="tab"
-                  type="button"
-                >
-                  <ListChecks className="size-4" />
-                  <span className="md:hidden">Ventas</span>
-                  <span className="hidden md:inline">Ventas del día</span>
-                </button>
-              ) : null}
+              {POS_TABS.filter(({ id }) => enabledPosTabs[id]).map(
+                ({ id, icon: Icon, label, short, compact }) => (
+                  <button
+                    key={id}
+                    aria-label={label}
+                    title={label}
+                    aria-selected={activePosTab === id}
+                    onClick={() => selectTab(id)}
+                    role="tab"
+                    type="button"
+                  >
+                    <Icon aria-hidden="true" />
+                    <span className="pos-tab-label">{label}</span>
+                    <span className="pos-tab-short">{short}</span>
+                    {compact && <span className="pos-tab-compact">{compact}</span>}
+                  </button>
+                ),
+              )}
             </div>
           </div>
 
-          <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-card border border-line bg-white">
+          <div className={`flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-card border border-line bg-white ${activePosTab === "products" ? "max-md:contents" : ""}`}>
             {enabledPosTabs.custom && activePosTab === "custom" ? (
               <div className="shrink-0 border-b border-line bg-white px-4 py-3">
                 <div className="grid min-w-0 gap-3 sm:grid-cols-[minmax(0,1fr)_150px] xl:grid-cols-[minmax(0,1fr)_130px_auto] xl:items-end">
@@ -1940,31 +1869,15 @@ export default function DashboardClient({
                 ) : null}
               </div>
             ) : null}
-            {enabledPosTabs.products && activePosTab === "products" ? (
-              <>
-                <div className="p-3 md:hidden">
-                  <button
-                    type="button"
-                    onClick={() => setIsProductPickerOpen(true)}
-                    aria-haspopup="dialog"
-                    aria-expanded={isProductPickerOpen}
-                    className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-ink px-4 text-sm font-semibold text-white hover:bg-neutral-800"
-                  >
-                    <Plus className="size-5" />
-                    Agregar producto
-                  </button>
-                </div>
+            {enabledPosTabs.products && (activePosTab === "products" || isProductPickerOpen) ? (
                 <ProductCatalogPanel
                   isOpen={isProductPickerOpen}
                   onClose={closeProductPicker}
-                  itemCount={cart.reduce((count, item) => count + item.quantity, 0)}
+                  itemCount={cartCount}
                   formattedTotal={money(totals.total)}
                   onCheckout={() => {
                     closeProductPicker();
-                    requestAnimationFrame(() => {
-                      checkoutRef.current?.focus();
-                      checkoutRef.current?.scrollIntoView({ block: "start" });
-                    });
+                    requestAnimationFrame(() => showCheckout(checkoutRef));
                   }}
                 >
                   <div className="shrink-0 border-b border-line bg-white p-3">
@@ -2075,7 +1988,6 @@ export default function DashboardClient({
                     </div>
                   </div>
                 </ProductCatalogPanel>
-              </>
             ) : null}
             {enabledPosTabs.monthly ? (
               <div
@@ -2445,20 +2357,22 @@ export default function DashboardClient({
           </div>
         </div>
 
-        <aside ref={checkoutRef} tabIndex={-1} aria-label="Carrito y cobro" className="flex min-w-0 scroll-mt-20 flex-col overflow-hidden rounded-card border border-line bg-white outline-none focus-visible:ring-2 focus-visible:ring-ink xl:min-h-0">
-          <div className="flex items-center justify-between gap-3 border-b border-line p-4">
-            <h2 className="font-semibold">Carrito <span className="text-neutral-600">({cart.reduce((count, item) => count + item.quantity, 0)})</span></h2>
-            <button type="button" onClick={() => {
-              if (enabledPosTabs.products && window.matchMedia("(max-width: 767px)").matches) {
-                setActivePosTab("products");
-                setIsProductPickerOpen(true);
-              } else {
-                catalogRef.current?.focus();
-                catalogRef.current?.scrollIntoView({ block: "start" });
-              }
-            }} className="min-h-11 rounded-md border border-control px-3 text-sm xl:hidden">Seguir agregando</button>
+        <aside
+          ref={checkoutRef}
+          tabIndex={-1}
+          aria-label="Carrito y cobro"
+          className="pos-cart flex min-w-0 scroll-mt-20 flex-col overflow-hidden rounded-card border border-line bg-white outline-none focus-visible:ring-2 focus-visible:ring-ink xl:min-h-0"
+        >
+          <div className="flex shrink-0 items-center justify-between gap-3 border-b border-line px-4 py-3 max-md:bg-ink max-md:text-white">
+            <h2 className="flex items-center gap-2 text-base font-semibold">
+              <ShoppingCart className="size-5" aria-hidden="true" />
+              Carrito
+            </h2>
+            <span aria-live="polite" className="rounded-full bg-subtle px-3 py-1 text-xs font-semibold tabular-nums text-ink max-md:bg-white">
+              {cartCount} {cartCount === 1 ? "artículo" : "artículos"}
+            </span>
           </div>
-          <div className="max-h-[45dvh] min-h-0 flex-1 space-y-3 overflow-y-auto p-4 xl:max-h-none">
+          <div className="pos-cart-items max-h-[45dvh] min-h-0 overflow-y-auto md:space-y-3 md:p-4 xl:max-h-none xl:flex-1">
             {cart.length === 0 ? (
               <p className="flex flex-col items-center gap-3 py-10 text-center text-sm text-muted">
                 <ShoppingCart className="size-7 text-neutral-400" strokeWidth={1.5} />
@@ -2472,12 +2386,12 @@ export default function DashboardClient({
                 className={`rounded-md border p-3 ${
                   item.institutePayment
                     ? "border-line bg-subtle"
-                    : "border-line bg-white"
+                    : "pos-cart-line border-line bg-white"
                 }`}
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="text-sm font-medium">{item.name}</p>
+                    <p className="text-sm font-medium max-md:font-semibold">{item.name}</p>
                     <p className="mt-1 text-xs text-muted">
                       {item.institutePayment
                         ? item.institutePayment.studentName || "Estudiante"
@@ -2498,13 +2412,13 @@ export default function DashboardClient({
                   </button>
                 </div>
 
-                <div className="mt-3 flex items-center justify-between">
+                <div className="mt-1 flex flex-wrap items-center justify-between gap-2 md:mt-3">
                   {item.institutePayment ? (
                     <span className="text-xs font-medium text-muted">
                       Mensualidad
                     </span>
                   ) : (
-                    <div className="flex h-9 items-center rounded-md border border-control bg-white">
+                    <div className="flex h-11 items-center rounded-md border border-control bg-white xl:h-9">
                       <button
                         type="button"
                         onClick={() => updateQuantity(item.id, "decrease")}
@@ -2513,7 +2427,7 @@ export default function DashboardClient({
                       >
                         <Minus className="size-4" />
                       </button>
-                      <span className="w-10 text-center text-sm font-semibold">
+                      <span className="w-8 text-center text-sm font-semibold md:w-10">
                         {item.quantity}
                       </span>
                       <button
@@ -2526,7 +2440,7 @@ export default function DashboardClient({
                       </button>
                     </div>
                   )}
-                  <p className="text-sm font-semibold">
+                  <p className="text-sm font-semibold tabular-nums max-md:text-base">
                     {money(item.price * item.quantity)}
                   </p>
                 </div>
@@ -2534,7 +2448,7 @@ export default function DashboardClient({
             ))}
           </div>
 
-          <div className="shrink-0 border-t border-line p-4 xl:max-h-[65%] xl:overflow-y-auto">
+          <div ref={paymentRef} tabIndex={-1} className="shrink-0 scroll-mt-20 border-t border-line p-4 outline-none xl:max-h-[65%] xl:overflow-y-auto">
             <div className="space-y-2 text-sm">
               <div className="flex justify-between text-lg font-semibold">
                 <span>Total</span>
@@ -2720,11 +2634,32 @@ export default function DashboardClient({
           </div>
         </aside>
       </section>
-      <div className="pos-mobile-checkout fixed inset-x-0 bottom-0 z-30 border-t border-control bg-canvas/95 px-3 pt-3 pb-[calc(.75rem+env(safe-area-inset-bottom))] backdrop-blur motion-safe:transition-[left] lg:left-(--sidebar-width) xl:hidden">
-        <button type="button" onClick={() => { checkoutRef.current?.focus(); checkoutRef.current?.scrollIntoView({ block: "start" }); }} className="flex min-h-12 w-full items-center justify-between gap-3 rounded-md bg-ink px-4 font-semibold text-white">
-          <span className="flex items-center gap-2"><ShoppingCart className="size-5" />Ver carrito y cobrar</span>
-          <span className="shrink-0">{money(totals.total)}</span>
+      <div className="pos-mobile-checkout fixed inset-x-0 bottom-0 z-30 flex items-center gap-3 border-t border-control bg-white/95 px-3 pt-2.5 pb-[calc(.625rem+env(safe-area-inset-bottom))] backdrop-blur motion-safe:transition-[left] lg:left-(--sidebar-width) xl:hidden">
+        <button
+          type="button"
+          onClick={openMobileCheckout}
+          className="flex min-h-13 min-w-0 flex-1 items-center justify-between gap-2 rounded-xl bg-ink px-3 py-2 text-sm font-semibold text-white sm:px-4"
+        >
+          <span className="flex items-center gap-2">
+            <ShoppingCart className="size-5 shrink-0" aria-hidden="true" />
+            <span className="min-[440px]:hidden">Ver carrito</span>
+            <span className="hidden min-[440px]:inline">Ver carrito y cobrar</span>
+          </span>
+          <span className="text-base font-bold tabular-nums">{money(totals.total)}</span>
         </button>
+        {enabledPosTabs.products && (
+          <button
+            type="button"
+            onClick={() => setIsProductPickerOpen(true)}
+            aria-label="Agregar producto"
+            title="Agregar producto"
+            aria-haspopup="dialog"
+            aria-expanded={isProductPickerOpen}
+            className="grid size-14 shrink-0 place-items-center rounded-full bg-[#862575] text-[#fff] shadow-lg transition active:scale-95 md:hidden"
+          >
+            <Plus className="size-7" strokeWidth={2.5} aria-hidden="true" />
+          </button>
+        )}
       </div>
 
       {shouldShowSaleSuccessOverlay ? (

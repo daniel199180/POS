@@ -283,10 +283,19 @@ test("POS places the link creator immediately after cash and QR buttons", () => 
     ),
   );
   assert.doesNotMatch(html, /placeholder="Nombre del cobro"/);
+  assert.doesNotMatch(html, /Seguir agregando/);
+  const addProduct = buttons(html).filter(({ html }) =>
+    html.includes('aria-label="Agregar producto"'),
+  );
+  assert.equal(addProduct.length, 1);
+  assert.match(addProduct[0].html, /aria-haspopup="dialog"/);
+  assert.ok(html.indexOf("pos-mobile-checkout") > html.indexOf("</aside>"));
+  assert.ok(html.indexOf(addProduct[0].html) > html.indexOf("pos-mobile-checkout"));
+  assert.match(html, /aria-label="Sucursal"/);
+  assert.match(html, /0 artículos/);
   assert.ok(checkout);
   assert.deepEqual(
     buttons(checkout)
-      .filter((button) => button.label !== "Seguir agregando")
       .slice(0, 3)
       .map((button) => button.label),
     ["Efectivo", "QR Simple", "Enlace"],
@@ -326,6 +335,7 @@ test("POS only renders tabs enabled by the administrator", () => {
     .map((button) => button.html.match(/aria-label="([^"]+)"/)?.[1]);
 
   assert.deepEqual(renderedTabs, ["Ventas del día"]);
+  assert.doesNotMatch(html, /aria-label="Agregar producto"/);
   assert.match(html, /Registro de ventas del dia/);
 });
 

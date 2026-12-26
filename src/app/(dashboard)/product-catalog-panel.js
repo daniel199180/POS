@@ -51,7 +51,10 @@ export default function ProductCatalogPanel({
           event.preventDefault();
           onClose();
         }}
-        onClose={onClose}
+        onClose={(event) => {
+          // A queued close can arrive after the dialog has reopened.
+          if (!event.currentTarget.open) onClose();
+        }}
         onClick={(event) => {
           if (event.target === event.currentTarget) onClose();
         }}
