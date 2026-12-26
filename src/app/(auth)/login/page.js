@@ -1,140 +1,25 @@
-"use client";
+import { getLogoSettings } from "@/lib/pos/settings";
+import LoginCard from "./login-card";
 
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-import { Eye, EyeOff, Store } from "lucide-react";
+export const dynamic = "force-dynamic";
 
-export default function LoginPage() {
-  const router = useRouter();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
-  const [isMounted, setIsMounted] = useState(false);
+async function getLoginBrand() {
+  // Keep sign-in available even if the branding settings are unavailable.
+  const settings = await getLogoSettings({}).catch(() => null);
+  return {
+    companyName: settings?.companyName || "Punto de venta",
+    logoUrl: settings?.logo
+      ? `/api/public/catalog/logo?v=${encodeURIComponent(settings.logo.updatedAt)}`
+      : null,
+  };
+}
 
-  useEffect(() => {
-    setIsMounted(true);
-  }, []);
+export async function generateMetadata() {
+  const { companyName } = await getLoginBrand();
+  return { title: `${companyName} · Iniciar sesión` };
+}
 
-  async function handleSubmit(event) {
-    event.preventDefault();
-    if (isSubmitting) return;
-
-    setError("");
-    setIsSubmitting(true);
-
-    try {
-      const response = await fetch("/api/auth/login", {
-        method: "POST",
-        credentials: "same-origin",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ email, password }),
-      });
-
-      if (!response.ok) {
-        const data = await response.json().catch(() => ({}));
-        throw new Error(data.message || "No se pudo iniciar sesión.");
-      }
-
-      router.replace("/");
-      router.refresh();
-    } catch (error) {
-      setError(error.message);
-      setIsSubmitting(false);
-    }
-  }
-
-  return (
-    <main className="flex min-h-[100dvh] items-center justify-center px-4 py-6">
-      <section className="rounded-card border-line w-full max-w-[400px] border bg-white p-6 sm:p-8">
-        <div className="mb-[22px] flex flex-col items-center gap-3.5 text-center">
-          <span className="rounded-card bg-ink grid size-14 place-items-center text-white">
-            <Store size={26} strokeWidth={1.8} />
-          </span>
-          <div>
-            <h1 className="text-xl font-bold">POS V1</h1>
-            <p className="text-muted mt-1 text-[13px]">
-              Inicia sesión para acceder al punto de venta.
-            </p>
-          </div>
-        </div>
-        {isMounted ? (
-          <form onSubmit={handleSubmit}>
-            <div className="space-y-5">
-              <label className="block">
-                <span className="text-ink text-sm font-medium">
-                  Correo electrónico
-                </span>
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(event) => setEmail(event.target.value)}
-                  autoComplete="email"
-                  required
-                  className="border-control text-ink placeholder:text-muted mt-2 h-11 w-full rounded-md border bg-white px-3 py-2.5 text-sm"
-                  placeholder="usuario@empresa.com"
-                />
-              </label>
-
-              <label className="block">
-                <span className="text-ink text-sm font-medium">Contraseña</span>
-                <div className="relative mt-2">
-                  <input
-                    type={showPassword ? "text" : "password"}
-                    value={password}
-                    onChange={(event) => setPassword(event.target.value)}
-                    autoComplete="current-password"
-                    required
-                    className="border-control text-ink placeholder:text-muted h-11 w-full rounded-md border bg-white px-3 py-2.5 pr-24 text-sm"
-                    placeholder="********"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((current) => !current)}
-                    aria-label={
-                      showPassword ? "Ocultar contraseña" : "Mostrar contraseña"
-                    }
-                    aria-pressed={showPassword}
-                    className="text-ink hover:bg-subtle absolute inset-y-0 right-1 flex min-w-20 items-center justify-center gap-1.5 rounded-md px-2 text-xs font-medium transition"
-                  >
-                    {showPassword ? (
-                      <EyeOff aria-hidden="true" size={18} strokeWidth={1.8} />
-                    ) : (
-                      <Eye aria-hidden="true" size={18} strokeWidth={1.8} />
-                    )}
-                    {showPassword ? "Ocultar" : "Ver"}
-                  </button>
-                </div>
-              </label>
-            </div>
-
-            {error && (
-              <p className="mt-5 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
-                {error}
-              </p>
-            )}
-
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="bg-ink mt-[22px] h-11 w-full rounded-md px-4 text-sm font-semibold text-white transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {isSubmitting ? "Ingresando..." : "Iniciar sesión"}
-            </button>
-          </form>
-        ) : (
-          <div aria-hidden="true" className="animate-pulse">
-            <div className="space-y-5">
-              <div className="bg-subtle h-[83px] rounded-md" />
-              <div className="bg-subtle h-[83px] rounded-md" />
-            </div>
-            <div className="bg-subtle mt-6 h-10 rounded-md" />
-          </div>
-        )}
-      </section>
-    </main>
-  );
+export default async function LoginPage() {
+  const brand = await getLoginBrand();
+  return <LoginCard {...brand} />;
 }
