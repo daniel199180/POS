@@ -2,6 +2,8 @@
 
 import { createContext, useContext, useEffect, useState } from "react";
 
+import { useStandalone } from "../app-metadata";
+
 const Installation = createContext(null);
 
 export function useInstallation() {
@@ -11,7 +13,7 @@ export function useInstallation() {
 // Chrome may offer installation before the user navigates to /instalar.
 export default function InstallProvider({ allowed, children }) {
   const [prompt, setPrompt] = useState(null);
-  const [standalone, setStandalone] = useState(false);
+  const standalone = useStandalone();
   const [platform, setPlatform] = useState(null);
   useEffect(() => {
     const ios =
@@ -24,18 +26,12 @@ export default function InstallProvider({ allowed, children }) {
           ? "android"
           : "desktop",
     );
-    setStandalone(
-      ios
-        ? navigator.standalone === true
-        : window.matchMedia("(display-mode: standalone)").matches,
-    );
     function capture(event) {
       event.preventDefault();
       if (allowed) setPrompt(event);
     }
     function installed() {
       setPrompt(null);
-      setStandalone(true);
     }
     window.addEventListener("beforeinstallprompt", capture);
     window.addEventListener("appinstalled", installed);

@@ -12,7 +12,7 @@
 
 El súper admin abre **Menú → Instalar app**. En Chrome para Android puede aparecer el botón de instalación o la opción de añadir a la pantalla de inicio del menú ⋮. En iPhone pulsa **Ir al punto de venta** y, desde la página principal en Safari, usa **Compartir → Agregar a pantalla de inicio → Agregar**. Si aparece la opción de abrir como app web, déjala activada.
 
-Solo el súper admin obtiene el manifiesto autenticado y las opciones de instalación del POS. El navegador controla los accesos directos manuales. La instalación no concede permisos adicionales. Cada persona inicia sesión con su propia cuenta, incluso en un teléfono compartido. El POS necesita conexión a internet.
+Solo el súper admin puede acceder a la guía y a las opciones de instalación del POS. El manifiesto estático de POS 2.1 contiene únicamente datos públicos de presentación para que iOS lo lea sin cookies. Las ventanas instaladas conservan el modo independiente al iniciar sesión. El navegador controla los accesos directos manuales. La instalación no concede permisos adicionales. Cada persona inicia sesión con su propia cuenta, incluso en un teléfono compartido. El POS necesita conexión a internet.
 
 Cada usuario abre **Notificaciones → Activar avisos en este dispositivo** y acepta el permiso del sistema. En iOS 16.4 o posterior se debe abrir desde el icono instalado. Al cerrar sesión se cancela la suscripción del dispositivo. Es necesario volver a activarla al entrar.
 

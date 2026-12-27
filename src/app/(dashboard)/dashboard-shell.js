@@ -25,6 +25,7 @@ import {
   X,
 } from "lucide-react";
 import { themeKey } from "@/app/theme";
+import { useInstallation } from "./install-provider";
 import NotificationCenter from "./notification-center";
 import ReceiptPrintMonitor from "./receipt-print-monitor";
 
@@ -121,7 +122,7 @@ function BrandBlock({ collapsed, settings }) {
       )}
       {!collapsed && (
         <div className="min-w-0 leading-tight">
-          <strong className="block truncate text-[15px]">POS V1</strong>
+          <strong className="block truncate text-[15px]">POS 2.1</strong>
           <span className="text-muted text-xs">Backoffice</span>
         </div>
       )}
@@ -131,6 +132,7 @@ function BrandBlock({ collapsed, settings }) {
 
 export default function DashboardShell({ user, profile, settings, children }) {
   const router = useRouter();
+  const { standalone } = useInstallation();
   const [showAlerts, setShowAlerts] = useState(false);
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
@@ -162,6 +164,7 @@ export default function DashboardShell({ user, profile, settings, children }) {
   }
 
   const visibleNavigation = navigation.filter((item) => {
+    if (standalone && item.href === "/instalar") return false;
     if (item.superAdminOnly) {
       return profile.role === "super_admin";
     }

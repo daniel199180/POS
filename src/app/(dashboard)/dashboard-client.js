@@ -1170,7 +1170,7 @@ export default function DashboardClient({
           branchId: selectedBranchId,
           metodoPago,
           monto: Number((item.price * item.quantity).toFixed(2)),
-          notas: `Registro desde POS V1 · Venta ${saleNumber}`,
+          notas: `Registro desde POS 2.1 · Venta ${saleNumber}`,
           paymentId: item.institutePayment.paymentId,
           referencia: saleNumber,
         }),

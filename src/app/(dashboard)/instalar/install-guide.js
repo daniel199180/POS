@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   Bell,
   Download,
@@ -58,6 +59,11 @@ const guides = {
 
 export default function InstallGuide() {
   const { platform, standalone, install } = useInstallation();
+  const router = useRouter();
+  useEffect(() => {
+    // Older home-screen shortcuts may launch directly into the setup guide.
+    if (standalone) router.replace("/");
+  }, [standalone, router]);
   const [choice, setChoice] = useState(null);
   const [message, setMessage] = useState("");
   const [qr, setQr] = useState("");
@@ -87,6 +93,7 @@ export default function InstallGuide() {
       setMessage("Usa el menú de Chrome y sigue los pasos de abajo.");
     }
   }
+  if (standalone) return null;
   return (
     <section className="mx-auto max-w-4xl px-4 py-6 sm:px-8 sm:py-10">
       <header className="mb-6 flex items-center gap-4">
@@ -127,14 +134,8 @@ export default function InstallGuide() {
               </button>
             ))}
           </div>
-          {(selected === "ios" || standalone) && (
+          {selected === "ios" && (
             <div className="mt-5 space-y-3">
-              {standalone && platform === "ios" && (
-                <p className="text-sm">
-                  Si ves las barras del navegador, abre el punto de venta en
-                  Safari y agrégalo de nuevo desde allí.
-                </p>
-              )}
               <a
                 href="/"
                 className="bg-ink flex min-h-12 items-center justify-center rounded-lg text-sm font-semibold text-white"

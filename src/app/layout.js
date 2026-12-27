@@ -1,8 +1,14 @@
 import "./app.css";
 import { initialThemeScript } from "./theme";
 
+export const viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
+
 export const metadata = {
-  title: "POS V1",
+  title: "POS 2.1",
   description: "Punto de venta con autenticacion Appwrite",
 };
 

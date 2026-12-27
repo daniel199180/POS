@@ -221,7 +221,7 @@ function getDefaultConfig(type) {
       dueDays: PAYMENT_VALIDITY_DAYS,
       singleUse: true,
       modifyAmount: false,
-      descriptionPrefix: "POS V1",
+      descriptionPrefix: "POS 2.1",
       requireOnlineConfirmation: false,
     };
   }
@@ -250,7 +250,7 @@ function sanitizeConfig(type, inputConfig) {
     dueDays: PAYMENT_VALIDITY_DAYS,
     singleUse: bool(config.singleUse, true),
     modifyAmount: false,
-    descriptionPrefix: text(config.descriptionPrefix, "POS V1").slice(0, 80),
+    descriptionPrefix: text(config.descriptionPrefix, "POS 2.1").slice(0, 80),
     requireOnlineConfirmation: bool(config.requireOnlineConfirmation, false),
   };
 }

@@ -1,3 +1,10 @@
+import AppMetadata from "../app-metadata";
+
 export default function AuthLayout({ children }) {
-  return children;
+  return (
+    <>
+      <AppMetadata />
+      {children}
+    </>
+  );
 }

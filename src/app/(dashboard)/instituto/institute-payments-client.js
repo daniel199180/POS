@@ -225,7 +225,7 @@ export default function InstitutePaymentsClient({
             branchId: selectedBranchId,
             metodoPago: method,
             monto: Number(monto.toFixed(2)),
-            notas: "Registro desde POS V1",
+            notas: "Registro desde POS 2.1",
             paymentId: payment.$id,
             referencia: reference,
           }),

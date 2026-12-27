@@ -576,7 +576,7 @@ export async function generateBanecoQr({
       accountCredit: encryptedAccount,
       currency: "BOB",
       amount: Math.round((Number(amount) || 0) * 100) / 100,
-      description: String(description || "POS V1").slice(0, 120),
+      description: String(description || "POS 2.1").slice(0, 120),
       dueDate: getDueDate(dueDays),
       singleUse: Boolean(singleUse),
       modifyAmount: Boolean(modifyAmount),

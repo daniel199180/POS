@@ -86,7 +86,7 @@ function getBanecoConfig(value) {
     dueDays: PAYMENT_VALIDITY_DAYS,
     singleUse: true,
     modifyAmount: false,
-    descriptionPrefix: text(config.descriptionPrefix, "POS V1").slice(0, 80),
+    descriptionPrefix: text(config.descriptionPrefix, "POS 2.1").slice(0, 80),
   };
 }
 
