@@ -51,6 +51,7 @@ const STORAGE_BUCKET_ID =
 const STORAGE_LOGO_MAX_SIZE_BYTES = 2 * 1024 * 1024;
 const STORAGE_IMAGE_EXTENSIONS = ["png", "jpg", "jpeg", "webp"];
 const PRIVATE_COLLECTION_IDS = new Set([
+  "push_subscriptions",
   "branches",
   "categories",
   "user_profiles",
@@ -148,6 +149,17 @@ function normalizeIndexType(type) {
 }
 
 const collections = [
+  {
+    id: "push_subscriptions",
+    name: "Push subscriptions",
+    attributes: [
+      { type: "string", key: "userId", size: 36, required: true },
+      { type: "string", key: "profileId", size: 36, required: true },
+      { type: "string", key: "sessionId", size: 36, required: true },
+      { type: "string", key: "subscription", size: 4096, required: true },
+    ],
+    indexes: [{ key: "idx_session", type: "key", attributes: ["sessionId"] }],
+  },
   getAuditCollectionSchema(process.env.COL_AUDIT_EVENTS || "audit_events"),
   {
     id: "branches",

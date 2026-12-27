@@ -1,3 +1,4 @@
+import InstallProvider from "./install-provider";
 import DashboardShell from "./dashboard-shell";
 import { getCurrentUserContext } from "@/lib/pos/auth";
 import { getLogoSettings } from "@/lib/pos/settings";
@@ -13,12 +14,14 @@ export default async function DashboardLayout({ children }) {
   }
 
   return (
-    <DashboardShell
-      user={context.user}
-      profile={context.profile}
-      settings={settings}
-    >
-      {children}
-    </DashboardShell>
+    <InstallProvider allowed={context.isSuperAdmin}>
+      <DashboardShell
+        user={context.user}
+        profile={context.profile}
+        settings={settings}
+      >
+        {children}
+      </DashboardShell>
+    </InstallProvider>
   );
 }

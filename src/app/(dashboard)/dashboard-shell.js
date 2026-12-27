@@ -4,6 +4,8 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
+  Bell,
+  Download,
   LogOut,
   History,
   Link2,
@@ -23,6 +25,7 @@ import {
   X,
 } from "lucide-react";
 import { themeKey } from "@/app/theme";
+import NotificationCenter from "./notification-center";
 import ReceiptPrintMonitor from "./receipt-print-monitor";
 
 const navigation = [
@@ -88,6 +91,12 @@ const navigation = [
     adminOnly: true,
   },
   {
+    href: "/instalar",
+    label: "Instalar app",
+    icon: Download,
+    superAdminOnly: true,
+  },
+  {
     href: "/configuraciones",
     label: "Configuraciones",
     icon: Settings,
@@ -122,6 +131,7 @@ function BrandBlock({ collapsed, settings }) {
 
 export default function DashboardShell({ user, profile, settings, children }) {
   const router = useRouter();
+  const [showAlerts, setShowAlerts] = useState(false);
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -204,6 +214,18 @@ export default function DashboardShell({ user, profile, settings, children }) {
   async function handleSignOut() {
     setIsSigningOut(true);
 
+    // Also revoke locally on shared terminals if the remote session has expired.
+    if ("serviceWorker" in navigator) {
+      try {
+        const registration = await navigator.serviceWorker.getRegistration();
+        const device = await registration?.pushManager?.getSubscription();
+        await device?.unsubscribe();
+        const notices = await registration?.getNotifications?.();
+        notices?.forEach((notice) => notice.close());
+      } catch {
+        // A browser permission error must never prevent logout.
+      }
+    }
     await fetch("/api/auth/logout", {
       method: "POST",
     });
@@ -290,6 +312,19 @@ export default function DashboardShell({ user, profile, settings, children }) {
         </nav>
         <button
           type="button"
+          title="Notificaciones"
+          aria-label="Notificaciones"
+          onClick={() => {
+            setIsMobileMenuOpen(false);
+            setShowAlerts(true);
+          }}
+          className={`hover:bg-subtle flex h-11 shrink-0 items-center gap-3 rounded-md px-3 text-sm font-medium ${compact ? "justify-center" : ""}`}
+        >
+          <Bell size={19} />
+          {!compact && "Notificaciones"}
+        </button>
+        <button
+          type="button"
           role="switch"
           aria-label="Modo oscuro"
           aria-checked={dark}
@@ -352,6 +387,12 @@ export default function DashboardShell({ user, profile, settings, children }) {
       className="flex min-h-[100dvh]"
       style={{ "--sidebar-width": collapsed ? "76px" : "260px" }}
     >
+      <NotificationCenter
+        key={user.id}
+        profile={profile}
+        open={showAlerts}
+        onClose={() => setShowAlerts(false)}
+      />
       <ReceiptPrintMonitor defaultBranchId={profile.branchId || ""} />
       <aside className="border-line sticky top-0 hidden h-[100dvh] w-(--sidebar-width) shrink-0 self-start border-r bg-white motion-safe:transition-[width] lg:block">
         {renderSidebar(false)}
