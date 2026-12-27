@@ -20,7 +20,7 @@ export async function GET() {
         theme_color: "#0a0a0a",
         background_color: "#ffffff",
         icons: [192, 512].map((size) => ({
-          src: `/pos-${size}.png`,
+          src: `/api/public/app-icon/${size}.png`,
           sizes: `${size}x${size}`,
           type: "image/png",
         })),

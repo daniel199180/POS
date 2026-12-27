@@ -2,6 +2,14 @@
 const nextConfig = {
   // Keep the bottom-left sign-out and checkout controls accessible in local previews.
   devIndicators: false,
+  async rewrites() {
+    return ["/apple-touch-icon.png", "/apple-touch-icon-precomposed.png"].map(
+      (source) => ({
+        source,
+        destination: "/api/public/app-icon/180.png",
+      }),
+    );
+  },
   async headers() {
     return [
       {

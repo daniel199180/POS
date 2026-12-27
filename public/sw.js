@@ -6,8 +6,7 @@ self.addEventListener("push", (event) => {
     self.registration.showNotification(title, {
       body,
       tag: id,
-      icon: "/pos-192.png",
-      badge: "/pos-192.png",
+      icon: "/api/public/app-icon/192.png",
     }),
   );
 });

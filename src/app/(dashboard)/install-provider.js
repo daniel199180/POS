@@ -25,8 +25,9 @@ export default function InstallProvider({ allowed, children }) {
           : "desktop",
     );
     setStandalone(
-      window.matchMedia("(display-mode: standalone)").matches ||
-        !!navigator.standalone,
+      ios
+        ? navigator.standalone === true
+        : window.matchMedia("(display-mode: standalone)").matches,
     );
     function capture(event) {
       event.preventDefault();
@@ -58,16 +59,6 @@ export default function InstallProvider({ allowed, children }) {
         install: allowed && prompt ? install : null,
       }}
     >
-      {allowed && (
-        <>
-          <link
-            rel="manifest"
-            href="/api/pos/manifest"
-            crossOrigin="use-credentials"
-          />
-          <link rel="apple-touch-icon" href="/pos-180.png" />
-        </>
-      )}
       {children}
     </Installation.Provider>
   );

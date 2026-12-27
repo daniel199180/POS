@@ -10,7 +10,7 @@
 
 ## Instalación y permisos
 
-El súper admin abre **Menú → Instalar app**. En Chrome para Android puede aparecer el botón de instalación o la opción de añadir a la pantalla de inicio del menú ⋮. En Safari para iPhone usa **Compartir → Agregar a pantalla de inicio → Agregar**. Si aparece la opción de abrir como app web, déjala activada.
+El súper admin abre **Menú → Instalar app**. En Chrome para Android puede aparecer el botón de instalación o la opción de añadir a la pantalla de inicio del menú ⋮. En iPhone pulsa **Ir al punto de venta** y, desde la página principal en Safari, usa **Compartir → Agregar a pantalla de inicio → Agregar**. Si aparece la opción de abrir como app web, déjala activada.
 
 Solo el súper admin obtiene el manifiesto autenticado y las opciones de instalación del POS. El navegador controla los accesos directos manuales. La instalación no concede permisos adicionales. Cada persona inicia sesión con su propia cuenta, incluso en un teléfono compartido. El POS necesita conexión a internet.
 
