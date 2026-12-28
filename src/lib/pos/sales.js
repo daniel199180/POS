@@ -1,3 +1,4 @@
+import { customChargeSku, customChargeFromSku, customChargeGroup, emptyChargeTotals } from "./custom-charges.js";
 import { ID, Query } from "node-appwrite";
 import { appwriteConfig } from "../appwrite/config.js";
 import { createAdminClient } from "../appwrite/admin.js";
@@ -534,6 +535,7 @@ export function getIncomeCategoryTotals(sales) {
     monthly: { cash: 0, card: 0, qr: 0, total: 0 },
     products: { cash: 0, card: 0, qr: 0, total: 0 },
     custom: { cash: 0, card: 0, qr: 0, total: 0 },
+    customCharges: emptyChargeTotals(),
     channels: { pos: 0, paymentLink: 0 },
   };
 
@@ -560,6 +562,10 @@ export function getIncomeCategoryTotals(sales) {
     for (const item of items) {
       const amount = roundMoney(item.subtotal);
       const category = saleItemCategory(item);
+      if (category === "custom") {
+        const group = customChargeGroup(item);
+        totals.customCharges[group] = roundMoney(totals.customCharges[group] + amount);
+      }
       totals[category][paymentType] = roundMoney(
         totals[category][paymentType] + amount,
       );
@@ -605,7 +611,7 @@ function sanitizeSaleItems(items) {
         productName: name,
         productSku: isInstitutePayment
           ? INSTITUTE_PAYMENT_SKU
-          : CUSTOM_PRODUCT_SKU,
+          : customChargeSku(item.customChargeType),
         quantity,
         unitPrice,
         isCustom: true,
@@ -1238,6 +1244,7 @@ export async function cancelSale(context, saleId, input = {}) {
   for (const item of saleItems) {
     if (
       item.productSku === CUSTOM_PRODUCT_SKU ||
+      customChargeFromSku(item.productSku) ||
       item.productId.startsWith(CUSTOM_PRODUCT_ID_PREFIX)
     ) {
       continue;

@@ -1,6 +1,7 @@
 import { localReportDate, shiftReportDate } from "./report-dates.js";
 import { DEFAULT_TIME_ZONE, localHour } from "./time-zone.js";
-import { saleChannel } from "./sale-origin.js";
+import { customChargeGroup, emptyChargeTotals } from "./custom-charges.js";
+import { saleItemCategory, saleChannel } from "./sale-origin.js";
 
 const categoryKeys = ["products", "monthly", "custom", "unclassified"];
 const cents = (value) => Math.round((Number(value) || 0) * 100);
@@ -8,22 +9,7 @@ const decimal = (value) => Math.round(value) / 100;
 const categoryTotals = () =>
   Object.fromEntries(categoryKeys.map((key) => [key, 0]));
 
-export function incomeCategory(item) {
-  if (
-    item.productSku === "MENSUALIDAD" ||
-    String(item.productName || "")
-      .trim()
-      .toLowerCase()
-      .startsWith("mensualidad:")
-  )
-    return "monthly";
-  if (
-    item.productSku === "CUSTOM" ||
-    String(item.productId || "").startsWith("custom-")
-  )
-    return "custom";
-  return "products";
-}
+export const incomeCategory = saleItemCategory;
 
 // Allocate the net amount once across mixed-sale items, using integer cents.
 // Largest remainders ensure the category totals match the sale total exactly.
@@ -150,6 +136,7 @@ export function buildSalesAnalytics({
     count: 0,
   }));
   const summary = newBucket();
+  const customCharges = emptyChargeTotals();
   let reversedTotal = 0;
   let incompleteSales = 0;
 
@@ -198,6 +185,9 @@ export function buildSalesAnalytics({
     hourly[hour].total += cents(sale.total);
     hourly[hour].count++;
     for (const allocation of allocations) {
+      if (allocation.category === "custom") {
+        customCharges[customChargeGroup(allocation.item)] += allocation.amount;
+      }
       if (allocation.category !== "products" || !allocation.item) continue;
       const item = allocation.item;
       const key = item.productId || item.productSku || item.productName;
@@ -226,6 +216,12 @@ export function buildSalesAnalytics({
     range,
     summary: {
       ...finishBucket(summary),
+      customCharges: Object.fromEntries(
+        Object.entries(customCharges).map(([key, amount]) => [
+          key,
+          decimal(amount),
+        ]),
+      ),
       reversedTotal: decimal(reversedTotal),
       incompleteSales,
       reversalRate:

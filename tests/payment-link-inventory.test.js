@@ -194,3 +194,22 @@ test("custom charges and legacy unreserved links never add stock", async () => {
     assert.equal(f.stock(), 8);
   }
 });
+
+test("el enlace pagado conserva el tipo de cobro personalizado", async () => {
+  const f = fixture({ qr: true, custom: true });
+  const data = JSON.parse(f.link().items);
+  data.items[0].sku = "CUSTOM:ENROLLMENT";
+  data.items[0].productId = "custom-1";
+  f.link().items = JSON.stringify(data);
+  f.services.checkQr = async () => ({ status: "paid", paidToken: "confirmed" });
+  const record = f.services.createSale;
+  f.services.createSale = async (context, input, options) => {
+    assert.equal(input.items[0].customChargeType, "enrollment");
+    assert.equal(options.reservedItems[0].sku, "CUSTOM:ENROLLMENT");
+    return record(context, input, options);
+  };
+  await f.run();
+  assert.equal(f.sales(), 1);
+  assert.equal(f.link().status, "paid");
+  assert.equal(f.stock(), 8);
+});

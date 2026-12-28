@@ -1,5 +1,7 @@
 "use client";
 
+import { customChargeFromSku } from "@/lib/pos/custom-charges";
+
 import { useEffect, useMemo, useState } from "react";
 import {
   Ban,
@@ -606,7 +608,7 @@ export default function SalesClient({
                   <span data-label="Pago" className="text-neutral-700">
                     {sale.paymentMethodLabel}
                   </span>
-                  <span data-label="Origen" className="truncate text-xs font-medium text-amber-700">
+                  <span data-label="Origen" className="whitespace-normal text-xs font-medium text-amber-700">
                     {sale.origin?.label || "POS directo"}
                   </span>
                   <span data-label="Total" className="font-semibold">{money(sale.total)}</span>
@@ -813,12 +815,12 @@ export default function SalesClient({
                             </p>
                             {isCustomItem(item) ? (
                               <p className="mt-1 text-xs text-neutral-700">
-                                Cobro personalizado
+                                {customChargeFromSku(item.productSku)?.label || "Cobro personalizado"}
                               </p>
                             ) : null}
                           </div>
                           <span data-label="SKU" className="truncate text-neutral-600">
-                            {item.productSku}
+                            {customChargeFromSku(item.productSku) ? "CUSTOM" : item.productSku}
                           </span>
                           <span data-label="Cantidad" className="text-neutral-700">
                             {item.quantity}

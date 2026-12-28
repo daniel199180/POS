@@ -1,5 +1,7 @@
 "use client";
 
+import { displaySku } from "@/lib/pos/custom-charges";
+
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   CheckCircle2,
@@ -284,7 +286,7 @@ export function PaymentView({
                     <p className="font-semibold">{item.name}</p>
                     <p className="text-muted mt-0.5 text-xs">
                       {item.quantity} × {money(item.unitPrice)}
-                      {item.sku ? ` · ${item.sku}` : ""}
+                      {item.sku ? ` · ${displaySku(item.sku)}` : ""}
                     </p>
                   </div>
                   <p className="font-semibold tabular-nums">

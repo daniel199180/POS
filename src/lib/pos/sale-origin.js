@@ -1,3 +1,5 @@
+import { customChargeFromSku } from "./custom-charges.js";
+
 export const saleCategoryLabels = {
   products: "Productos",
   monthly: "Mensualidad",
@@ -14,6 +16,7 @@ export function saleItemCategory(item = {}) {
     .trim()
     .toLowerCase();
   const productId = String(item.productId || "");
+  if (customChargeFromSku(sku)) return "custom";
   if (sku === "MENSUALIDAD" || name.startsWith("mensualidad:"))
     return "monthly";
   if (sku === "CUSTOM" || productId.startsWith("custom-")) return "custom";
@@ -53,7 +56,14 @@ export function getSaleOrigin(sale = {}, items = sale.items || []) {
     : channel === "paymentLink"
       ? "Enlace de pago"
       : "POS directo";
-  const categoryLabel = saleCategoryLabels[category];
+  const types = [
+    ...new Set(
+      items
+        .map((item) => customChargeFromSku(item.productSku)?.label)
+        .filter(Boolean),
+    ),
+  ];
+  const categoryLabel = [saleCategoryLabels[category], ...types].join(" · ");
   return {
     category,
     categoryLabel,

@@ -1,5 +1,8 @@
 "use client";
 
+import { customChargeGroups, customChargeSku, customChargeTypes, displaySku } from "@/lib/pos/custom-charges";
+import { saleItemCategory } from "@/lib/pos/sale-origin";
+
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Banknote,
@@ -45,7 +48,6 @@ import {
 
 const PRODUCT_PAGE_SIZE = 20;
 const SALE_SUCCESS_RESET_DELAY_MS = 1800;
-const CUSTOM_CHARGE_SKU = "CUSTOM";
 const INSTITUTE_CHARGE_SKU = "MENSUALIDAD";
 const POS_TABS = [
   { id: "products", icon: Package, label: "Productos", short: "Productos", compact: "Prod." },
@@ -165,13 +167,7 @@ function formatSaleTime(value) {
 }
 
 function isMonthlySaleItem(item) {
-  return (
-    item?.productSku === INSTITUTE_CHARGE_SKU ||
-    String(item?.productName || "")
-      .trim()
-      .toLowerCase()
-      .startsWith("mensualidad:")
-  );
+  return saleItemCategory(item) === "monthly";
 }
 
 function getDownloadFilename(disposition = "") {
@@ -299,6 +295,7 @@ export default function DashboardClient({
   const [searchTerm, setSearchTerm] = useState("");
   const [isProductPickerOpen, setIsProductPickerOpen] = useState(false);
   const closeProductPicker = useCallback(() => setIsProductPickerOpen(false), []);
+  const [customChargeType, setCustomChargeType] = useState("");
   const [customChargeName, setCustomChargeName] = useState("");
   const [customChargePrice, setCustomChargePrice] = useState("");
   const [customChargeError, setCustomChargeError] = useState("");
@@ -478,7 +475,7 @@ export default function DashboardClient({
         customerName: item.institutePayment?.studentName || "",
         id: item.id,
         name: item.name,
-        sku: item.sku,
+        sku: displaySku(item.sku),
         quantity: item.quantity,
         unitPrice: item.price,
         subtotal: item.price * item.quantity,
@@ -980,8 +977,13 @@ export default function DashboardClient({
     setSaleError("");
     setLastCompletedSale(null);
 
+    if (!customChargeType) {
+      setCustomChargeError("Selecciona el tipo de cobro.");
+      return;
+    }
+
     if (!name || !Number.isFinite(price) || price <= 0) {
-      setCustomChargeError("Ingresa nombre y precio valido.");
+      setCustomChargeError("Ingresa un nombre y un precio válido.");
       return;
     }
 
@@ -993,13 +995,15 @@ export default function DashboardClient({
           .toString(36)
           .slice(2, 6)}`,
         name,
-        sku: CUSTOM_CHARGE_SKU,
+        sku: customChargeSku(customChargeType),
+        customChargeType,
         price: Math.round(price * 100) / 100,
         quantity: 1,
         stock: Number.POSITIVE_INFINITY,
         isCustom: true,
       },
     ]);
+    setCustomChargeType("");
     setCustomChargeName("");
     setCustomChargePrice("");
   }
@@ -1235,6 +1239,7 @@ export default function DashboardClient({
             category: item.institutePayment ? "monthly" : "product",
             productId: item.id,
             quantity: item.quantity,
+            customChargeType: item.customChargeType,
             isCustom: item.isCustom || false,
             name: item.name,
             unitPrice: item.price,
@@ -1371,6 +1376,7 @@ export default function DashboardClient({
                 : "product",
             productId: item.id,
             quantity: item.quantity,
+            customChargeType: item.customChargeType,
             isCustom: item.isCustom || false,
             name: item.name,
             unitPrice: item.price,
@@ -1611,6 +1617,7 @@ export default function DashboardClient({
             sku: item.sku,
             quantity: item.quantity,
             unitPrice: item.price,
+            customChargeType: item.customChargeType,
             isCustom: item.isCustom,
             category: "product",
           })),
@@ -1820,9 +1827,26 @@ export default function DashboardClient({
           <div className={`flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-card border border-line bg-white ${activePosTab === "products" ? "max-md:contents" : ""}`}>
             {enabledPosTabs.custom && activePosTab === "custom" ? (
               <div className="shrink-0 border-b border-line bg-white px-4 py-3">
-                <div className="grid min-w-0 gap-3 sm:grid-cols-[minmax(0,1fr)_150px] xl:grid-cols-[minmax(0,1fr)_130px_auto] xl:items-end">
+                <div className="grid min-w-0 gap-3 sm:grid-cols-2 sm:items-end 2xl:grid-cols-[175px_minmax(0,1fr)_110px_auto]">
                   <label className="text-xs font-medium text-neutral-600">
-                    Cobro personalizado
+                    Tipo de cobro
+                    <select
+                      required
+                      value={customChargeType}
+                      onChange={(event) => {
+                        setCustomChargeType(event.target.value);
+                        setCustomChargeError("");
+                      }}
+                      className="mt-1 h-11 w-full rounded-md border border-line bg-white px-3 text-sm text-ink outline-none focus:border-ink"
+                    >
+                      <option value="" disabled>Selecciona un tipo</option>
+                      {customChargeTypes.map(({ id, label }) => (
+                        <option key={id} value={id}>{label}</option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="min-w-0 text-xs font-medium text-neutral-600">
+                    Nombre del cobro
                     <input
                       value={customChargeName}
                       onChange={(event) => {
@@ -2154,6 +2178,24 @@ export default function DashboardClient({
                     </div>
                   </div>
 
+                  {dailyCustomIncome > 0 && dailyIncomeTotals.customCharges && (
+                    <details className="mt-3 rounded-md border border-line bg-white px-3 py-2 text-sm">
+                      <summary className="cursor-pointer font-medium">
+                        Cobros personalizados por tipo
+                      </summary>
+                      <dl className="mt-2 space-y-1.5">
+                        {customChargeGroups.map(({ id, label }) =>
+                          dailyIncomeTotals.customCharges[id] > 0 ? (
+                            <div key={id} className="flex justify-between gap-2">
+                              <dt>{label}</dt>
+                              <dd className="font-medium">{money(dailyIncomeTotals.customCharges[id])}</dd>
+                            </div>
+                          ) : null,
+                        )}
+                      </dl>
+                    </details>
+                  )}
+
                   <div className="mt-3 flex items-center justify-between gap-3">
                     <h2 className="text-sm font-semibold text-ink">
                       Detalle de ventas
@@ -2244,7 +2286,7 @@ export default function DashboardClient({
                                     <p className="mt-0.5 text-[11px] text-muted">
                                       {monthlyItem
                                         ? "Mensualidad"
-                                        : item.productSku || "Producto"}{" "}
+                                        : displaySku(item.productSku) || "Producto"}{" "}
                                       {" · "}
                                       {item.quantity} x {money(item.unitPrice)}
                                     </p>
@@ -2395,7 +2437,7 @@ export default function DashboardClient({
                     <p className="mt-1 text-xs text-muted">
                       {item.institutePayment
                         ? item.institutePayment.studentName || "Estudiante"
-                        : item.sku}
+                        : displaySku(item.sku)}
                     </p>
                   </div>
                   <button

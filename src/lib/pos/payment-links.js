@@ -1,3 +1,4 @@
+import { customChargeSku, customChargeFromSku } from "./custom-charges.js";
 import crypto from "node:crypto";
 import { ID, Query } from "node-appwrite";
 import { appwriteConfig } from "../appwrite/config.js";
@@ -293,7 +294,7 @@ async function canonicalizeItems(databases, branchId, rawItems) {
       items.push({
         productId,
         name,
-        sku: "CUSTOM",
+        sku: customChargeSku(rawItem.customChargeType),
         quantity,
         unitPrice,
         subtotal: money(unitPrice * quantity),
@@ -360,6 +361,7 @@ function toSaleItems(items) {
     quantity: item.quantity,
     unitPrice: item.unitPrice,
     isCustom: item.isCustom,
+    customChargeType: customChargeFromSku(item.sku)?.id,
   }));
 }
 

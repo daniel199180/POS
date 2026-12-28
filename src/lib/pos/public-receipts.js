@@ -1,3 +1,4 @@
+import { displaySku } from "./custom-charges.js";
 import crypto from "node:crypto";
 import { AppwriteException, Query } from "node-appwrite";
 import { appwriteConfig } from "../appwrite/config.js";
@@ -139,7 +140,7 @@ export async function getPublicReceipt(token, userAgent = "") {
     paymentLabel: publicPaymentLabel(sale),
     items: itemsResult.documents.map((item) => ({
       name: item.productName || "Producto",
-      sku: item.productSku || "",
+      sku: displaySku(item.productSku) || "",
       quantity: Number(item.quantity) || 0,
       unitPrice: Number(item.unitPrice) || 0,
       subtotal: Number(item.subtotal) || 0,

@@ -1,3 +1,4 @@
+import { displaySku } from "./custom-charges.js";
 import QRCode from "qrcode";
 
 export const RECEIPT_PRINTER_STORAGE_KEY = "pos.receipt-printers.v2";
@@ -297,7 +298,7 @@ function normalizeReceipt(receipt = {}) {
     items: Array.isArray(receipt.items)
       ? receipt.items.map((item) => ({
           name: String(item.productName || item.name || "Producto"),
-          sku: String(item.productSku || item.sku || ""),
+          sku: displaySku(String(item.productSku || item.sku || "")),
           quantity: number(item.quantity),
           unitPrice: number(item.unitPrice ?? item.price),
           subtotal: number(

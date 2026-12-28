@@ -1,5 +1,6 @@
 "use client";
 
+import { customChargeGroups } from "@/lib/pos/custom-charges";
 import { useState } from "react";
 import { RefreshCw } from "lucide-react";
 import { localReportDate, shiftReportDate } from "@/lib/pos/report-dates";
@@ -281,6 +282,23 @@ export default function AnalyticsClient({
               />
             </Panel>
           </div>
+          {summary.categories.custom > 0 && summary.customCharges && (
+            <Panel
+              title="Cobros personalizados por tipo"
+              description="Los porcentajes se calculan sobre el total de cobros personalizados. Las mensualidades del Instituto se contabilizan aparte."
+            >
+              <Distribution
+                entries={customChargeGroups
+                  .filter(({ id }) => summary.customCharges[id] > 0)
+                  .map(({ id, label }) => ({
+                    name: label,
+                    value: summary.customCharges[id],
+                    color: "#0f766e",
+                  }))}
+                total={summary.categories.custom}
+              />
+            </Panel>
+          )}
           <Panel
             title="Origen de los pagos"
             description="Distingue los cobros realizados directamente en caja de los pagados mediante un enlace compartido."

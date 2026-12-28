@@ -1,3 +1,4 @@
+import { customChargeSku } from "./custom-charges.js";
 import crypto from "node:crypto";
 import { Query } from "node-appwrite";
 import { appwriteConfig } from "../appwrite/config.js";
@@ -262,6 +263,7 @@ function sanitizeSaleItems(items) {
     }
 
     if (isCustom) {
+      customChargeSku(item.customChargeType);
       const name = text(item.name).slice(0, 200);
       const unitPrice = roundMoney(item.unitPrice || item.price);
 

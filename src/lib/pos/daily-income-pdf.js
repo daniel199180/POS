@@ -1,3 +1,4 @@
+import { customChargeFromSku } from "./custom-charges.js";
 import { getSaleOrigin, saleItemCategory } from "./sale-origin.js";
 
 const PAGE_WIDTH = 612;
@@ -194,7 +195,8 @@ function saleItemSummary(items) {
       const quantity = formatQuantity(item.quantity);
       const name = cleanText(item.productName || item.productSku || "Producto");
 
-      return `${quantity} x ${name}`;
+      const type = customChargeFromSku(item.productSku);
+      return `${quantity} x ${type ? type.label + " · " : ""}${name}`;
     })
     .join("; ");
 }
