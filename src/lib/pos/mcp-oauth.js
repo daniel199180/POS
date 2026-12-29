@@ -121,13 +121,21 @@ function open(kind, value) {
   return null;
 }
 
+export function canAuthorizeMcp(context) {
+  return Boolean(
+    context?.isAdmin &&
+      (context.isSuperAdmin || context.allowedBranchIds?.length),
+  );
+}
+
 export function consentTicket(params, session, context, version) {
-  if (!session || !context?.isSuperAdmin || !version) return null;
+  if (!session || !canAuthorizeMcp(context) || !version) return null;
   return seal("consent", {
     params,
     id: "oauth_" + randomBytes(15).toString("hex"),
     session: digest(session),
     userId: context.user.id,
+    role: context.profile.role,
     version,
     expires: Date.now() + 600000,
   });
@@ -137,11 +145,12 @@ export function consentRedirect(ticket, decision, session, context, version) {
   const request = open("consent", ticket);
   if (
     !session ||
-    !context?.isSuperAdmin ||
+    !canAuthorizeMcp(context) ||
     !version ||
     !request ||
     request.session !== digest(session) ||
     request.userId !== context.user.id ||
+    request.role !== context.profile.role ||
     request.version !== version
   )
     return null;
@@ -158,6 +167,7 @@ export function consentRedirect(ticket, decision, session, context, version) {
         id: request.id,
         userId: context.user.id,
         profileId: context.profile.id,
+        role: context.profile.role,
         challenge: params.code_challenge,
         scope: params.scope,
         version,
@@ -195,17 +205,18 @@ function parseAccess(value) {
   return match && { id: match[1], hash: digest(match[2]) };
 }
 
-export async function validAccess(value, store) {
+export async function accessContext(value, store) {
   const token = parseAccess(value);
-  if (!token) return false;
+  if (!token) return null;
   const grant = await store.read(token.id);
-  return Boolean(
-    grant &&
-      grant.aud === resource &&
-      grant.accessUntil > Date.now() &&
-      equalSecret(grant.accessHash, token.hash) &&
-      (await store.active(grant)),
-  );
+  if (
+    !grant ||
+    grant.aud !== resource ||
+    !(grant.accessUntil > Date.now()) ||
+    !equalSecret(grant.accessHash, token.hash)
+  )
+    return null;
+  return store.resolveContext(grant);
 }
 
 export async function exchange(params, store) {
@@ -224,7 +235,7 @@ export async function exchange(params, store) {
       params.redirect_uri !== callback ||
       !/^[\w.~\-]{43,128}$/.test(params.code_verifier || "") ||
       !equalSecret(code.challenge, digest(params.code_verifier)) ||
-      !(await store.active(code))
+      !(await store.resolveContext(code))
     )
       return { error: "invalid_grant" };
     const { id, userId, profileId, scope, version } = code;
@@ -232,6 +243,7 @@ export async function exchange(params, store) {
       id,
       userId,
       profileId,
+      role: code.role,
       scope,
       version,
       aud: resource,
@@ -258,7 +270,10 @@ export async function exchange(params, store) {
       !grant.scope.includes("offline_access")
     )
       return { error: "invalid_grant" };
-    if (refresh.sequence !== grant.sequence || !(await store.active(grant))) {
+    if (
+      refresh.sequence !== grant.sequence ||
+      !(await store.resolveContext(grant))
+    ) {
       grant.revoked = true;
       return { error: "invalid_grant" };
     }

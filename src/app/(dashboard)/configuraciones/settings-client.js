@@ -495,9 +495,10 @@ export default function SettingsClient({
                 </p>
                 <h2 className="mt-1 text-lg font-semibold">MCP del POS</h2>
                 <p className="mt-1 max-w-2xl text-sm text-muted">
-                  Comparte reportes de ventas e inventario de todas las sucursales
-                  en modo de solo lectura. Solo los superadministradores pueden
-                  autorizar el acceso.
+                  Los administradores pueden conectar ChatGPT para consultar
+                  ventas e inventario de sus sucursales asignadas. Los
+                  superadministradores pueden consultar todas las sucursales
+                  y gestionar el MCP.
                 </p>
               </div>
             </div>

@@ -1,5 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { mcpReportContext } from "../src/lib/pos/mcp-oauth-store.js";
+import { reportBranchQueries } from "../src/lib/pos/report-data.js";
 import { createHash, randomBytes } from "node:crypto";
 import {
   callback,
@@ -15,7 +17,7 @@ import {
   resourceMetadata,
   revoke,
   serverMetadata,
-  validAccess,
+  accessContext,
 } from "../src/lib/pos/mcp-oauth.js";
 
 process.env.PAYMENT_CREDENTIALS_SECRET = randomBytes(32).toString("hex");
@@ -30,14 +32,41 @@ const params = {
   code_challenge_method: "S256",
   code_challenge: createHash("sha256").update(verifier).digest("base64url"),
 };
-const admin = { isSuperAdmin: true, user: { id: "u" }, profile: { id: "p" } };
-function fixture(scope = params.scope) {
+const superAdmin = {
+  isAdmin: true,
+  isSuperAdmin: true,
+  user: { id: "u" },
+  profile: { id: "p", role: "super_admin" },
+};
+const admin = {
+  ...superAdmin,
+  isSuperAdmin: false,
+  profile: { id: "p", role: "admin" },
+  allowedBranchIds: ["A", "B"],
+};
+const cashier = {
+  ...admin,
+  isAdmin: false,
+  profile: { id: "p", role: "cashier" },
+};
+const user = { $id: "u", status: true };
+const profile = {
+  $id: "p",
+  userId: "u",
+  role: "admin",
+  isActive: true,
+  allowedBranchIds: ["A", "B"],
+};
+function fixture(scope = params.scope, context = superAdmin) {
   const rows = new Map();
   const store = {
-    active: async (grant) =>
-      grant.version === "active" &&
-      grant.userId === "u" &&
-      grant.profileId === "p",
+    resolveContext: async (grant) =>
+      grant.version === "active"
+        ? mcpReportContext(grant, user, {
+            ...profile,
+            role: context.profile.role,
+          })
+        : null,
     read: async (id) => (rows.get(id)?.revoked ? null : rows.get(id)),
     create: async (grant) => {
       if (rows.has(grant.id)) return false;
@@ -49,10 +78,10 @@ function fixture(scope = params.scope) {
   const ticket = consentTicket(
     { ...params, scope },
     "session",
-    admin,
+    context,
     "active",
   );
-  const url = consentRedirect(ticket, "allow", "session", admin, "active");
+  const url = consentRedirect(ticket, "allow", "session", context, "active");
   const request = {
     grant_type: "authorization_code",
     client_id: clientId,
@@ -62,6 +91,9 @@ function fixture(scope = params.scope) {
     code_verifier: verifier,
   };
   return { store, ticket, url, request };
+}
+async function validAccess(token, store) {
+  return Boolean(await accessContext(token, store));
 }
 const refresh = (token) => ({
   grant_type: "refresh_token",
@@ -104,20 +136,27 @@ test("reject untrusted clients, callbacks, scopes, duplicate resources and PKCE 
 });
 test("explicit authorization requires the same active superadmin session and settings", () => {
   const { ticket, url } = fixture();
-  const cashier = { ...admin, isSuperAdmin: false };
+
   assert.equal(consentTicket(params, "session", cashier, "active"), null);
   assert.equal(consentTicket(params, "session", admin, ""), null);
   for (const [session, user, version] of [
-    ["other", admin, "active"],
+    ["other", superAdmin, "active"],
+    ["session", admin, "active"],
     ["session", cashier, "active"],
-    ["session", admin, "changed"],
+    ["session", superAdmin, "changed"],
   ]) {
     assert.equal(
       consentRedirect(ticket, "allow", session, user, version),
       null,
     );
   }
-  const denied = consentRedirect(ticket, "deny", "session", admin, "active");
+  const denied = consentRedirect(
+    ticket,
+    "deny",
+    "session",
+    superAdmin,
+    "active",
+  );
   assert.equal(denied.searchParams.get("error"), "access_denied");
   assert.equal(denied.searchParams.has("code"), false);
   for (const response of [url, denied]) {
@@ -141,7 +180,7 @@ test("code is single-use and bound to PKCE, client, callback and audience", asyn
   assert.equal(tokens.refresh_token, undefined);
   assert.equal(await validAccess(tokens.access_token, store), true);
   assert.equal((await exchange(request, store)).error, "invalid_grant");
-  store.active = async () => false;
+  store.resolveContext = async () => null;
   assert.equal(await validAccess(tokens.access_token, store), false);
 });
 test("access expires and replaying a rotated refresh token revokes the family", async (t) => {
@@ -179,7 +218,7 @@ test("expired tickets, codes and grants cannot be exchanged", async (t) => {
   const tokens = await exchange(other.request, other.store);
   t.mock.timers.tick(31 * 86400000);
   assert.equal(
-    consentRedirect(ticket, "allow", "session", admin, "active"),
+    consentRedirect(ticket, "allow", "session", superAdmin, "active"),
     null,
   );
   assert.ok((await exchange(request, store)).error);
@@ -196,4 +235,85 @@ test("reject duplicate form fields and oversized payloads", async () => {
     );
     assert.equal(response.status, 400);
   }
+});
+
+test("administrator OAuth scopes both initial and refreshed access to current branches", async () => {
+  const { store, request } = fixture(params.scope, admin);
+  const tokens = await exchange(request, store);
+  const context = await accessContext(tokens.access_token, store);
+  assert.equal(context.isSuperAdmin, false);
+  assert.deepEqual(context.reportBranchIds, ["A", "B"]);
+  assert.deepEqual(JSON.parse(reportBranchQueries(context)[0]).values, [
+    "A",
+    "B",
+  ]);
+  assert.deepEqual(JSON.parse(reportBranchQueries(context, "B")[0]).values, [
+    "B",
+  ]);
+  assert.equal(
+    JSON.parse(reportBranchQueries(context, null, "$id")[0]).attribute,
+    "$id",
+  );
+  assert.throws(() => reportBranchQueries(context, "C"), { status: 403 });
+  store.resolveContext = async (grant) =>
+    mcpReportContext(grant, user, { ...profile, allowedBranchIds: ["A"] });
+  assert.deepEqual(
+    (await accessContext(tokens.access_token, store)).reportBranchIds,
+    ["A"],
+  );
+  const next = await exchange(refresh(tokens.refresh_token), store);
+  assert.deepEqual(
+    (await accessContext(next.access_token, store)).reportBranchIds,
+    ["A"],
+  );
+  store.resolveContext = async (grant) =>
+    mcpReportContext(grant, user, { ...profile, role: "cashier" });
+  assert.equal(await accessContext(next.access_token, store), null);
+  assert.equal(
+    (await exchange(refresh(next.refresh_token), store)).error,
+    "invalid_grant",
+  );
+});
+
+test("only active administrators with an assignment and active superadmins can connect", () => {
+  const grant = { userId: "u", profileId: "p", role: "admin" };
+  assert.equal(
+    consentTicket(
+      params,
+      "session",
+      { ...admin, allowedBranchIds: [] },
+      "active",
+    ),
+    null,
+  );
+  for (const patch of [
+    { role: "cashier" },
+    { role: "super_admin" },
+    { isActive: false },
+    { allowedBranchIds: [] },
+    { userId: "other" },
+    { $id: "other" },
+  ]) {
+    assert.equal(mcpReportContext(grant, user, { ...profile, ...patch }), null);
+  }
+  assert.equal(
+    mcpReportContext(grant, { ...user, status: false }, profile),
+    null,
+  );
+  assert.deepEqual(
+    mcpReportContext(grant, user, {
+      ...profile,
+      allowedBranchIds: [],
+      branchId: "Z",
+    }).reportBranchIds,
+    ["Z"],
+  );
+  const oldGrant = { userId: "u", profileId: "p" };
+  assert.equal(mcpReportContext(oldGrant, user, profile), null);
+  const global = mcpReportContext(oldGrant, user, {
+    ...profile,
+    role: "super_admin",
+  });
+  assert.equal(global.isSuperAdmin, true);
+  assert.deepEqual(reportBranchQueries(global), []);
 });

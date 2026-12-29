@@ -1,7 +1,11 @@
 import { Query } from "node-appwrite";
 import { appwriteConfig } from "../appwrite/config.js";
 import { createAdminClient } from "../appwrite/admin.js";
-import { assertReportAdmin, readReportDocuments } from "./report-data.js";
+import {
+  assertReportAdmin,
+  readReportDocuments,
+  reportBranchQueries,
+} from "./report-data.js";
 import { parseReportRange, reportInputError } from "./report-dates.js";
 import { getTimeZoneSettings } from "./settings.js";
 import {
@@ -30,11 +34,15 @@ function selectedBranches(branches, branchId) {
   return [branch];
 }
 
-async function readBranches(databases) {
+async function readBranches(databases, context) {
   const documents = await readReportDocuments(
     databases,
     appwriteConfig.collections.branches,
-    [Query.orderAsc("$id"), Query.select(["$id", "name"])],
+    [
+      ...reportBranchQueries(context, null, "$id"),
+      Query.orderAsc("$id"),
+      Query.select(["$id", "name"]),
+    ],
   );
   return documents.map((branch) => ({ id: branch.$id, name: branch.name }));
 }
@@ -42,7 +50,10 @@ async function readBranches(databases) {
 async function inventorySnapshot(context, branchId = "") {
   assertReportAdmin(context);
   const { databases } = createAdminClient(context.userAgent);
-  const branches = selectedBranches(await readBranches(databases), branchId);
+  const branches = selectedBranches(
+    await readBranches(databases, context),
+    branchId,
+  );
   const [products, stocks] = await Promise.all([
     readReportDocuments(databases, appwriteConfig.collections.products, [
       Query.equal("isActive", true),
@@ -60,7 +71,7 @@ async function inventorySnapshot(context, branchId = "") {
       ]),
     ]),
     readReportDocuments(databases, appwriteConfig.collections.stock, [
-      ...(branchId ? [Query.equal("branchId", branchId)] : []),
+      ...reportBranchQueries(context, branchId),
       Query.orderAsc("$id"),
       Query.select([
         "$id",
@@ -121,13 +132,13 @@ export async function getAgentInventoryMovementsReport(context, filters = {}) {
   const range = parseReportRange(filters, timeZone);
   const { databases } = createAdminClient(context.userAgent);
   const branches = selectedBranches(
-    await readBranches(databases),
+    await readBranches(databases, context),
     filters.branchId || "",
   );
   const queries = [
     Query.greaterThanEqual("$createdAt", range.from),
     Query.lessThanEqual("$createdAt", range.to),
-    ...(filters.branchId ? [Query.equal("branchId", filters.branchId)] : []),
+    ...reportBranchQueries(context, filters.branchId),
     ...(filters.productId ? [Query.equal("productId", filters.productId)] : []),
     Query.orderDesc("$createdAt"),
     Query.select([

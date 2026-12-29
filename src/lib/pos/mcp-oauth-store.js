@@ -1,6 +1,7 @@
 import { createAdminClient } from "../appwrite/admin.js";
 import { appwriteConfig } from "../appwrite/config.js";
 import { withTransactionRetry } from "../appwrite/transaction.js";
+import { isAdministratorRole, USER_ROLES } from "./auth-core.js";
 import { getMcpVersion } from "./mcp-settings.js";
 import { decryptCredentials, encryptCredentials } from "./payments.js";
 
@@ -36,11 +37,45 @@ async function read(databases, id) {
   }
 }
 
+// This context is only passed to the four read-only MCP reports. Recheck the
+// profile on every request, including refresh. Older grants were super-admin only.
+export function mcpReportContext(grant, user, profile) {
+  if (
+    user.status !== true ||
+    user.$id !== grant.userId ||
+    profile.$id !== grant.profileId ||
+    profile.userId !== user.$id ||
+    profile.isActive !== true ||
+    !isAdministratorRole(profile.role) ||
+    profile.role !== (grant.role ?? USER_ROLES.SUPER_ADMIN)
+  )
+    return null;
+  const isSuperAdmin = profile.role === USER_ROLES.SUPER_ADMIN;
+  const ids =
+    Array.isArray(profile.allowedBranchIds) && profile.allowedBranchIds.length
+      ? profile.allowedBranchIds
+      : [profile.branchId];
+  const allowedBranchIds = ids.filter(
+    (id) => typeof id === "string" && id.trim(),
+  );
+  if (!isSuperAdmin && !allowedBranchIds.length) return null;
+  return {
+    user: { id: user.$id },
+    profile: { role: profile.role },
+    userAgent: "agent-report-mcp",
+    isAdmin: true,
+    isSuperAdmin,
+    canViewAnalytics: true,
+    allowedBranchIds,
+    reportBranchIds: isSuperAdmin ? null : allowedBranchIds,
+  };
+}
+
 export const oauthStore = {
   read: (id) => read(createAdminClient().databases, id),
-  async active(grant) {
+  async resolveContext(grant) {
     if (!grant.version || grant.version !== (await getMcpVersion()))
-      return false;
+      return null;
     const { users, databases } = createAdminClient();
     try {
       const [user, profile] = await Promise.all([
@@ -51,14 +86,9 @@ export const oauthStore = {
           documentId: grant.profileId,
         }),
       ]);
-      return (
-        user.status === true &&
-        profile.userId === user.$id &&
-        profile.role === "super_admin" &&
-        profile.isActive === true
-      );
+      return mcpReportContext(grant, user, profile);
     } catch (error) {
-      if (error.code === 404) return false;
+      if (error.code === 404) return null;
       throw error;
     }
   },

@@ -1,7 +1,11 @@
 import { Query } from "node-appwrite";
 import { appwriteConfig } from "../appwrite/config.js";
 import { createAdminClient } from "../appwrite/admin.js";
-import { getAdminReportOptions, readReportDocuments } from "./report-data.js";
+import {
+  getAdminReportOptions,
+  readReportDocuments,
+  reportBranchQueries,
+} from "./report-data.js";
 import { assertCanViewAnalytics } from "./auth-core.js";
 import { parseReportRange } from "./report-dates.js";
 import { buildSalesAnalytics } from "./analytics-core.js";
@@ -14,7 +18,7 @@ export async function getSalesAnalytics(context, filters = {}) {
   const { databases } = createAdminClient(context.userAgent);
   const { collections } = appwriteConfig;
   const common = [Query.orderAsc("$id")];
-  if (filters.branchId) common.push(Query.equal("branchId", filters.branchId));
+  common.push(...reportBranchQueries(context, filters.branchId));
   if (filters.cashierId)
     common.push(Query.equal("cashierId", filters.cashierId));
   const [sales, previousSales, options] = await Promise.all([

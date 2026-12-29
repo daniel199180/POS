@@ -10,6 +10,16 @@ export function assertReportAdmin(context) {
     );
 }
 
+// Apply the server-side scope before aggregation, including when no branch was requested.
+export function reportBranchQueries(context, branchId, attribute = "branchId") {
+  const ids = context.reportBranchIds;
+  if (ids != null && (!ids.length || (branchId && !ids.includes(branchId)))) {
+    throw new ForbiddenError("Sucursal no autorizada.");
+  }
+  const selected = branchId || ids;
+  return selected ? [Query.equal(attribute, selected)] : [];
+}
+
 // No silent summary truncation. Query every page or ask for a smaller period.
 export async function readReportDocuments(
   databases,
@@ -51,6 +61,7 @@ export async function getAdminReportOptions(context) {
   const { collections } = appwriteConfig;
   const [branches, users] = await Promise.all([
     readReportDocuments(databases, collections.branches, [
+      ...reportBranchQueries(context, null, "$id"),
       Query.orderAsc("$id"),
       Query.select(["$id", "name", "isActive"]),
     ]),

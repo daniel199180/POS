@@ -1,4 +1,4 @@
-import { challenge, equalSecret, validAccess } from "@/lib/pos/mcp-oauth";
+import { challenge, equalSecret, accessContext } from "@/lib/pos/mcp-oauth";
 import { oauthStore } from "@/lib/pos/mcp-oauth-store";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
@@ -13,22 +13,19 @@ import { getMcpAccessToken } from "@/lib/pos/mcp-settings";
 
 export const runtime = "nodejs";
 
-async function authorized(request) {
+async function authenticate(request) {
   const header = request.headers.get("authorization") || "";
   const received = header.replace(/^Bearer\s+/i, "");
-  if (!received) return false;
-  if (
-    /^Bearer\s+pos_at\./i.test(header) &&
-    (await validAccess(received, oauthStore))
-  )
-    return true;
-  return equalSecret(
-    received,
-    await getMcpAccessToken(request.headers.get("user-agent") || ""),
+  if (!received) return null;
+  if (/^Bearer\s+pos_at\./i.test(header)) {
+    const context = await accessContext(received, oauthStore);
+    if (context) return context;
+  }
+  const manual = await getMcpAccessToken(
+    request.headers.get("user-agent") || "",
   );
-}
-
-function agentContext() {
+  if (!equalSecret(received, manual)) return null;
+  // The existing global integration token keeps its original report access.
   return {
     user: { id: "agent-report", name: "Agent report", email: "" },
     profile: { role: "super_admin", name: "Agent report" },
@@ -40,7 +37,7 @@ function agentContext() {
   };
 }
 
-function createServer() {
+function createServer(context) {
   const server = new McpServer({
     name: "pos-income-agent",
     version: "1.0.0",
@@ -67,7 +64,7 @@ function createServer() {
       },
     },
     async ({ date }) => {
-      const report = await getAgentDailyReport(agentContext(), { date });
+      const report = await getAgentDailyReport(context, { date });
       return {
         content: [{ type: "text", text: JSON.stringify(report) }],
         structuredContent: report,
@@ -79,7 +76,9 @@ function createServer() {
     .string()
     .min(1)
     .optional()
-    .describe("ID de sucursal. Si se omite, incluye todas.");
+    .describe(
+      "ID de sucursal. Si se omite, incluye todas las sucursales autorizadas.",
+    );
   const page = z
     .number()
     .int()
@@ -128,8 +127,7 @@ function createServer() {
         pageSize,
       },
     },
-    async (filters) =>
-      result(await getAgentInventoryStock(agentContext(), filters)),
+    async (filters) => result(await getAgentInventoryStock(context, filters)),
   );
 
   server.registerTool(
@@ -144,8 +142,7 @@ function createServer() {
       },
       inputSchema: { branchId },
     },
-    async (filters) =>
-      result(await getAgentInventoryReport(agentContext(), filters)),
+    async (filters) => result(await getAgentInventoryReport(context, filters)),
   );
 
   server.registerTool(
@@ -170,18 +167,17 @@ function createServer() {
       },
     },
     async (filters) =>
-      result(await getAgentInventoryMovementsReport(agentContext(), filters)),
+      result(await getAgentInventoryMovementsReport(context, filters)),
   );
 
   return server;
 }
 
 export async function POST(request) {
-  if (!(await authorized(request))) {
-    return challenge();
-  }
+  const context = await authenticate(request);
+  if (!context) return challenge();
 
-  const server = createServer();
+  const server = createServer(context);
   const transport = new WebStandardStreamableHTTPServerTransport({
     sessionIdGenerator: undefined,
     enableJsonResponse: true,
@@ -192,7 +188,7 @@ export async function POST(request) {
 }
 
 export async function GET(request) {
-  if (!(await authorized(request))) return challenge();
+  if (!(await authenticate(request))) return challenge();
   return Response.json(
     { message: "Usa POST para el endpoint MCP." },
     { status: 405 },
@@ -200,7 +196,7 @@ export async function GET(request) {
 }
 
 export async function DELETE(request) {
-  if (!(await authorized(request))) return challenge();
+  if (!(await authenticate(request))) return challenge();
   return Response.json(
     { message: "Sesiones stateless; no hay nada que cerrar." },
     { status: 405 },

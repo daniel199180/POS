@@ -2,7 +2,12 @@ import { cookies } from "next/headers";
 import { SESSION_COOKIE } from "@/lib/appwrite/server";
 import { getCurrentUserContext } from "@/lib/pos/auth";
 import { getMcpVersion } from "@/lib/pos/mcp-settings";
-import { consentRedirect, issuer, oauthPost } from "@/lib/pos/mcp-oauth";
+import {
+  canAuthorizeMcp,
+  consentRedirect,
+  issuer,
+  oauthPost,
+} from "@/lib/pos/mcp-oauth";
 
 export function POST(request) {
   if (request.headers.get("origin") !== issuer)
@@ -12,7 +17,7 @@ export function POST(request) {
     const context = await getCurrentUserContext({
       redirectToLogin: false,
     }).catch(() => null);
-    if (!context?.isSuperAdmin)
+    if (!canAuthorizeMcp(context))
       return new Response("Acceso denegado.", { status: 403 });
     const target = consentRedirect(
       ticket,

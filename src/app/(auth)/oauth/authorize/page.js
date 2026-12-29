@@ -3,6 +3,7 @@ import { SESSION_COOKIE } from "@/lib/appwrite/server";
 import { getCurrentUserContext, UnauthorizedError } from "@/lib/pos/auth";
 import { getMcpVersion } from "@/lib/pos/mcp-settings";
 import {
+  canAuthorizeMcp,
   consentTicket,
   parseAuthorization,
   verifyClientMetadata,
@@ -52,11 +53,11 @@ export default async function Authorize({ searchParams }) {
       return <LoginCard {...await getLoginBrand()} oauth />;
     if (error.status !== 403) throw error;
   }
-  if (!context?.isSuperAdmin)
+  if (!canAuthorizeMcp(context))
     return (
       <Panel>
-        Solo un superadministrador activo puede autorizar el acceso a todas las
-        sucursales.
+        Necesitas una cuenta activa de administrador con sucursales asignadas o
+        de superadministrador.
       </Panel>
     );
   const ticket = consentTicket(
@@ -68,7 +69,8 @@ export default async function Authorize({ searchParams }) {
   if (!ticket)
     return (
       <Panel>
-        Activa el MCP del POS en Configuraciones antes de conectar ChatGPT.
+        Pide a un superadministrador que active el MCP del POS en
+        Configuraciones antes de conectar ChatGPT.
       </Panel>
     );
   return (
@@ -77,7 +79,12 @@ export default async function Authorize({ searchParams }) {
         Cuenta del POS · {context.user.email}
       </p>
       <div className="border-line bg-canvas rounded-lg border p-4 text-sm">
-        <h2 className="font-semibold">Solo lectura · Todas las sucursales</h2>
+        <h2 className="font-semibold">
+          Solo lectura ·{" "}
+          {context.isSuperAdmin
+            ? "Todas las sucursales"
+            : "Tus sucursales asignadas"}
+        </h2>
         <ul className="mt-2 list-disc space-y-1 pl-4">
           <li>Ventas e ingresos diarios por forma de pago.</li>
           <li>Inventario, costos, precios y movimientos de productos.</li>
@@ -91,8 +98,8 @@ export default async function Authorize({ searchParams }) {
         . No podrá modificar ventas ni existencias.
       </p>
       <p className="text-muted text-sm">
-        Si no iniciaste esta conexión, cancela. Puedes revocar el acceso
-        desactivando el MCP en Configuraciones.
+        Si no iniciaste esta conexión, cancela. Puedes desconectar el POS desde
+        ChatGPT.
       </p>
       <form
         method="post"
