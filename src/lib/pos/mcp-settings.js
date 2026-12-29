@@ -152,9 +152,7 @@ export async function updateMcpSettings(context, input = {}) {
   };
 }
 
-export async function getMcpAccessToken(userAgent = "") {
-  const document = await getStoredSettings(userAgent);
-
+function accessToken(document) {
   if (document?.isEnabled === false) {
     return "";
   }
@@ -164,4 +162,19 @@ export async function getMcpAccessToken(userAgent = "") {
   }
 
   return getEnvironmentToken();
+}
+
+export async function getMcpAccessToken(userAgent = "") {
+  return accessToken(await getStoredSettings(userAgent));
+}
+
+export async function getMcpVersion() {
+  const document = await getStoredSettings();
+  const token = accessToken(document);
+  return token
+    ? crypto
+        .createHash("sha256")
+        .update(JSON.stringify([document?.$updatedAt, token]))
+        .digest("base64url")
+    : "";
 }

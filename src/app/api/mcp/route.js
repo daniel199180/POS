@@ -1,4 +1,5 @@
-import { timingSafeEqual } from "node:crypto";
+import { challenge, equalSecret, validAccess } from "@/lib/pos/mcp-oauth";
+import { oauthStore } from "@/lib/pos/mcp-oauth-store";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import { z } from "zod/v4";
@@ -13,15 +14,18 @@ import { getMcpAccessToken } from "@/lib/pos/mcp-settings";
 export const runtime = "nodejs";
 
 async function authorized(request) {
-  const expected = await getMcpAccessToken(
-    request.headers.get("user-agent") || "",
+  const header = request.headers.get("authorization") || "";
+  const received = header.replace(/^Bearer\s+/i, "");
+  if (!received) return false;
+  if (
+    /^Bearer\s+pos_at\./i.test(header) &&
+    (await validAccess(received, oauthStore))
+  )
+    return true;
+  return equalSecret(
+    received,
+    await getMcpAccessToken(request.headers.get("user-agent") || ""),
   );
-  const received =
-    request.headers.get("authorization")?.replace(/^Bearer\s+/i, "") || "";
-  if (!expected || !received) return false;
-  const left = Buffer.from(expected);
-  const right = Buffer.from(received);
-  return left.length === right.length && timingSafeEqual(left, right);
 }
 
 function agentContext() {
@@ -47,6 +51,11 @@ function createServer() {
     {
       description:
         "Devuelve el reporte diario por sucursal en bolivianos, separado por efectivo, QR, tarjeta, productos/materiales y mensualidades, además de alertas de stock bajo.",
+      annotations: {
+        readOnlyHint: true,
+        destructiveHint: false,
+        openWorldHint: false,
+      },
       inputSchema: {
         date: z
           .string()
@@ -99,6 +108,11 @@ function createServer() {
     {
       description:
         "Consulta existencias actuales de productos activos por sucursal, con SKU, cantidad, mínimos y estado. Permite buscar y paginar.",
+      annotations: {
+        readOnlyHint: true,
+        destructiveHint: false,
+        openWorldHint: false,
+      },
       inputSchema: {
         branchId,
         search: z
@@ -123,6 +137,11 @@ function createServer() {
     {
       description:
         "Resume el inventario actual por sucursal: productos disponibles, stock bajo y agotados, valor conocido al costo y hasta 100 alertas. Para todas las alertas usa inventory_stock con status y páginas.",
+      annotations: {
+        readOnlyHint: true,
+        destructiveHint: false,
+        openWorldHint: false,
+      },
       inputSchema: { branchId },
     },
     async (filters) =>
@@ -134,6 +153,11 @@ function createServer() {
     {
       description:
         "Reporta entradas, salidas, ajustes y transferencias de inventario por período y sucursal. Devuelve totales completos y movimientos paginados.",
+      annotations: {
+        readOnlyHint: true,
+        destructiveHint: false,
+        openWorldHint: false,
+      },
       inputSchema: {
         dateFrom: date.describe(
           "Inicio del período. Por defecto, hace 29 días.",
@@ -154,7 +178,7 @@ function createServer() {
 
 export async function POST(request) {
   if (!(await authorized(request))) {
-    return Response.json({ message: "No autorizado." }, { status: 401 });
+    return challenge();
   }
 
   const server = createServer();
@@ -167,14 +191,16 @@ export async function POST(request) {
   return transport.handleRequest(request);
 }
 
-export async function GET() {
+export async function GET(request) {
+  if (!(await authorized(request))) return challenge();
   return Response.json(
     { message: "Usa POST para el endpoint MCP." },
     { status: 405 },
   );
 }
 
-export async function DELETE() {
+export async function DELETE(request) {
+  if (!(await authorized(request))) return challenge();
   return Response.json(
     { message: "Sesiones stateless; no hay nada que cerrar." },
     { status: 405 },

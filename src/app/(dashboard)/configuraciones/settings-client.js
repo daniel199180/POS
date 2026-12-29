@@ -495,8 +495,9 @@ export default function SettingsClient({
                 </p>
                 <h2 className="mt-1 text-lg font-semibold">MCP del POS</h2>
                 <p className="mt-1 max-w-2xl text-sm text-muted">
-                  Permite a un agente consultar reportes diarios en modo solo
-                  lectura. Solo los superadministradores pueden gestionarlo.
+                  Comparte reportes de ventas e inventario de todas las sucursales
+                  en modo de solo lectura. Solo los superadministradores pueden
+                  autorizar el acceso.
                 </p>
               </div>
             </div>
@@ -519,6 +520,11 @@ export default function SettingsClient({
               </p>
               <p className="mt-1 font-mono text-sm break-all text-ink">
                 {mcpEndpoint}
+              </p>
+              <p className="mt-2 text-sm text-muted">
+                En ChatGPT elige OAuth y usa la detección automática. No pegues
+                el token manual. Al desactivar el MCP o rotar el token tendrás
+                que volver a autorizar la conexión.
               </p>
               <p className="mt-2 text-xs text-muted">
                 Fuente actual: {mcpSettings.source}. Token:{" "}

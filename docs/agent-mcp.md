@@ -1,6 +1,20 @@
 # Reporte diario para agentes
 
-La aplicación expone un MCP de solo lectura en `/api/mcp` y una ruta JSON equivalente en `/api/agent/daily-report`. Ambas requieren el encabezado:
+La aplicación expone un MCP de solo lectura en `/api/mcp` y una ruta JSON equivalente en `/api/agent/daily-report`. Ambas requieren autenticación.
+
+## Conectar ChatGPT con OAuth
+
+1. En el POS, verifica que el MCP esté activo en Configuraciones.
+2. En ChatGPT, usa `https://pos.vcfashionschool.edu.bo/api/mcp` y selecciona OAuth. Conserva la detección automática. Si te pregunta por el método de cliente, elige CIMD.
+3. Inicia sesión en el POS como superadministrador y revisa el acceso de lectura a todas las sucursales antes de autorizar.
+
+El servidor publica metadatos en `/.well-known/oauth-protected-resource/api/mcp` y `/.well-known/oauth-authorization-server`. Admite exclusivamente el [cliente público de ChatGPT](https://chatgpt.com/oauth/client.json) con su retorno estable, identificación del emisor, código de un solo uso y PKCE S256. El permiso `pos.read` solo sirve en el MCP. Las credenciales duran 15 minutos. Si ChatGPT solicita también `offline_access`, pueden renovarse hasta 30 días desde la autorización.
+
+Cada autorización canjeada ocupa un documento privado `oauth_*` en `mcp_settings`, separado de `global`. La rotación del token manual o la desactivación del MCP invalidan las autorizaciones anteriores. El endpoint de revocación permite invalidar una conexión individual. Se verifican la cuenta y el perfil en cada consulta.
+
+## Integraciones con token manual
+
+Tanto el MCP como la ruta JSON conservan el encabezado siguiente.
 
 ```text
 Authorization: Bearer <AGENT_REPORT_TOKEN>

@@ -1,0 +1,325 @@
+import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
+import { z } from "zod/v4";
+import { decryptCredentials, encryptCredentials } from "./payments.js";
+import { assertRateLimit, requestFingerprint } from "../security/rate-limit.js";
+
+// Single issuer, resource and public client. Never trust Host or a user-supplied metadata URL.
+export const issuer = "https://pos.vcfashionschool.edu.bo";
+export const resource = issuer + "/api/mcp";
+export const clientId = "https://chatgpt.com/oauth/client.json";
+export const callback = "https://chatgpt.com/connector_platform_oauth_redirect";
+const scope = "pos.read";
+const accessLifetime = 900;
+const metadataUrl = issuer + "/.well-known/oauth-protected-resource/api/mcp";
+export const resourceMetadata = {
+  resource,
+  authorization_servers: [issuer],
+  scopes_supported: [scope],
+  bearer_methods_supported: ["header"],
+};
+export const serverMetadata = {
+  issuer,
+  authorization_endpoint: issuer + "/oauth/authorize",
+  token_endpoint: issuer + "/api/oauth/token",
+  revocation_endpoint: issuer + "/api/oauth/revoke",
+  response_types_supported: ["code"],
+  grant_types_supported: ["authorization_code", "refresh_token"],
+  code_challenge_methods_supported: ["S256"],
+  scopes_supported: [scope, "offline_access"],
+  token_endpoint_auth_methods_supported: ["none"],
+  revocation_endpoint_auth_methods_supported: ["none"],
+  client_id_metadata_document_supported: true,
+  authorization_response_iss_parameter_supported: true,
+};
+
+export function challenge() {
+  return Response.json(
+    { message: "No autorizado." },
+    {
+      status: 401,
+      headers: {
+        "WWW-Authenticate":
+          'Bearer resource_metadata="' +
+          metadataUrl +
+          '", scope="' +
+          scope +
+          '"',
+        "Cache-Control": "no-store",
+      },
+    },
+  );
+}
+
+export async function verifyClientMetadata() {
+  const response = await fetch(clientId, {
+    redirect: "error",
+    signal: AbortSignal.timeout(5000),
+    next: { revalidate: 3600 },
+  });
+  if (!response.ok) return false;
+  const data = await response.json();
+  const methods = data.token_endpoint_auth_methods_supported ?? [
+    data.token_endpoint_auth_method,
+  ];
+  return (
+    data.client_id === clientId &&
+    Array.isArray(data.redirect_uris) &&
+    data.redirect_uris.includes(callback) &&
+    Array.isArray(methods) &&
+    methods.includes("none")
+  );
+}
+
+const scopes = z.enum([
+  scope,
+  scope + " offline_access",
+  "offline_access " + scope,
+]);
+const authorization = z.object({
+  client_id: z.literal(clientId),
+  redirect_uri: z.literal(callback),
+  response_type: z.literal("code"),
+  code_challenge_method: z.literal("S256"),
+  code_challenge: z.string().regex(/^[\w-]{43}$/),
+  state: z.string().min(1).max(2048),
+  resource: z.literal(resource),
+  scope: scopes.default(scope),
+});
+export function parseAuthorization(params) {
+  const parsed = authorization.safeParse(params);
+  return parsed.success ? parsed.data : null;
+}
+
+const digest = (value) =>
+  createHash("sha256").update(value).digest("base64url");
+export function equalSecret(a, b) {
+  if (!a || !b) return false;
+  const left = Buffer.from(a),
+    right = Buffer.from(b);
+  return left.length === right.length && timingSafeEqual(left, right);
+}
+
+function seal(kind, properties) {
+  const value = encryptCredentials({ kind, aud: resource, ...properties });
+  return Buffer.from(value).toString("base64url");
+}
+function open(kind, value) {
+  try {
+    if (!value || value.length > 8192 || !/^[\w-]+$/.test(value)) return null;
+    const decoded = decryptCredentials(
+      Buffer.from(value, "base64url").toString(),
+    );
+    if (
+      decoded?.kind === kind &&
+      decoded.aud === resource &&
+      decoded.expires > Date.now()
+    )
+      return decoded;
+  } catch {
+    /* Malformed or unauthenticated ciphertext. */
+  }
+  return null;
+}
+
+export function consentTicket(params, session, context, version) {
+  if (!session || !context?.isSuperAdmin || !version) return null;
+  return seal("consent", {
+    params,
+    id: "oauth_" + randomBytes(15).toString("hex"),
+    session: digest(session),
+    userId: context.user.id,
+    version,
+    expires: Date.now() + 600000,
+  });
+}
+
+export function consentRedirect(ticket, decision, session, context, version) {
+  const request = open("consent", ticket);
+  if (
+    !session ||
+    !context?.isSuperAdmin ||
+    !version ||
+    !request ||
+    request.session !== digest(session) ||
+    request.userId !== context.user.id ||
+    request.version !== version
+  )
+    return null;
+  const params = parseAuthorization(request.params);
+  if (!params || !["allow", "deny"].includes(decision)) return null;
+  const url = new URL(callback);
+  url.searchParams.set("state", params.state);
+  url.searchParams.set("iss", issuer);
+  if (decision === "deny") url.searchParams.set("error", "access_denied");
+  else
+    url.searchParams.set(
+      "code",
+      seal("code", {
+        id: request.id,
+        userId: context.user.id,
+        profileId: context.profile.id,
+        challenge: params.code_challenge,
+        scope: params.scope,
+        version,
+        expires: Date.now() + 90000,
+      }),
+    );
+  return url;
+}
+
+function issue(grant) {
+  const secret = randomBytes(32).toString("base64url");
+  grant.accessHash = digest(secret);
+  grant.accessUntil = Math.min(
+    grant.expires,
+    Date.now() + accessLifetime * 1000,
+  );
+  const result = {
+    access_token: "pos_at." + grant.id + "." + secret,
+    token_type: "Bearer",
+    expires_in: Math.floor((grant.accessUntil - Date.now()) / 1000),
+    scope: grant.scope,
+  };
+  if (grant.scope.includes("offline_access")) {
+    result.refresh_token = seal("refresh", {
+      id: grant.id,
+      sequence: grant.sequence,
+      expires: grant.expires,
+    });
+  }
+  return result;
+}
+
+function parseAccess(value) {
+  const match = /^pos_at\.(oauth_[a-f0-9]{30})\.([\w-]{43})$/.exec(value);
+  return match && { id: match[1], hash: digest(match[2]) };
+}
+
+export async function validAccess(value, store) {
+  const token = parseAccess(value);
+  if (!token) return false;
+  const grant = await store.read(token.id);
+  return Boolean(
+    grant &&
+      grant.aud === resource &&
+      grant.accessUntil > Date.now() &&
+      equalSecret(grant.accessHash, token.hash) &&
+      (await store.active(grant)),
+  );
+}
+
+export async function exchange(params, store) {
+  if (
+    params.client_id !== clientId ||
+    params.client_secret ||
+    params.client_assertion
+  )
+    return { error: "invalid_client" };
+  if (params.resource !== undefined && params.resource !== resource)
+    return { error: "invalid_target" };
+  if (params.grant_type === "authorization_code") {
+    const code = open("code", params.code);
+    if (
+      !code ||
+      params.redirect_uri !== callback ||
+      !/^[\w.~\-]{43,128}$/.test(params.code_verifier || "") ||
+      !equalSecret(code.challenge, digest(params.code_verifier)) ||
+      !(await store.active(code))
+    )
+      return { error: "invalid_grant" };
+    const { id, userId, profileId, scope, version } = code;
+    const grant = {
+      id,
+      userId,
+      profileId,
+      scope,
+      version,
+      aud: resource,
+      sequence: 0,
+      expires:
+        Date.now() +
+        (scope.includes("offline_access")
+          ? 30 * 86400000
+          : accessLifetime * 1000),
+    };
+    const tokens = issue(grant);
+    // Atomic creation is the one-time redemption marker, retained even after revocation.
+    return (await store.create(grant)) ? tokens : { error: "invalid_grant" };
+  }
+  if (params.grant_type !== "refresh_token")
+    return { error: "unsupported_grant_type" };
+  const refresh = open("refresh", params.refresh_token);
+  if (!refresh) return { error: "invalid_grant" };
+  return store.change(refresh.id, async (grant) => {
+    if (
+      !grant ||
+      grant.aud !== resource ||
+      grant.expires <= Date.now() ||
+      !grant.scope.includes("offline_access")
+    )
+      return { error: "invalid_grant" };
+    if (refresh.sequence !== grant.sequence || !(await store.active(grant))) {
+      grant.revoked = true;
+      return { error: "invalid_grant" };
+    }
+    if (params.scope !== undefined && params.scope !== grant.scope)
+      return { error: "invalid_scope" };
+    grant.sequence++;
+    return issue(grant);
+  });
+}
+
+export async function revoke(params, store) {
+  if (params.client_id !== clientId) return { error: "invalid_client" };
+  if (!params.token) return { error: "invalid_request" };
+  const access = parseAccess(params.token);
+  const refresh = access ? null : open("refresh", params.token);
+  if (access || refresh)
+    await store.change((access || refresh).id, async (grant) => {
+      if (grant && (refresh || equalSecret(access.hash, grant.accessHash)))
+        grant.revoked = true;
+    });
+  return {};
+}
+
+export async function oauthPost(request, action) {
+  try {
+    assertRateLimit({
+      namespace: "mcp-oauth",
+      key: requestFingerprint(request),
+      limit: 80,
+      windowMs: 60000,
+    });
+    if (
+      request.headers.has("authorization") ||
+      request.headers.get("content-type")?.split(";")[0] !==
+        "application/x-www-form-urlencoded" ||
+      Number(request.headers.get("content-length")) > 16384
+    )
+      return Response.json({ error: "invalid_request" }, { status: 400 });
+    let body = "";
+    const decoder = new TextDecoder();
+    for await (const chunk of request.body || []) {
+      body += decoder.decode(chunk, { stream: true });
+      if (body.length > 16384)
+        return Response.json({ error: "invalid_request" }, { status: 400 });
+    }
+    const fields = new URLSearchParams(body + decoder.decode());
+    const params = Object.fromEntries(fields);
+    if (fields.size !== Object.keys(params).length)
+      return Response.json({ error: "invalid_request" }, { status: 400 });
+    const result = await action(params);
+    if (result instanceof Response) return result;
+    return Response.json(result, {
+      status: result.error ? 400 : 200,
+      headers: { "Cache-Control": "no-store", Pragma: "no-cache" },
+    });
+  } catch (error) {
+    if (error.status === 429)
+      return Response.json(
+        { error: "temporarily_unavailable" },
+        { status: 429 },
+      );
+    return Response.json({ error: "server_error" }, { status: 500 });
+  }
+}
