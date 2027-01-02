@@ -59,7 +59,12 @@ const profile = {
   isActive: true,
   allowedBranchIds: ["A", "B"],
 };
-function fixture(scope = params.scope, context = superAdmin, client = params) {
+function fixture(
+  scope = params.scope,
+  context = superAdmin,
+  client = params,
+  decision = "allow",
+) {
   const rows = new Map();
   const store = {
     resolveContext: async (grant) =>
@@ -88,7 +93,7 @@ function fixture(scope = params.scope, context = superAdmin, client = params) {
     context,
     "active",
   );
-  const url = consentRedirect(ticket, "allow", "session", context, "active");
+  const url = consentRedirect(ticket, decision, "session", context, "active");
   const request = {
     grant_type: "authorization_code",
     client_id: client.client_id,
@@ -119,7 +124,10 @@ test("discovery advertises one resource, PKCE, issuer identification and CIMD", 
   assert.deepEqual(resourceMetadata.authorization_servers, [
     serverMetadata.issuer,
   ]);
-  assert.deepEqual(resourceMetadata.scopes_supported, ["pos.read"]);
+  assert.deepEqual(resourceMetadata.scopes_supported, [
+    "pos.read",
+    "products.write",
+  ]);
   assert.equal(serverMetadata.client_id_metadata_document_supported, true);
   assert.equal(
     serverMetadata.authorization_response_iss_parameter_supported,
@@ -463,4 +471,58 @@ test("existing ChatGPT grants remain usable only by ChatGPT", async () => {
   );
   const next = await exchange(refresh(first.refresh_token), store);
   assert.ok(await validAccess(next.access_token, store));
+});
+
+test("product writes require a requested scope and a separate grant from the account owner", async () => {
+  const read = fixture();
+  assert.equal(
+    consentRedirect(
+      read.ticket,
+      "allow-products",
+      "session",
+      superAdmin,
+      "active",
+    ),
+    null,
+  );
+  assert.equal(
+    parseAuthorization({
+      ...params,
+      scope: "pos.read products.write everything",
+    }),
+    null,
+  );
+  assert.equal(
+    parseAuthorization({
+      ...params,
+      scope: "pos.read products.write products.write",
+    }),
+    null,
+  );
+  for (const client of clients) {
+    for (const decision of ["allow", "allow-products"]) {
+      const { request, store } = fixture(
+        "pos.read products.write offline_access",
+        admin,
+        client,
+        decision,
+      );
+      const tokens = await exchange(request, store);
+      assert.equal(
+        tokens.scope.includes("products.write"),
+        decision === "allow-products",
+      );
+      const context = await accessContext(tokens.access_token, store);
+      assert.equal(context.canWriteProducts, decision === "allow-products");
+      assert.deepEqual(context.allowedBranchIds, admin.allowedBranchIds);
+      const next = await exchange(
+        { ...refresh(tokens.refresh_token), client_id: client.client_id },
+        store,
+      );
+      assert.equal(
+        (await accessContext(next.access_token, store)).canWriteProducts,
+        decision === "allow-products",
+      );
+    }
+  }
 });

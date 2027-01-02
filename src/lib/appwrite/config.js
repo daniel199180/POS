@@ -40,6 +40,7 @@ export const appwriteConfig = {
       process.env.COL_STATIC_QR_PAYMENTS || "static_qr_payments",
     auditEvents: process.env.COL_AUDIT_EVENTS || "audit_events",
     posUiSettings: process.env.COL_POS_UI_SETTINGS || "pos_ui_settings",
+    mcpProductRequests: "mcp_product_requests",
     mcpSettings: process.env.COL_MCP_SETTINGS || "mcp_settings",
   },
   storageBucket:

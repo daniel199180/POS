@@ -72,6 +72,7 @@ const PRIVATE_COLLECTION_IDS = new Set([
   process.env.COL_AUDIT_EVENTS || "audit_events",
   process.env.COL_POS_UI_SETTINGS || "pos_ui_settings",
   process.env.COL_MCP_SETTINGS || "mcp_settings",
+  "mcp_product_requests",
 ]);
 
 const stats = {
@@ -161,6 +162,14 @@ const collections = [
     indexes: [{ key: "idx_session", type: "key", attributes: ["sessionId"] }],
   },
   getAuditCollectionSchema(process.env.COL_AUDIT_EVENTS || "audit_events"),
+  {
+    id: "mcp_product_requests",
+    name: "MCP product requests",
+    attributes: [
+      { type: "string", key: "encryptedPayload", size: 130000, required: true },
+    ],
+    indexes: [],
+  },
   {
     id: "branches",
     name: "Branches",

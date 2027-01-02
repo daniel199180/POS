@@ -1,4 +1,5 @@
 import { challenge, equalSecret, accessContext } from "@/lib/pos/mcp-oauth";
+import { registerProductTools } from "@/lib/pos/mcp-product-tools";
 import { oauthStore } from "@/lib/pos/mcp-oauth-store";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
@@ -170,6 +171,7 @@ function createServer(context) {
       result(await getAgentInventoryMovementsReport(context, filters)),
   );
 
+  registerProductTools(server,context);
   return server;
 }
 

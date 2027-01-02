@@ -2,6 +2,7 @@ import { createAdminClient } from "../appwrite/admin.js";
 import { appwriteConfig } from "../appwrite/config.js";
 import { withTransactionRetry } from "../appwrite/transaction.js";
 import { isAdministratorRole, USER_ROLES } from "./auth-core.js";
+import { productWriteScope } from "./mcp-oauth.js";
 import { getMcpVersion } from "./mcp-settings.js";
 import { decryptCredentials, encryptCredentials } from "./payments.js";
 
@@ -37,8 +38,7 @@ async function read(databases, id) {
   }
 }
 
-// This context is only passed to the four read-only MCP reports. Recheck the
-// profile on every request, including refresh. Older grants were super-admin only.
+// Recheck the profile on every request, including refresh.
 export function mcpReportContext(grant, user, profile) {
   if (
     user.status !== true ||
@@ -60,8 +60,12 @@ export function mcpReportContext(grant, user, profile) {
   );
   if (!isSuperAdmin && !allowedBranchIds.length) return null;
   return {
-    user: { id: user.$id },
-    profile: { role: profile.role },
+    user: { id: user.$id, name: user.name },
+    profile: { id: profile.$id, role: profile.role, name: profile.name },
+    mcpGrantId: grant.id,
+    canWriteProducts: Boolean(
+      grant.scope?.split(" ").includes(productWriteScope),
+    ),
     userAgent: "agent-report-mcp",
     isAdmin: true,
     isSuperAdmin,

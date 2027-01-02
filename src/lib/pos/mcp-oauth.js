@@ -41,12 +41,15 @@ export function oauthClientName(clientId) {
 }
 
 const scope = "pos.read";
+export const productWriteScope = "products.write";
+const resourceScopes = [scope, productWriteScope];
+const supportedScopes = [...resourceScopes, "offline_access"];
 const accessLifetime = 900;
 const metadataUrl = issuer + "/.well-known/oauth-protected-resource/api/mcp";
 export const resourceMetadata = {
   resource,
   authorization_servers: [issuer],
-  scopes_supported: [scope],
+  scopes_supported: resourceScopes,
   bearer_methods_supported: ["header"],
 };
 export const serverMetadata = {
@@ -57,7 +60,7 @@ export const serverMetadata = {
   response_types_supported: ["code"],
   grant_types_supported: ["authorization_code", "refresh_token"],
   code_challenge_methods_supported: ["S256"],
-  scopes_supported: [scope, "offline_access"],
+  scopes_supported: supportedScopes,
   token_endpoint_auth_methods_supported: ["none"],
   revocation_endpoint_auth_methods_supported: ["none"],
   client_id_metadata_document_supported: true,
@@ -74,7 +77,7 @@ export function challenge() {
           'Bearer resource_metadata="' +
           metadataUrl +
           '", scope="' +
-          scope +
+          resourceScopes.join(" ") +
           '"',
         "Cache-Control": "no-store",
       },
@@ -104,11 +107,17 @@ export async function verifyClientMetadata(clientId) {
   );
 }
 
-const scopes = z.enum([
-  scope,
-  scope + " offline_access",
-  "offline_access " + scope,
-]);
+const scopes = z
+  .string()
+  .max(100)
+  .refine((value) => {
+    const parts = value.split(" ");
+    return (
+      parts.includes(scope) &&
+      new Set(parts).size === parts.length &&
+      parts.every((part) => supportedScopes.includes(part))
+    );
+  });
 const authorization = z.object({
   client_id: z.string(),
   redirect_uri: z.string(),
@@ -191,7 +200,14 @@ export function consentRedirect(ticket, decision, session, context, version) {
   )
     return null;
   const params = parseAuthorization(request.params);
-  if (!params || !["allow", "deny"].includes(decision)) return null;
+  if (!params || !["allow", "allow-products", "deny"].includes(decision))
+    return null;
+  const requested = params.scope.split(" ");
+  const write = decision === "allow-products";
+  if (write && !requested.includes(productWriteScope)) return null;
+  const approved = requested.filter(
+    (item) => write || item !== productWriteScope,
+  );
   const url = new URL(params.redirect_uri);
   url.searchParams.set("state", params.state);
   url.searchParams.set("iss", issuer);
@@ -207,7 +223,7 @@ export function consentRedirect(ticket, decision, session, context, version) {
         profileId: context.profile.id,
         role: context.profile.role,
         challenge: params.code_challenge,
-        scope: params.scope,
+        scope: approved.join(" "),
         version,
         expires: Date.now() + 90000,
       }),
@@ -320,7 +336,11 @@ export async function exchange(params, store) {
       grant.revoked = true;
       return { error: "invalid_grant" };
     }
-    if (params.scope !== undefined && params.scope !== grant.scope)
+    if (
+      params.scope !== undefined &&
+      params.scope.split(" ").sort().join(" ") !==
+        grant.scope.split(" ").sort().join(" ")
+    )
       return { error: "invalid_scope" };
     grant.sequence++;
     return issue(grant);

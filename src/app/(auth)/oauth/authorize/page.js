@@ -6,6 +6,7 @@ import {
   canAuthorizeMcp,
   consentTicket,
   parseAuthorization,
+  productWriteScope,
   oauthClientName,
   verifyClientMetadata,
 } from "@/lib/pos/mcp-oauth";
@@ -40,6 +41,7 @@ export default async function Authorize({ searchParams }) {
         Antigravity, Claude o ChatGPT.
       </Panel>
     );
+  const mayWrite = params.scope.split(" ").includes(productWriteScope);
   const clientName = oauthClientName(params.client_id);
   if (!(await verifyClientMetadata(params.client_id).catch(() => false)))
     return (
@@ -83,7 +85,7 @@ export default async function Authorize({ searchParams }) {
       </p>
       <div className="border-line bg-canvas rounded-lg border p-4 text-sm">
         <h2 className="font-semibold">
-          Solo lectura ·{" "}
+          Lectura ·{" "}
           {context.isSuperAdmin
             ? "Todas las sucursales"
             : "Tus sucursales asignadas"}
@@ -98,8 +100,20 @@ export default async function Authorize({ searchParams }) {
         {params.scope.includes("offline_access")
           ? "durante 30 días, incluso si cierras sesión"
           : "durante 15 minutos"}
-        . No podrá modificar ventas ni existencias.
+        . No podrá modificar ventas ni pagos.
       </p>
+      {mayWrite && (
+        <section className="rounded-lg border border-amber-500 p-4 text-sm">
+          <h2 className="font-semibold">
+            Permiso opcional para modificar productos
+          </h2>
+          <p className="mt-2">
+            Permite crear, editar y desactivar productos, cambiar precios,
+            costos, categorías, fotos y existencias. Los cambios individuales se
+            aplican de inmediato. Los lotes requieren tu confirmación en el POS.
+          </p>
+        </section>
+      )}
       <p className="text-muted text-sm">
         Si no iniciaste esta conexión, cancela. Puedes desconectar el POS desde{" "}
         {clientName}.
@@ -122,8 +136,17 @@ export default async function Authorize({ searchParams }) {
           name="decision"
           value="allow"
         >
-          Autorizar lectura
+          Autorizar solo lectura
         </button>
+        {mayWrite && (
+          <button
+            className="bg-ink min-h-12 w-full rounded-lg px-3 py-2 font-semibold text-white"
+            name="decision"
+            value="allow-products"
+          >
+            Autorizar lectura y escritura de productos
+          </button>
+        )}
       </form>
     </Panel>
   );

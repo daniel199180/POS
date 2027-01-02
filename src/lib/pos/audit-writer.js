@@ -46,6 +46,15 @@ export function getAuditChanges(entityType, before = {}, after = {}) {
 
 export async function withAudit(databases, context, event, mutate) {
   const changes = getAuditChanges(event.entityType, event.before, event.after);
+  if (event.transactional && event.stockChanges) {
+    changes.push(
+      ...getAuditChanges(
+        "stock",
+        event.stockChanges.before,
+        event.stockChanges.after,
+      ),
+    );
+  }
   if (!changes.length) return mutate();
 
   // Reserve the record before mutation: an unavailable log must not silently
@@ -77,9 +86,12 @@ export async function withAudit(databases, context, event, mutate) {
       branchId: event.branchId || "",
       branchName: String(event.branchName || "").slice(0, 120),
       changes: JSON.stringify(changes),
-      status: "pending",
+      // In an atomic operation the log is committed or rolled back with the mutation.
+      status: event.transactional ? "completed" : "pending",
     },
   });
+
+  if (event.transactional) return mutate();
 
   async function finalize(status) {
     try {

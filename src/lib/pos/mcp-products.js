@@ -1,0 +1,512 @@
+import { createHash } from "node:crypto";
+import { ID, Query } from "node-appwrite";
+import sharp from "sharp";
+import { InputFile } from "node-appwrite/file";
+import { createAdminClient } from "../appwrite/admin.js";
+import { appwriteConfig } from "../appwrite/config.js";
+import { withTransaction } from "../appwrite/transaction.js";
+import { getAuditChanges, withAudit } from "./audit-writer.js";
+import {
+  reserveProductSkus,
+  supportsProductSku,
+  assertValidCategory,
+  getExistingStock,
+  getSkuBranch,
+  sanitizeProductInput,
+} from "./management.js";
+import { compressProductImage } from "./product-images.js";
+import { decryptCredentials, encryptCredentials } from "./payments.js";
+import { readReportDocuments } from "./report-data.js";
+import { issuer, oauthClientName } from "./mcp-oauth.js";
+import { oauthStore } from "./mcp-oauth-store.js";
+
+const { databaseId, collections, storageBucket: bucketId } = appwriteConfig;
+const doc = (collectionId, documentId) => ({
+  databaseId,
+  collectionId,
+  documentId,
+});
+const digest = (value) =>
+  createHash("sha256").update(JSON.stringify(value)).digest("hex");
+const productKeys = [
+  "name",
+  "description",
+  "price",
+  "cost",
+  "categoryId",
+  "unit",
+  "barcode",
+];
+const stockKeys = ["quantity", "minStock", "maxStock"];
+const select = (obj, keys) =>
+  Object.fromEntries(
+    keys.filter((key) => obj[key] !== undefined).map((key) => [key, obj[key]]),
+  );
+
+export class ProductRequestError extends Error {}
+function requireValid(ok, message = "Operación de producto no autorizada.") {
+  if (!ok) throw new ProductRequestError(message);
+}
+
+function authorize(context, branchId) {
+  requireValid(
+    context?.canWriteProducts &&
+      context.isAdmin &&
+      context.mcpGrantId &&
+      context.user?.id,
+  );
+  if (branchId !== undefined) {
+    requireValid(
+      branchId &&
+        (context.isSuperAdmin || context.allowedBranchIds.includes(branchId)),
+      "Producto o sucursal no disponible.",
+    );
+  }
+}
+
+async function getProduct(db, context, productId) {
+  authorize(context);
+  const product = await db.getDocument(doc(collections.products, productId));
+  authorize(context, product.originBranchId || "");
+  return product;
+}
+
+export async function catalogOptions(context) {
+  authorize(context);
+  const { databases } = createAdminClient(context.userAgent);
+  const active = [Query.equal("isActive", true), Query.orderAsc("$id")];
+  const branches = await readReportDocuments(databases, collections.branches, [
+    ...active,
+    ...(context.isSuperAdmin
+      ? []
+      : [Query.equal("$id", context.allowedBranchIds)]),
+  ]);
+  const categories = await readReportDocuments(
+    databases,
+    collections.categories,
+    active,
+  );
+  return {
+    branches: branches.map((b) => ({
+      id: b.$id,
+      name: b.name,
+      code: b.code,
+      canCreateProducts: supportsProductSku(b),
+    })),
+    categories: categories.map((c) => ({ id: c.$id, name: c.name })),
+  };
+}
+
+export async function productDetails(context, productId) {
+  const { databases } = createAdminClient(context.userAgent);
+  const product = await getProduct(databases, context, productId);
+  const stock = await getExistingStock(
+    databases,
+    productId,
+    product.originBranchId,
+  );
+  return {
+    productId,
+    ...select(product, [...productKeys, "sku", "isActive", "originBranchId"]),
+    hasImage: Boolean(product.imageFileId),
+    stock: { quantity: 0, minStock: 0, ...select(stock || {}, stockKeys) },
+  };
+}
+
+// Never run a sparse MCP patch through the full-form stock defaults.
+export async function planProduct(db, context, item) {
+  authorize(context);
+  const create = item.action === "create";
+  const before = create ? null : await getProduct(db, context, item.productId);
+  const branchId = create ? item.branchId : before.originBranchId;
+  authorize(context, branchId);
+  const { branch, prefix } = create
+    ? await getSkuBranch(db, context, branchId)
+    : {
+        branch: await db.getDocument(doc(collections.branches, branchId)),
+      };
+  requireValid(branch.isActive, "La sucursal está inactiva.");
+  if (item.categoryId) await assertValidCategory(db, item.categoryId);
+  const changes = select(item, productKeys);
+  if (item.action === "deactivate") changes.isActive = false;
+  if (item.action === "image") changes.imageFileId = item.imageFileId;
+  const stockPatch = select(item, stockKeys);
+  if (create) {
+    stockPatch.quantity ??= 0;
+    stockPatch.minStock ??= 0;
+  }
+  const modifiesStock = Object.keys(stockPatch).length > 0;
+  requireValid(
+    modifiesStock || Object.keys(changes).length,
+    "Indica al menos un campo para modificar.",
+  );
+  const stock =
+    !create && modifiesStock
+      ? await getExistingStock(db, item.productId, branchId)
+      : null;
+  if (!create && item.quantity !== undefined) {
+    requireValid(
+      item.expectedQuantity === (stock?.quantity ?? 0),
+      "Las existencias cambiaron. Consulta product_get y vuelve a confirmar la cantidad actual.",
+    );
+  }
+  const min = stockPatch.minStock ?? stock?.minStock ?? 0;
+  const max = stockPatch.maxStock ?? stock?.maxStock;
+  requireValid(
+    max == null || max === 0 || max >= min,
+    "El máximo no puede ser menor que el mínimo.",
+  );
+  const preview = {
+    action: item.action,
+    branchId,
+    branchName: branch.name,
+    productId: before?.$id,
+    sku: before?.sku,
+    name: before?.name ?? item.name,
+    changes: [
+      ...getAuditChanges("product", before, changes),
+      ...getAuditChanges("stock", stock, stockPatch),
+    ],
+    version: digest([
+      before?.$updatedAt,
+      stock?.$updatedAt,
+      branchId,
+      branch.name,
+      changes,
+      stockPatch,
+    ]),
+  };
+  return {
+    branch,
+    prefix,
+    before,
+    stock,
+    changes,
+    stockPatch,
+    modifiesStock,
+    preview,
+  };
+}
+
+export async function applyProduct(db, context, plan) {
+  authorize(context, plan.branch.$id);
+  const {
+    branch,
+    prefix,
+    before,
+    stock,
+    changes,
+    stockPatch,
+    modifiesStock,
+    preview,
+  } = plan;
+  const branchId = branch.$id;
+  const productId = before?.$id ?? ID.unique();
+  const sku = before
+    ? before.sku
+    : (plan.reservedSku ??
+      (await reserveProductSkus(db, branchId, prefix, 1))[0]);
+  const name = changes.name ?? before.name;
+  const audit = {
+    entityId: productId,
+    entityName: name,
+    branchId,
+    branchName: branch.name,
+    transactional: true,
+  };
+  const product = before
+    ? changes
+    : sanitizeProductInput(changes, { sku, originBranchId: branchId }).product;
+  const previousQty = stock?.quantity ?? 0;
+  const newQty = stockPatch.quantity ?? previousQty;
+  const reason = before
+    ? "Ajuste de existencias por MCP"
+    : "Existencias iniciales por MCP";
+  const stockChanges = {
+    before: stock || {},
+    after: { ...stockPatch, reason },
+  };
+  const actions = {
+    create: "product.create",
+    update: "product.update",
+    deactivate: "product.deactivate",
+    image: "product.image.update",
+  };
+  const hasProductFields = Object.keys(product).length > 0;
+  // A combined edit gets one audit entry containing both sets of changes.
+  // This keeps even 20 initial stock movements inside the transaction limit.
+  const event = hasProductFields
+    ? {
+        ...audit,
+        entityType: "product",
+        action: actions[preview.action],
+        before: before || {},
+        after: product,
+        stockChanges: modifiesStock ? stockChanges : undefined,
+      }
+    : {
+        ...audit,
+        entityType: "stock",
+        action: "stock.adjust",
+        ...stockChanges,
+      };
+  await withAudit(db, context, event, async () => {
+    if (hasProductFields) {
+      const ref = doc(collections.products, productId);
+      if (before) await db.updateDocument({ ...ref, data: product });
+      else await db.createDocument({ ...ref, data: product, permissions: [] });
+    }
+    if (!modifiesStock) return;
+    if (stock)
+      await db.updateDocument({
+        ...doc(collections.stock, stock.$id),
+        data: stockPatch,
+      });
+    else
+      await db.createDocument({
+        ...doc(collections.stock, ID.unique()),
+        permissions: [],
+        data: {
+          productId,
+          branchId,
+          quantity: 0,
+          minStock: 0,
+          ...stockPatch,
+        },
+      });
+    if (newQty !== previousQty)
+      await db.createDocument({
+        ...doc(collections.stockMovements, ID.unique()),
+        permissions: [],
+        data: {
+          productId,
+          branchId,
+          type: before ? "adjustment" : "in",
+          quantity: Math.abs(newQty - previousQty),
+          previousQty,
+          newQty,
+          reason,
+          userId: context.user.id,
+          profileId: context.profile.id,
+        },
+      });
+  });
+  return {
+    productId,
+    sku,
+    name,
+    branchId,
+    action: preview.action,
+    ...stockPatch,
+  };
+}
+
+const requestRef = (id) => doc(collections.mcpProductRequests, id);
+const validId = (id) => /^[a-f0-9]{32}$/.test(id);
+async function readRequest(db, id) {
+  requireValid(validId(id));
+  try {
+    const row = await db.getDocument(requestRef(id));
+    const record = decryptCredentials(row.encryptedPayload);
+    requireValid(record.id === id);
+    return record;
+  } catch (e) {
+    if (e.code === 404) return null;
+    throw e;
+  }
+}
+async function saveRequest(db, record, update = false) {
+  const data = { encryptedPayload: encryptCredentials(record) };
+  requireValid(
+    data.encryptedPayload.length <= 130000,
+    "El lote es demasiado grande. Divídelo en lotes más pequeños.",
+  );
+  const ref = requestRef(record.id);
+  if (update) await db.updateDocument({ ...ref, data });
+  else await db.createDocument({ ...ref, data, permissions: [] });
+}
+function visible(record, context) {
+  requireValid(
+    record &&
+      record.grantId === context.mcpGrantId &&
+      record.owner === context.user.id,
+  );
+  for (const row of record.rows) authorize(context, row.branchId);
+  const { id, status, rows, expires } = record;
+  if (status !== "pending") return { requestId: id, status, rows };
+  if (Date.now() >= expires)
+    return { requestId: id, status: "expired", rows: [] };
+  return {
+    requestId: id,
+    status,
+    rows,
+    expiresAt: new Date(expires).toISOString(),
+    confirmationUrl: issuer + "/mcp/productos/" + id,
+  };
+}
+export async function requestStatus(context, id) {
+  authorize(context);
+  const record = await readRequest(createAdminClient().databases, id);
+  return visible(record, context);
+}
+
+async function prepareImage(storage, fileId, item) {
+  const input = Buffer.from(item.base64, "base64");
+  requireValid(
+    input.toString("base64") === item.base64,
+    "La imagen debe estar codificada en base64.",
+  );
+  const metadata = await sharp(input, { limitInputPixels: 40000000 })
+    .metadata()
+    .catch(() => null);
+  requireValid(
+    ["jpeg", "png", "webp", "heif"].includes(metadata?.format),
+    "La imagen debe ser JPG, PNG, WEBP o HEIC.",
+  );
+  const output = await compressProductImage(
+    new File([input], "foto", { type: item.mimeType }),
+  );
+  await storage.createFile({
+    bucketId,
+    fileId,
+    file: InputFile.fromBuffer(output, item.productId + ".webp"),
+    permissions: [],
+  });
+}
+
+export async function submitProducts(context, key, items, batch = false) {
+  authorize(context);
+  const { databases, storage } = createAdminClient(context.userAgent);
+  const id = digest([context.mcpGrantId, key]).slice(0, 32);
+  const hash = digest([batch, items]);
+  const previous = await readRequest(databases, id);
+  if (previous) {
+    requireValid(
+      previous.hash === hash,
+      "La clave de solicitud ya se usó con otros datos.",
+    );
+    return visible(previous, context);
+  }
+  const record = {
+    id,
+    hash,
+    grantId: context.mcpGrantId,
+    owner: context.user.id,
+    rows: [],
+  };
+  if (batch) {
+    const ids = items.filter((i) => i.productId).map((i) => i.productId);
+    requireValid(
+      new Set(ids).size === ids.length,
+      "Cada producto puede aparecer una sola vez por lote.",
+    );
+    for (const item of items)
+      record.rows.push((await planProduct(databases, context, item)).preview);
+    Object.assign(record, {
+      items,
+      status: "pending",
+      expires: Date.now() + 600000,
+    });
+    await saveRequest(databases, record);
+    return visible(record, context);
+  }
+  requireValid(items.length === 1);
+  let item = items[0],
+    newFile,
+    oldFile;
+  if (item.action === "image") {
+    await getProduct(databases, context, item.productId);
+    const fileId = "p_" + ID.unique();
+    await prepareImage(storage, fileId, item);
+    newFile = fileId;
+    item = { action: "image", productId: item.productId, imageFileId: fileId };
+  }
+  try {
+    await withTransaction(context.userAgent, async (db) => {
+      const plan = await planProduct(db, context, item);
+      oldFile = plan.before?.imageFileId;
+      record.rows = [await applyProduct(db, context, plan)];
+      record.status = "applied";
+      await saveRequest(db, record);
+    });
+  } catch (error) {
+    // A connection loss during commit leaves the result uncertain. Never remove a referenced file.
+    if (newFile) {
+      const stored = await readRequest(databases, id).catch(() => undefined);
+      if (stored === null)
+        await storage.deleteFile({ bucketId, fileId: newFile }).catch(() => {});
+    }
+    throw error;
+  }
+  if (newFile && oldFile?.startsWith("p_"))
+    await storage.deleteFile({ bucketId, fileId: oldFile }).catch(() => {});
+  return visible(record, context);
+}
+
+// The agent can request a preview. Only the signed-in owner can approve it in the POS.
+async function reviewContext(session, record) {
+  requireValid(record && session?.isAdmin && record.owner === session.user.id);
+  const grant = await oauthStore.read(record.grantId);
+  requireValid(
+    grant &&
+      grant.expires > Date.now() &&
+      grant.userId === session.user.id &&
+      grant.profileId === session.profile.id,
+  );
+  const context = await oauthStore.resolveContext(grant);
+  authorize(context);
+  return { ...context, clientName: oauthClientName(grant.clientId) };
+}
+export async function reviewBatch(session, id) {
+  const record = await readRequest(createAdminClient().databases, id);
+  const context = await reviewContext(session, record);
+  return { ...visible(record, context), clientName: context.clientName };
+}
+export async function decideBatch(session, id, decision) {
+  requireValid(["approve", "cancel"].includes(decision));
+  return withTransaction("mcp-product-review", async (db) => {
+    const record = await readRequest(db, id);
+    const context = await reviewContext(session, record);
+    const view = visible(record, context);
+    requireValid(
+      view.status === "pending",
+      "Este lote ya se procesó o venció.",
+    );
+    if (decision === "approve") {
+      const plans = [];
+      for (const [index, item] of record.items.entries()) {
+        const plan = await planProduct(db, context, item);
+        requireValid(
+          plan.preview.version === record.rows[index].version,
+          "Los datos cambiaron. Solicita una nueva vista previa.",
+        );
+        plans.push(plan);
+      }
+      const creations = plans.filter((plan) => !plan.before);
+      for (const branchId of new Set(
+        creations.map((plan) => plan.branch.$id),
+      )) {
+        const group = creations.filter((plan) => plan.branch.$id === branchId);
+        const skus = await reserveProductSkus(
+          db,
+          branchId,
+          group[0].prefix,
+          group.length,
+        );
+        group.forEach((plan, index) => {
+          plan.reservedSku = skus[index];
+        });
+      }
+      record.rows = [];
+      for (const plan of plans)
+        record.rows.push(await applyProduct(db, context, plan));
+      record.status = "applied";
+    } else {
+      record.status = "cancelled";
+      record.rows = [];
+    }
+    delete record.items;
+    await saveRequest(db, record, true);
+    return visible(record, context);
+  });
+}

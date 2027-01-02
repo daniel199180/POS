@@ -129,6 +129,10 @@ function isNotFound(error) {
   return error instanceof AppwriteException && error.code === 404;
 }
 
+export function supportsProductSku(branch) {
+  return skuPrefixByBranchCode.has(text(branch.code).toUpperCase());
+}
+
 function getSkuPrefix(branch) {
   const prefix = skuPrefixByBranchCode.get(text(branch.code).toUpperCase());
 
@@ -141,7 +145,7 @@ function getSkuPrefix(branch) {
   return prefix;
 }
 
-async function getSkuBranch(databases, context, branchId) {
+export async function getSkuBranch(databases, context, branchId) {
   const normalizedBranchId = text(branchId);
 
   if (!normalizedBranchId || !canAccessBranch(context, normalizedBranchId)) {
@@ -169,7 +173,7 @@ async function getSkuBranch(databases, context, branchId) {
   return { branch, prefix: getSkuPrefix(branch) };
 }
 
-async function assertValidCategory(databases, categoryId) {
+export async function assertValidCategory(databases, categoryId) {
   if (!categoryId) return;
   try {
     const category = await databases.getDocument({
@@ -248,6 +252,33 @@ async function ensureSkuSequence(databases, branchId, prefix) {
   }
 }
 
+function formatSku(prefix, number) {
+  if (!Number.isInteger(number) || number < 1 || number > 9999) {
+    throw inputError("Se agotó la numeración disponible para esta sucursal.");
+  }
+  return `${prefix}${String(number).padStart(4, "0")}`;
+}
+
+// Use only inside an Appwrite transaction. Staged increments return the
+// increment amount, so read back the counter in the same transaction.
+export async function reserveProductSkus(databases, branchId, prefix, count) {
+  await ensureSkuSequence(databases, branchId, prefix);
+  const ref = {
+    databaseId,
+    collectionId: collections.skuSequences,
+    documentId: branchId,
+  };
+  await databases.incrementDocumentAttribute({
+    ...ref,
+    attribute: "nextNumber",
+    value: count,
+  });
+  const sequence = await databases.getDocument(ref);
+  return Array.from({ length: count }, (_, index) =>
+    formatSku(prefix, sequence.nextNumber - count + index),
+  );
+}
+
 async function allocateSku(databases, branchId, prefix) {
   await ensureSkuSequence(databases, branchId, prefix);
   const sequence = await databases.incrementDocumentAttribute({
@@ -257,16 +288,10 @@ async function allocateSku(databases, branchId, prefix) {
     attribute: "nextNumber",
     value: 1,
   });
-  const number = sequence.nextNumber - 1;
-
-  if (!Number.isInteger(number) || number < 1 || number > 9999) {
-    throw inputError("Se agotó la numeración disponible para esta sucursal.");
-  }
-
-  return `${prefix}${String(number).padStart(4, "0")}`;
+  return formatSku(prefix, sequence.nextNumber - 1);
 }
 
-function sanitizeProductInput(input, { sku, originBranchId }) {
+export function sanitizeProductInput(input, { sku, originBranchId }) {
   const name = text(input.name);
   const price = number(input.price, NaN);
   const unit = productUnits.has(input.unit) ? input.unit : "unit";
@@ -358,7 +383,7 @@ function matchesBranchSearch(branch, search) {
     .includes(term);
 }
 
-async function getExistingStock(databases, productId, branchId) {
+export async function getExistingStock(databases, productId, branchId) {
   const result = await databases.listDocuments({
     databaseId,
     collectionId: collections.stock,

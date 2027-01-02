@@ -33,6 +33,7 @@ const collectionIds = [
   process.env.COL_AUDIT_EVENTS || "audit_events",
   process.env.COL_POS_UI_SETTINGS || "pos_ui_settings",
   process.env.COL_MCP_SETTINGS || "mcp_settings",
+  "mcp_product_requests",
 ];
 
 function required(name) {

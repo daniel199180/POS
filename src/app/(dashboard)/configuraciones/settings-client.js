@@ -495,8 +495,9 @@ export default function SettingsClient({
                 </p>
                 <h2 className="mt-1 text-lg font-semibold">MCP del POS</h2>
                 <p className="mt-1 max-w-2xl text-sm text-muted">
-                  Los administradores pueden conectar Antigravity, Claude o ChatGPT para consultar
-                  ventas e inventario de sus sucursales asignadas. Los
+                  Los administradores pueden conectar Antigravity, Claude o
+                  ChatGPT para consultar reportes y gestionar productos en
+                  sus sucursales asignadas. Los
                   superadministradores pueden consultar todas las sucursales
                   y gestionar el MCP.
                 </p>
@@ -523,8 +524,10 @@ export default function SettingsClient({
                 {mcpEndpoint}
               </p>
               <p className="mt-2 text-sm text-muted">
-                Elige OAuth y usa la detección automática de cliente (CIMD). No pegues
-                el token manual. Al desactivar el MCP o rotar el token tendrás
+                Elige OAuth con detección automática (CIMD). Vuelve a conectar
+                la aplicación para autorizar cambios de productos. El token
+                manual solo permite consultas. Al desactivar el MCP o rotar
+                el token tendrás
                 que volver a autorizar la conexión.
               </p>
               <p className="mt-2 text-xs text-muted">

@@ -1,6 +1,6 @@
 # Reporte diario para agentes
 
-La aplicación expone un MCP de solo lectura en `/api/mcp` y una ruta JSON equivalente en `/api/agent/daily-report`. Ambas requieren autenticación.
+El MCP en `/api/mcp` permite consultar reportes y, con autorización explícita, modificar productos. La ruta JSON `/api/agent/daily-report` mantiene su acceso de solo lectura. Ambas rutas requieren autenticación.
 
 ## Conectar Antigravity, Claude y ChatGPT con OAuth
 
@@ -9,11 +9,49 @@ La aplicación expone un MCP de solo lectura en `/api/mcp` y una ruta JSON equiv
    - En [Antigravity local](https://antigravity.google/docs/build-mcp-servers/), añade el servidor por URL o vuelve a conectar el complemento POS existente. Deja que la aplicación detecte el cliente automáticamente. Esto cubre la aplicación, el IDE y la CLI locales.
    - En [Claude web o Desktop](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp), añade un conector personalizado con OAuth y el cliente de Claude (CIMD).
    - En ChatGPT, selecciona OAuth con detección automática o CIMD.
-3. Inicia sesión en el POS como administrador o superadministrador y revisa el acceso de lectura antes de autorizar. Los administradores solo pueden consultar sus sucursales asignadas. Los superadministradores tienen acceso a todas las sucursales y gestionan el token global. Los cajeros quedan excluidos. Si cambia tu rol, vuelve a conectar la aplicación.
+3. Inicia sesión en el POS como administrador o superadministrador y revisa los permisos antes de autorizar. Los administradores solo pueden consultar sus sucursales asignadas. Los superadministradores tienen acceso a todas las sucursales y gestionan el token global. Los cajeros quedan excluidos. Si cambia tu rol, vuelve a conectar la aplicación.
 
 El servidor publica metadatos en `/.well-known/oauth-protected-resource/api/mcp` y `/.well-known/oauth-authorization-server`. El POS verifica los metadatos oficiales de [Antigravity](https://antigravity.google/oauth/client-metadata.json), [Claude](https://claude.ai/oauth/mcp-oauth-client-metadata) y [ChatGPT](https://chatgpt.com/oauth/client.json). Cada aplicación tiene una dirección de retorno fija. El POS vincula el código de un solo uso, la renovación y la revocación al cliente que recibió el consentimiento y exige PKCE S256. El permiso `pos.read` solo sirve en el MCP. Las credenciales duran 15 minutos. Si la aplicación solicita también `offline_access`, pueden renovarse hasta 30 días desde la autorización.
 
 Cada autorización canjeada ocupa un documento privado `oauth_*` en `mcp_settings`, separado de `global`. La rotación del token manual o la desactivación del MCP invalidan las autorizaciones anteriores. El endpoint de revocación permite invalidar una conexión individual. Se verifican la cuenta y el perfil en cada consulta.
+
+## Escritura de productos
+
+Las conexiones existentes conservan sus permisos. Para habilitar la escritura, vuelve a conectar la aplicación mediante OAuth. Si permite elegir alcances, solicita `pos.read products.write` y opcionalmente `offline_access`. Selecciona **Autorizar lectura y escritura de productos** en el POS. Con **Autorizar solo lectura** siguen disponibles las cuatro consultas originales. Si la aplicación pidió únicamente `pos.read`, el POS solo ofrece lectura. El token manual nunca habilita escritura.
+
+Los administradores pueden operar en sus sucursales asignadas y los superadministradores en todas. El POS comprueba el rol y la sucursal de origen en cada operación. Las altas requieren una sucursal activa con prefijo de SKU. Las ventas, pagos y perfiles de usuarios no se modifican.
+
+| Herramienta | Uso |
+| --- | --- |
+| `product_catalog_options` | Consulta IDs de sucursales y categorías activas. Para altas, usa una sucursal con `canCreateProducts` habilitado. |
+| `product_get` | Consulta una ficha por `productId`, incluidos stock, precios y estado. Para localizar un producto activo por SKU usa `inventory_stock`. |
+| `product_create` | Alta con `branchId`, `name`, `price` y SKU automático. La cantidad inicial predeterminada es cero. |
+| `product_update` | Cambia campos puntuales por `productId`. Admite `name`, `description`, `price`, `cost`, `barcode`, `unit` y `categoryId`. Conserva SKU, sucursal y existencias. |
+| `product_set_stock` | Cambia `minStock`, `maxStock` o `quantity`. Para fijar la cantidad final incluye `expectedQuantity` obtenida mediante `product_get`. |
+| `product_upload_image` | Reemplaza la foto por `productId` con `mimeType` y `base64` sin prefijo. Admite JPEG, PNG, WebP y HEIC/HEIF de hasta 12 MiB. El servidor comprime la foto. |
+| `product_deactivate` | Desactiva por `productId` y conserva el historial. |
+| `product_batch_prepare` | Prepara hasta 20 altas y ediciones por lote, incluidas cantidades. Requiere confirmación personal en el POS. |
+| `product_request_status` | Consulta el estado y los IDs resultantes con el `requestId` devuelto por el servidor. |
+
+Las modificaciones individuales se ejecutan inmediatamente. Para cada operación de escritura o preparación de lote envía una `requestKey` única de 8 a 100 caracteres. Si se interrumpe la respuesta, repite la misma clave y los mismos datos en la misma conexión. Los cambios quedan asociados al usuario en el historial. Los ajustes de cantidad también generan movimientos.
+
+### Ejemplo de lote
+
+Envía a `product_batch_prepare` un objeto como el siguiente, sustituyendo los IDs y la clave.
+
+```json
+{
+  "requestKey": "importacion-2027-01-02-01",
+  "items": [
+    {"action": "create", "branchId": "SUCURSAL", "name": "Agua", "price": 7, "quantity": 20},
+    {"action": "update", "productId": "PRODUCTO", "cost": 4, "price": 9}
+  ]
+}
+```
+
+Entrega el enlace `confirmationUrl` al usuario. Durante diez minutos podrá revisar, confirmar o cancelar con la misma cuenta. Comprueba `status` antes de informar el resultado. Solo `applied` confirma los cambios. Si la ficha o las existencias que se quieren modificar cambian antes de confirmar, solicita una nueva vista previa. Cada lote se guarda en una sola transacción.
+
+Para instalar en otro entorno, crea la colección privada de solicitudes cifradas con `node scripts/setup-database.js --only=mcp_product_requests`. Esta colección guarda las vistas previas y resultados necesarios para evitar duplicados.
 
 ## Integraciones con token manual
 
