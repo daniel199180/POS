@@ -2,6 +2,17 @@ import { getCurrentUserContext } from "@/lib/pos/auth";
 import { issuer } from "@/lib/pos/mcp-oauth";
 import { decideBatch } from "@/lib/pos/mcp-products";
 
+function reviewError(error) {
+  if (error.code === 409) return "conflict";
+  if (error.code === 404) return "missing";
+  if (error.message?.startsWith("Se agotó la numeración")) return "exhausted";
+  if (error.message?.includes("contador de SKU")) return "sequence";
+  if (error.message?.startsWith("Las existencias cambiaron")) return "stock";
+  if (error.message?.startsWith("Los datos cambiaron")) return "stale";
+  if (error.message?.startsWith("La categoría")) return "category";
+  return "1";
+}
+
 export async function POST(request) {
   if (
     request.headers.get("origin") !== issuer ||
@@ -20,8 +31,9 @@ export async function POST(request) {
   const target = new URL("/mcp/productos/" + id, issuer);
   try {
     await decideBatch(context, id, form.get("decision"));
-  } catch {
-    target.searchParams.set("error", "1");
+  } catch (error) {
+    target.searchParams.set("error", reviewError(error));
+    if (error.row) target.searchParams.set("row", String(error.row));
   }
   return Response.redirect(target, 303);
 }

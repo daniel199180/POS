@@ -4,7 +4,7 @@ import sharp from "sharp";
 import { InputFile } from "node-appwrite/file";
 import { createAdminClient } from "../appwrite/admin.js";
 import { appwriteConfig } from "../appwrite/config.js";
-import { withTransaction } from "../appwrite/transaction.js";
+import { withTransactionRetry } from "../appwrite/transaction.js";
 import { getAuditChanges, withAudit } from "./audit-writer.js";
 import {
   reserveProductSkus,
@@ -44,6 +44,21 @@ const select = (obj, keys) =>
   );
 
 export class ProductRequestError extends Error {}
+export function productErrorMessage(error) {
+  if (
+    error instanceof ProductRequestError ||
+    (error.status === 400 && !error.code)
+  )
+    return error.message;
+  if (error.status === 429)
+    return "Demasiadas solicitudes. Intenta de nuevo en un minuto.";
+  if (error.code === 404 || error.status === 403)
+    return "Producto o sucursal no disponible.";
+  if (error.code === 409)
+    return "Hay un conflicto de datos. Consulta el estado antes de reintentar.";
+  return "No se pudo verificar el resultado. Reintenta con la misma clave y los mismos datos.";
+}
+
 function requireValid(ok, message = "Operación de producto no autorizada.") {
   if (!ok) throw new ProductRequestError(message);
 }
@@ -114,19 +129,27 @@ export async function productDetails(context, productId) {
 }
 
 // Never run a sparse MCP patch through the full-form stock defaults.
-export async function planProduct(db, context, item) {
+export async function planProduct(db, context, item, lookups) {
   authorize(context);
   const create = item.action === "create";
   const before = create ? null : await getProduct(db, context, item.productId);
   const branchId = create ? item.branchId : before.originBranchId;
   authorize(context, branchId);
-  const { branch, prefix } = create
-    ? await getSkuBranch(db, context, branchId)
-    : {
-        branch: await db.getDocument(doc(collections.branches, branchId)),
-      };
+  let info = lookups?.branches.get(branchId);
+  if (!info || (create && !info.prefix)) {
+    info = create
+      ? await getSkuBranch(db, context, branchId)
+      : {
+          branch: await db.getDocument(doc(collections.branches, branchId)),
+        };
+    lookups?.branches.set(branchId, info);
+  }
+  const { branch, prefix } = info;
   requireValid(branch.isActive, "La sucursal está inactiva.");
-  if (item.categoryId) await assertValidCategory(db, item.categoryId);
+  if (item.categoryId && !lookups?.categories.has(item.categoryId)) {
+    await assertValidCategory(db, item.categoryId);
+    lookups?.categories.add(item.categoryId);
+  }
   const changes = select(item, productKeys);
   if (item.action === "deactivate") changes.isActive = false;
   if (item.action === "image") changes.imageFileId = item.imageFileId;
@@ -346,8 +369,177 @@ function visible(record, context) {
 }
 export async function requestStatus(context, id) {
   authorize(context);
-  const record = await readRequest(createAdminClient().databases, id);
-  return visible(record, context);
+  const db = createAdminClient().databases;
+  const record = await readRequest(db, id);
+  return record?.total
+    ? bulkStatus(db, context, record)
+    : visible(record, context);
+}
+
+const groupSize = 20;
+export const maxBulkItems = 200;
+
+function validateRows(items) {
+  const seen = new Map();
+  for (const [index, item] of items.entries()) {
+    const key =
+      item.action === "create" ? "new:" + digest(item) : item.productId;
+    requireValid(
+      !seen.has(key),
+      `Fila ${index + 1}: producto repetido en la fila ${seen.get(key)}.`,
+    );
+    seen.set(key, index + 1);
+  }
+}
+
+async function atRow(index, run) {
+  try {
+    return await run();
+  } catch (error) {
+    // Never reflect database messages or the contents of an inaccessible product.
+    error.row = index + 1;
+    throw error;
+  }
+}
+
+// The legacy confirmation flow and direct writes share all validations and writes.
+async function applyGroup(db, context, items, offset = 0, previews) {
+  const plans = [];
+  const groups = new Map();
+  const lookups = { branches: new Map(), categories: new Set() };
+  for (const [index, item] of items.entries()) {
+    const plan = await atRow(offset + index, async () => {
+      const next = await planProduct(db, context, item, lookups);
+      requireValid(
+        !previews || next.preview.version === previews[index].version,
+        "Los datos cambiaron. Solicita una nueva vista previa.",
+      );
+      return next;
+    });
+    plans.push(plan);
+    if (plan.before) continue;
+    const branchId = plan.branch.$id;
+    if (!groups.has(branchId)) groups.set(branchId, { index, creations: [] });
+    groups.get(branchId).creations.push(plan);
+  }
+  for (const [branchId, { index, creations }] of groups) {
+    const skus = await atRow(offset + index, () =>
+      reserveProductSkus(db, branchId, creations[0].prefix, creations.length),
+    );
+    creations.forEach((plan, i) => {
+      plan.reservedSku = skus[i];
+    });
+  }
+  const rows = [];
+  for (const [index, plan] of plans.entries())
+    rows.push(
+      await atRow(offset + index, () => applyProduct(db, context, plan)),
+    );
+  return rows;
+}
+
+const partId = (id, offset) =>
+  offset === 0 ? id : digest(["part", id, offset]).slice(0, 32);
+
+function bulkResult(requestId, total, rows) {
+  return {
+    requestId,
+    total,
+    applied: rows.length,
+    status: rows.length === total ? "applied" : "partial",
+    rows,
+  };
+}
+
+// Each group creates its own unique receipt in the same transaction as the
+// products. No mutable cursor or separate job update can drift from the writes.
+async function bulkStatus(db, context, first) {
+  const { id, hash, total } = first;
+  const rows = [];
+  for (let offset = 0; offset < total; offset += groupSize) {
+    const part = offset ? await readRequest(db, partId(id, offset)) : first;
+    if (!part) break;
+    requireValid(part.hash === hash);
+    rows.push(...visible(part, context).rows);
+  }
+  return bulkResult(id, total, rows);
+}
+
+export async function applyBulk(
+  context,
+  key,
+  items,
+  {
+    db = createAdminClient(context.userAgent).databases,
+    transact = withTransactionRetry,
+    refresh = reviewContext,
+  } = {},
+) {
+  authorize(context);
+  requireValid(items.length > 0 && items.length <= maxBulkItems);
+  validateRows(items);
+  const id = digest([context.mcpGrantId, key]).slice(0, 32);
+  const hash = digest(["bulk", items]);
+  const base = {
+    grantId: context.mcpGrantId,
+    owner: context.user.id,
+    hash,
+    total: items.length,
+  };
+  const first = await readRequest(db, id);
+  const conflict = "La clave de solicitud ya se usó con otros datos.";
+  if (first) requireValid(first.hash === hash, conflict);
+  const rows = first ? (await bulkStatus(db, context, first)).rows : [];
+  let current = context;
+  for (let offset = rows.length; offset < items.length; offset += groupSize) {
+    if (offset) current = await refresh(context, base);
+    authorize(current);
+    for (const row of rows) authorize(current, row.branchId);
+    const part = partId(id, offset);
+    try {
+      const saved = await transact(current.userAgent, async (tx) => {
+        const receipt = await readRequest(tx, part);
+        if (receipt) {
+          requireValid(receipt.hash === hash, conflict);
+          return visible(receipt, current).rows;
+        }
+        const group = items.slice(offset, offset + groupSize);
+        const result = await applyGroup(tx, current, group, offset);
+        await saveRequest(tx, {
+          ...base,
+          id: part,
+          status: "applied",
+          rows: result,
+        });
+        return result;
+      });
+      rows.push(...saved);
+    } catch (error) {
+      // A lost commit response may mean the group actually succeeded.
+      const receipt = await readRequest(db, part);
+      if (receipt) {
+        requireValid(receipt.hash === hash, conflict);
+        rows.push(...visible(receipt, current).rows);
+        continue;
+      }
+      const known =
+        error instanceof ProductRequestError ||
+        error.status === 400 ||
+        error.code === 404 ||
+        error.code === 409;
+      return {
+        ...bulkResult(id, items.length, rows),
+        status: known ? (rows.length ? "partial" : "failed") : "unknown",
+        error: {
+          row: error.row,
+          from: offset + 1,
+          to: Math.min(offset + groupSize, items.length),
+          message: productErrorMessage(error),
+        },
+      };
+    }
+  }
+  return bulkResult(id, items.length, rows);
 }
 
 async function prepareImage(storage, fileId, item) {
@@ -400,8 +592,10 @@ export async function submitProducts(context, key, items, batch = false) {
       new Set(ids).size === ids.length,
       "Cada producto puede aparecer una sola vez por lote.",
     );
-    for (const item of items)
-      record.rows.push((await planProduct(databases, context, item)).preview);
+    for (const [i, item] of items.entries())
+      record.rows.push(
+        (await atRow(i, () => planProduct(databases, context, item))).preview,
+      );
     Object.assign(record, {
       items,
       status: "pending",
@@ -422,7 +616,7 @@ export async function submitProducts(context, key, items, batch = false) {
     item = { action: "image", productId: item.productId, imageFileId: fileId };
   }
   try {
-    await withTransaction(context.userAgent, async (db) => {
+    await withTransactionRetry(context.userAgent, async (db) => {
       const plan = await planProduct(db, context, item);
       oldFile = plan.before?.imageFileId;
       record.rows = [await applyProduct(db, context, plan)];
@@ -464,7 +658,7 @@ export async function reviewBatch(session, id) {
 }
 export async function decideBatch(session, id, decision) {
   requireValid(["approve", "cancel"].includes(decision));
-  return withTransaction("mcp-product-review", async (db) => {
+  return withTransactionRetry("mcp-product-review", async (db) => {
     const record = await readRequest(db, id);
     const context = await reviewContext(session, record);
     const view = visible(record, context);
@@ -473,33 +667,7 @@ export async function decideBatch(session, id, decision) {
       "Este lote ya se procesó o venció.",
     );
     if (decision === "approve") {
-      const plans = [];
-      for (const [index, item] of record.items.entries()) {
-        const plan = await planProduct(db, context, item);
-        requireValid(
-          plan.preview.version === record.rows[index].version,
-          "Los datos cambiaron. Solicita una nueva vista previa.",
-        );
-        plans.push(plan);
-      }
-      const creations = plans.filter((plan) => !plan.before);
-      for (const branchId of new Set(
-        creations.map((plan) => plan.branch.$id),
-      )) {
-        const group = creations.filter((plan) => plan.branch.$id === branchId);
-        const skus = await reserveProductSkus(
-          db,
-          branchId,
-          group[0].prefix,
-          group.length,
-        );
-        group.forEach((plan, index) => {
-          plan.reservedSku = skus[index];
-        });
-      }
-      record.rows = [];
-      for (const plan of plans)
-        record.rows.push(await applyProduct(db, context, plan));
+      record.rows = await applyGroup(db, context, record.items, 0, record.rows);
       record.status = "applied";
     } else {
       record.status = "cancelled";

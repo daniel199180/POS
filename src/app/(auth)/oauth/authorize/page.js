@@ -109,8 +109,8 @@ export default async function Authorize({ searchParams }) {
           </h2>
           <p className="mt-2">
             Permite crear, editar y desactivar productos, cambiar precios,
-            costos, categorías, fotos y existencias. Los cambios individuales se
-            aplican de inmediato. Los lotes requieren tu confirmación en el POS.
+            costos, categorías, fotos y existencias. Los cambios individuales y
+            masivos se aplican de inmediato, sin otra confirmación en el POS.
           </p>
         </section>
       )}

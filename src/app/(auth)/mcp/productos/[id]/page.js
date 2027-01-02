@@ -20,6 +20,18 @@ const labels = {
   minStock: "Mínimo",
   maxStock: "Máximo",
 };
+const reviewErrors = new Map([
+  [
+    "conflict",
+    "Hay un conflicto de datos. Consulta el estado antes de reintentar.",
+  ],
+  ["missing", "El producto o la sucursal ya no está disponible."],
+  ["exhausted", "Se agotó la numeración de SKU de la sucursal."],
+  ["sequence", "Revisa el contador de SKU de la sucursal."],
+  ["stock", "Las existencias cambiaron. Solicita una nueva vista previa."],
+  ["stale", "Los datos cambiaron. Solicita una nueva vista previa."],
+  ["category", "La categoría ya no está disponible."],
+]);
 const titles = {
   pending: "Revisa los cambios",
   applied: "Cambios guardados",
@@ -35,7 +47,7 @@ function Panel({ children }) {
 }
 export default async function BatchReview({ params, searchParams }) {
   const { id } = await params;
-  const { error } = await searchParams;
+  const { error, row } = await searchParams;
   let session, batch;
   try {
     session = await getCurrentUserContext({ redirectToLogin: false });
@@ -72,8 +84,14 @@ export default async function BatchReview({ params, searchParams }) {
         )}
         {error && pending && (
           <p role="alert" className="mt-3 rounded-lg border border-red-500 p-3">
-            No se pudo confirmar el lote. Verifica el estado y solicita una
-            vista previa nueva si cambiaron los datos.
+            {Number.isInteger(Number(row)) &&
+            row > 0 &&
+            row <= batch.rows.length
+              ? `Fila ${Number(row)}. `
+              : ""}
+            No se pudo confirmar el lote.{" "}
+            {reviewErrors.get(error) ??
+              "Verifica el estado antes de reintentar."}
           </p>
         )}
       </header>

@@ -259,24 +259,28 @@ function formatSku(prefix, number) {
   return `${prefix}${String(number).padStart(4, "0")}`;
 }
 
-// Use only inside an Appwrite transaction. Staged increments return the
-// increment amount, so read back the counter in the same transaction.
+// Only inside a transaction. For existing sequences Appwrite can return the
+// staged increment itself on a subsequent read, not the resulting counter.
 export async function reserveProductSkus(databases, branchId, prefix, count) {
-  await ensureSkuSequence(databases, branchId, prefix);
-  const ref = {
+  if (!Number.isSafeInteger(count) || count < 1 || count > 9999)
+    throw inputError("Cantidad de SKU inválida.");
+  const { nextNumber: first } = await ensureSkuSequence(
+    databases,
+    branchId,
+    prefix,
+  );
+  if (!Number.isSafeInteger(first) || first < 1)
+    throw inputError("El contador de SKU de la sucursal es inválido.");
+  const skus = Array.from({ length: count }, (_, index) =>
+    formatSku(prefix, first + index),
+  );
+  await databases.updateDocument({
     databaseId,
     collectionId: collections.skuSequences,
     documentId: branchId,
-  };
-  await databases.incrementDocumentAttribute({
-    ...ref,
-    attribute: "nextNumber",
-    value: count,
+    data: { nextNumber: first + count },
   });
-  const sequence = await databases.getDocument(ref);
-  return Array.from({ length: count }, (_, index) =>
-    formatSku(prefix, sequence.nextNumber - count + index),
-  );
+  return skus;
 }
 
 async function allocateSku(databases, branchId, prefix) {

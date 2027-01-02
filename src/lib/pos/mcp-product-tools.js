@@ -3,7 +3,9 @@ import { assertRateLimit } from "../security/rate-limit.js";
 import {
   catalogOptions,
   productDetails,
-  ProductRequestError,
+  applyBulk,
+  maxBulkItems,
+  productErrorMessage,
   requestStatus,
   submitProducts,
 } from "./mcp-products.js";
@@ -54,17 +56,7 @@ export const batchItem = z.discriminatedUnion("action", [
   z.strictObject({ action: z.literal("update"), ...patch, ...stock }),
 ]);
 
-export function productErrorMessage(error) {
-  if (error instanceof ProductRequestError || error.status === 400)
-    return error.message;
-  if (error.status === 429)
-    return "Demasiadas solicitudes. Intenta de nuevo en un minuto.";
-  if (error.code === 404 || error.status === 403)
-    return "Producto o sucursal no disponible.";
-  if (error.code === 409)
-    return "Hay un conflicto de datos. Consulta el estado antes de reintentar.";
-  return "No se pudo verificar el resultado. Reintenta con la misma clave y los mismos datos.";
-}
+export { productErrorMessage } from "./mcp-products.js";
 
 export function registerProductTools(server, context) {
   if (!context.canWriteProducts || !context.mcpGrantId || !context.isAdmin)
@@ -99,13 +91,21 @@ export function registerProductTools(server, context) {
             });
           const result = await run(input);
           return {
+            ...(result.error ? { isError: true } : {}),
             structuredContent: result,
             content: [{ type: "text", text: JSON.stringify(result) }],
           };
         } catch (error) {
           return {
             isError: true,
-            content: [{ type: "text", text: productErrorMessage(error) }],
+            content: [
+              {
+                type: "text",
+                text:
+                  (error.row ? `Fila ${error.row}: ` : "") +
+                  productErrorMessage(error),
+              },
+            ],
           };
         }
       },
@@ -137,7 +137,7 @@ export function registerProductTools(server, context) {
       name,
       description +
         (["create", "update", "stock"].includes(action)
-          ? " Para varios productos usa product_batch_prepare."
+          ? " Para varios productos usa product_batch_apply."
           : ""),
       { requestKey: key, ...shape },
       ({ requestKey, ...data }) =>
@@ -191,8 +191,15 @@ export function registerProductTools(server, context) {
     true,
   );
   register(
+    "product_batch_apply",
+    `Aplica directamente de 1 a ${maxBulkItems} altas y ediciones con precios y existencias, sin enlaces. Para cambios de cantidad incluye expectedQuantity. Envía todos los cambios juntos. Guarda grupos de 20 en orden. Solo applied confirma el total. Si falla, revisa applied y error.row. Para reanudar repite exactamente los mismos datos y requestKey. Nunca reenvíes altas guardadas con otra clave.`,
+    { requestKey: key, items: z.array(batchItem).min(1).max(maxBulkItems) },
+    ({ requestKey, items }) => applyBulk(context, requestKey, items),
+    { destructive: true },
+  );
+  register(
     "product_batch_prepare",
-    "Prepara de 1 a 20 altas y ediciones. Devuelve una vista previa. Entrega confirmationUrl al usuario para que confirme personalmente en el POS en 10 minutos. No apliques los cambios individualmente ni afirmes que se guardaron mientras el estado sea pending.",
+    "Solo si el usuario pide revisión manual. Para guardar directamente usa product_batch_apply. Prepara de 1 a 20 altas y ediciones. Devuelve una vista previa. Entrega confirmationUrl al usuario para que confirme personalmente en el POS en 10 minutos. No apliques los cambios individualmente ni afirmes que se guardaron mientras el estado sea pending.",
     { requestKey: key, items: z.array(batchItem).min(1).max(20) },
     ({ requestKey, items }) => submitProducts(context, requestKey, items, true),
   );

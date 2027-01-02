@@ -30,14 +30,15 @@ Los administradores pueden operar en sus sucursales asignadas y los superadminis
 | `product_set_stock` | Cambia `minStock`, `maxStock` o `quantity`. Para fijar la cantidad final incluye `expectedQuantity` obtenida mediante `product_get`. |
 | `product_upload_image` | Reemplaza la foto por `productId` con `mimeType` y `base64` sin prefijo. Admite JPEG, PNG, WebP y HEIC/HEIF de hasta 12 MiB. El servidor comprime la foto. |
 | `product_deactivate` | Desactiva por `productId` y conserva el historial. |
-| `product_batch_prepare` | Prepara hasta 20 altas y ediciones por lote, incluidas cantidades. Requiere confirmación personal en el POS. |
+| `product_batch_apply` | Aplica directamente de 1 a 200 altas y ediciones, incluidas cantidades, en grupos automáticos de 20. |
+| `product_batch_prepare` | Revisión manual opcional. Prepara hasta 20 altas y ediciones por lote, incluidas cantidades. Requiere confirmación personal en el POS. |
 | `product_request_status` | Consulta el estado y los IDs resultantes con el `requestId` devuelto por el servidor. |
 
 Las modificaciones individuales se ejecutan inmediatamente. Para cada operación de escritura o preparación de lote envía una `requestKey` única de 8 a 100 caracteres. Si se interrumpe la respuesta, repite la misma clave y los mismos datos en la misma conexión. Los cambios quedan asociados al usuario en el historial. Los ajustes de cantidad también generan movimientos.
 
 ### Ejemplo de lote
 
-Envía a `product_batch_prepare` un objeto como el siguiente, sustituyendo los IDs y la clave.
+Envía a `product_batch_apply` un objeto como el siguiente, sustituyendo los IDs y la clave.
 
 ```json
 {
@@ -49,7 +50,11 @@ Envía a `product_batch_prepare` un objeto como el siguiente, sustituyendo los I
 }
 ```
 
-Entrega el enlace `confirmationUrl` al usuario. Durante diez minutos podrá revisar, confirmar o cancelar con la misma cuenta. Comprueba `status` antes de informar el resultado. Solo `applied` confirma los cambios. Si la ficha o las existencias que se quieren modificar cambian antes de confirmar, solicita una nueva vista previa. Cada lote se guarda en una sola transacción.
+El POS aplica los grupos en orden sin pedir confirmaciones. Cada grupo se guarda completo o se revierte. Para actualizar una cantidad incluye `expectedQuantity` con el stock actual y `quantity` con el saldo final. Cada ID puede aparecer una vez por solicitud y se rechazan altas idénticas dentro de la misma solicitud.
+
+Comprueba `status`, `applied`, `total` y `rows` antes de informar el resultado. Solo `applied` como estado confirma la operación completa. Si un grupo falla, el POS se detiene. `partial` indica que ya se guardaron grupos anteriores y `failed` que no se guardó ninguno. `error.from` y `error.to` indican el grupo afectado y `error.row` identifica la fila cuando es posible, contando desde 1. Con `unknown` o una interrupción, reintenta con la misma clave, conexión y datos completos en el mismo orden. Se omiten los grupos guardados. Una vez guardado el primer grupo, puedes consultar el progreso con `product_request_status` y `requestId`. Si necesitas corregir datos, verifica primero el resultado y envía únicamente las filas pendientes con una clave nueva.
+
+Para revisión manual opcional, usa `product_batch_prepare` y entrega el enlace `confirmationUrl` al usuario. Durante diez minutos podrá revisar, confirmar o cancelar con la misma cuenta. Comprueba `status` antes de informar el resultado. Solo `applied` confirma los cambios. Si la ficha o las existencias que se quieren modificar cambian antes de confirmar, solicita una nueva vista previa. Cada lote se guarda en una sola transacción.
 
 Para instalar en otro entorno, crea la colección privada de solicitudes cifradas con `node scripts/setup-database.js --only=mcp_product_requests`. Esta colección guarda las vistas previas y resultados necesarios para evitar duplicados.
 

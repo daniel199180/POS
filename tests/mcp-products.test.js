@@ -1,6 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { planProduct, applyProduct } from "../src/lib/pos/mcp-products.js";
+import { reserveProductSkus } from "../src/lib/pos/management.js";
+import {
+  planProduct,
+  applyProduct,
+  applyBulk,
+} from "../src/lib/pos/mcp-products.js";
 import {
   registerProductTools,
   batchItem,
@@ -49,18 +54,21 @@ function fixture() {
       },
     },
     categories: { c: { isActive: true }, disabled: { isActive: false } },
+    mcp_product_requests: {},
     audit_events: {},
     stock_movements: {},
   };
   const db = {
-    getDocument: async ({ collectionId: t, documentId: k }) =>
-      structuredClone(tables[t][k]),
+    getDocument: async ({ collectionId: t, documentId: k }) => {
+      if (!tables[t][k])
+        throw Object.assign(new Error("Missing"), { code: 404 });
+      return structuredClone(tables[t][k]);
+    },
     listDocuments: async ({ collectionId: t }) => ({
       documents: structuredClone(Object.values(tables[t])),
     }),
     incrementDocumentAttribute: async () => {
-      tables.sku_sequences.A.nextNumber++;
-      return { nextNumber: 1 };
+      throw new Error("Staged increments are unreliable on existing sequences");
     },
     createDocument: async ({ collectionId: t, documentId: k, data }) =>
       (tables[t][k] = { $id: k, ...data }),
@@ -88,7 +96,8 @@ test("manual bearer, previous read grants, and cashier have no product tools", (
     assert.deepEqual(names, []);
   }
   registerProductTools(server, ctx);
-  assert.equal(names.length, 9);
+  assert.equal(names.length, 10);
+  assert.ok(names.includes("product_batch_apply"));
 });
 test("branch authorization covers creation, price, stock, images, deactivation and legacy products", async () => {
   const { db, tables } = fixture();
@@ -244,6 +253,17 @@ test("each write tool exposes the correct typed parameters and forbids unlisted 
       mimeType: "image/png",
       base64: "dGVzdA==",
     },
+    product_batch_apply: {
+      items: [
+        {
+          action: "update",
+          productId,
+          price: 7,
+          expectedQuantity: 3,
+          quantity: 1,
+        },
+      ],
+    },
     product_batch_prepare: {
       items: [{ action: "update", productId, name: "Nuevo" }],
     },
@@ -260,4 +280,151 @@ test("each write tool exposes the correct typed parameters and forbids unlisted 
     );
     assert.equal(schema.safeParse(input).success, false);
   }
+});
+
+test("reserve existing branch sequences without reading back a staged increment", async () => {
+  const { db, tables } = fixture();
+  tables.sku_sequences.A.nextNumber = 49;
+  assert.deepEqual(await reserveProductSkus(db, "A", "LP", 2), [
+    "LP0049",
+    "LP0050",
+  ]);
+  assert.equal(tables.sku_sequences.A.nextNumber, 51);
+  tables.sku_sequences.A.nextNumber = 68;
+  assert.equal((await reserveProductSkus(db, "A", "CB", 20)).at(-1), "CB0087");
+  assert.equal(tables.sku_sequences.A.nextNumber, 88);
+  tables.sku_sequences.A.nextNumber = 9999;
+  await assert.rejects(reserveProductSkus(db, "A", "LP", 2), /agotó/);
+  assert.equal(tables.sku_sequences.A.nextNumber, 9999);
+  assert.deepEqual(await reserveProductSkus(db, "A", "LP", 1), ["LP9999"]);
+  await assert.rejects(reserveProductSkus(db, "A", "LP", 1), /agotó/);
+});
+
+function bulkFixture() {
+  process.env.PAYMENT_CREDENTIALS_SECRET = "test-only";
+  const { db, tables } = fixture();
+  const deps = {
+    db,
+    refresh: async () => ctx,
+    transact: async (_, work) => {
+      const snapshot = structuredClone(tables);
+      try {
+        return await work(db);
+      } catch (error) {
+        Object.assign(tables, snapshot);
+        throw error;
+      }
+    },
+  };
+  const send = (items, context = ctx) =>
+    applyBulk(context, "direct-import", items, deps);
+  return { tables, deps, send };
+}
+
+const creates = (n) =>
+  Array.from({ length: n }, (_, i) => ({
+    action: "create",
+    branchId: "A",
+    name: "Producto " + i,
+    price: 7,
+    quantity: 2,
+  }));
+
+test("direct import of 39 updates and 130 new products is replayable across nine transactions", async () => {
+  const { tables, send } = bulkFixture();
+  tables.sku_sequences.A.nextNumber = 68;
+  const edits = Array.from({ length: 39 }, (_, i) => {
+    const productId = "existing" + i;
+    tables.products[productId] = {
+      ...tables.products.one,
+      $id: productId,
+      sku: "SC" + String(i + 2).padStart(4, "0"),
+    };
+    return { action: "update", productId, price: 15 };
+  });
+  const items = [...edits, ...creates(130)];
+  const result = await send(items);
+  assert.equal(result.status, "applied");
+  assert.equal(result.applied, 169);
+  assert.equal(result.rows[39].sku, "SC0068");
+  assert.equal(result.rows.at(-1).sku, "SC0197");
+  assert.deepEqual(await send(items), result);
+  assert.equal(Object.keys(tables.mcp_product_requests).length, 9);
+  assert.equal(Object.keys(tables.audit_events).length, 169);
+  assert.equal(Object.keys(tables.stock_movements).length, 130);
+  assert.equal(tables.sku_sequences.A.nextNumber, 198);
+  await assert.rejects(send(items.slice(1)), /otros datos/);
+  await assert.rejects(
+    send(items, { ...ctx, allowedBranchIds: ["B"] }),
+    /no disponible/,
+  );
+});
+
+test("a rejected row rolls back its group and retry skips committed groups", async () => {
+  const { tables, send, deps } = bulkFixture();
+  const items = [
+    ...creates(24),
+    { action: "update", productId: "one", expectedQuantity: 8, quantity: 3 },
+  ];
+  const write = deps.db.createDocument;
+  deps.db.createDocument = async (args) => {
+    if (args.data.name === "Producto 22")
+      throw Object.assign(new Error("private database details"), { code: 409 });
+    return write(args);
+  };
+  const partial = await send(items);
+  assert.equal(partial.status, "partial");
+  assert.equal(partial.applied, 20);
+  assert.equal(partial.error.row, 23);
+  assert.doesNotMatch(partial.error.message, /private/);
+  assert.equal(tables.sku_sequences.A.nextNumber, 22);
+  assert.equal(Object.keys(tables.audit_events).length, 20);
+  deps.db.createDocument = write;
+  tables.stock.s.quantity = 7;
+  const stale = await send(items);
+  assert.equal(stale.error.row, 25);
+  assert.match(stale.error.message, /existencias cambiaron/);
+  tables.stock.s.quantity = 8;
+  const result = await send(items);
+  assert.equal(result.applied, 25);
+  assert.equal(tables.stock.s.quantity, 3);
+  assert.equal(tables.sku_sequences.A.nextNumber, 26);
+  assert.equal(Object.keys(tables.audit_events).length, 25);
+});
+
+test("direct writes reject duplicates and unauthorized rows, and recheck access between groups", async () => {
+  const { send, deps, tables } = bulkFixture();
+  await assert.rejects(send(creates(201)));
+  await assert.rejects(send([...creates(20), ...creates(1)]), /Fila 21/);
+  await assert.rejects(
+    send([
+      { action: "update", productId: "one", price: 2 },
+      { action: "update", productId: "one", price: 5 },
+    ]),
+    /Fila 2/,
+  );
+  await assert.rejects(send(creates(1), { ...ctx, canWriteProducts: false }));
+  const blocked = await send([
+    ...creates(1),
+    { action: "update", productId: "other", price: 3 },
+  ]);
+  assert.equal(blocked.status, "failed");
+  assert.equal(blocked.error.row, 2);
+  assert.equal(Object.keys(tables.audit_events).length, 0);
+  deps.refresh = async () => null;
+  await assert.rejects(send(creates(21)), /no autorizada/);
+  assert.equal(Object.keys(tables.audit_events).length, 20);
+});
+
+test("a lost commit response is reconciled using the durable receipt", async () => {
+  const { send, deps, tables } = bulkFixture();
+  const transact = deps.transact;
+  deps.transact = async (...args) => {
+    await transact(...args);
+    throw new Error("network");
+  };
+  const result = await send(creates(2));
+  assert.equal(result.status, "applied");
+  assert.equal(result.rows[1].sku, "SC0003");
+  assert.equal(tables.sku_sequences.A.nextNumber, 4);
 });
