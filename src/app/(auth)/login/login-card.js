@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Eye, EyeOff } from "lucide-react";
 
-export default function LoginCard({ companyName, logoUrl, oauth = false }) {
+export default function LoginCard({ companyName, logoUrl, oauthClient = "" }) {
   const router = useRouter();
   const [logoFailed, setLogoFailed] = useState(false);
   const [email, setEmail] = useState("");
@@ -40,7 +40,7 @@ export default function LoginCard({ companyName, logoUrl, oauth = false }) {
         throw new Error(data.message || "No se pudo iniciar sesión.");
       }
 
-      if (oauth) {
+      if (oauthClient) {
         window.location.reload();
         return;
       }
@@ -72,7 +72,9 @@ export default function LoginCard({ companyName, logoUrl, oauth = false }) {
           </h1>
           <p className="text-muted mt-1 text-xs font-medium">POS v. 2.0</p>
           <p className="text-muted mt-3 text-[13px]">
-            {oauth ? "Inicia sesión para revisar el acceso de ChatGPT." : "Inicia sesión para acceder al punto de venta."}
+            {oauthClient
+              ? `Inicia sesión para revisar el acceso de ${oauthClient}.`
+              : "Inicia sesión para acceder al punto de venta."}
           </p>
         </header>
         {isMounted ? (

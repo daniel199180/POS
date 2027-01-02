@@ -4,9 +4,9 @@ import { mcpReportContext } from "../src/lib/pos/mcp-oauth-store.js";
 import { reportBranchQueries } from "../src/lib/pos/report-data.js";
 import { createHash, randomBytes } from "node:crypto";
 import {
-  callback,
+  oauthClientName,
+  verifyClientMetadata,
   challenge,
-  clientId,
   consentRedirect,
   consentTicket,
   exchange,
@@ -22,6 +22,8 @@ import {
 
 process.env.PAYMENT_CREDENTIALS_SECRET = randomBytes(32).toString("hex");
 const verifier = randomBytes(48).toString("base64url");
+const clientId = "https://chatgpt.com/oauth/client.json";
+const callback = "https://chatgpt.com/connector_platform_oauth_redirect";
 const params = {
   client_id: clientId,
   redirect_uri: callback,
@@ -57,7 +59,7 @@ const profile = {
   isActive: true,
   allowedBranchIds: ["A", "B"],
 };
-function fixture(scope = params.scope, context = superAdmin) {
+function fixture(scope = params.scope, context = superAdmin, client = params) {
   const rows = new Map();
   const store = {
     resolveContext: async (grant) =>
@@ -76,7 +78,12 @@ function fixture(scope = params.scope, context = superAdmin) {
     change: async (id, update) => update(await store.read(id)),
   };
   const ticket = consentTicket(
-    { ...params, scope },
+    {
+      ...params,
+      scope,
+      client_id: client.client_id,
+      redirect_uri: client.redirect_uri,
+    },
     "session",
     context,
     "active",
@@ -84,8 +91,8 @@ function fixture(scope = params.scope, context = superAdmin) {
   const url = consentRedirect(ticket, "allow", "session", context, "active");
   const request = {
     grant_type: "authorization_code",
-    client_id: clientId,
-    redirect_uri: callback,
+    client_id: client.client_id,
+    redirect_uri: client.redirect_uri,
     resource,
     code: url.searchParams.get("code"),
     code_verifier: verifier,
@@ -316,4 +323,144 @@ test("only active administrators with an assignment and active superadmins can c
   });
   assert.equal(global.isSuperAdmin, true);
   assert.deepEqual(reportBranchQueries(global), []);
+});
+
+const clients = [
+  { name: "ChatGPT", client_id: clientId, redirect_uri: callback },
+  {
+    name: "Antigravity",
+    client_id: "https://antigravity.google/oauth/client-metadata.json",
+    redirect_uri: "https://antigravity.google/oauth-callback",
+  },
+  {
+    name: "Claude",
+    client_id: "https://claude.ai/oauth/mcp-oauth-client-metadata",
+    redirect_uri: "https://claude.ai/api/mcp/auth_callback",
+  },
+];
+
+for (const client of clients) {
+  test(
+    client.name +
+      " uses its own callback and cannot exchange or revoke another client's grants",
+    async () => {
+      const { client_id, redirect_uri } = client;
+      const input = { ...params, client_id, redirect_uri };
+      assert.deepEqual(parseAuthorization(input), input);
+      assert.equal(oauthClientName(client_id), client.name);
+      assert.equal(
+        parseAuthorization({
+          ...input,
+          redirect_uri: redirect_uri + "?next=evil",
+        }),
+        null,
+      );
+      const { store, request, ticket, url } = fixture(
+        params.scope,
+        admin,
+        client,
+      );
+      const denied = consentRedirect(
+        ticket,
+        "deny",
+        "session",
+        admin,
+        "active",
+      );
+      for (const response of [url, denied]) {
+        assert.equal(response.origin + response.pathname, redirect_uri);
+        assert.equal(response.searchParams.get("state"), params.state);
+        assert.equal(response.searchParams.get("iss"), issuer);
+      }
+      const others = clients.filter((other) => other !== client);
+      for (const other of others) {
+        assert.equal(
+          parseAuthorization({ ...input, redirect_uri: other.redirect_uri }),
+          null,
+        );
+        assert.equal(
+          (await exchange({ ...request, ...other }, store)).error,
+          "invalid_grant",
+        );
+      }
+      const first = await exchange(request, store);
+      assert.deepEqual(
+        (await accessContext(first.access_token, store)).reportBranchIds,
+        ["A", "B"],
+      );
+      for (const other of others) {
+        assert.equal(
+          (
+            await exchange(
+              { ...refresh(first.refresh_token), client_id: other.client_id },
+              store,
+            )
+          ).error,
+          "invalid_grant",
+        );
+        for (const token of [first.refresh_token, first.access_token]) {
+          await revoke({ client_id: other.client_id, token }, store);
+          assert.ok(await validAccess(first.access_token, store));
+        }
+      }
+      const next = await exchange(
+        { ...refresh(first.refresh_token), client_id },
+        store,
+      );
+      assert.ok(await validAccess(next.access_token, store));
+      await revoke({ client_id, token: next.refresh_token }, store);
+      assert.equal(await validAccess(next.access_token, store), false);
+    },
+  );
+}
+
+test("client metadata must match the pinned URL, callback and public auth method", async (t) => {
+  let data;
+  const fetchMock = t.mock.method(globalThis, "fetch", async () =>
+    Response.json(data),
+  );
+  assert.equal(
+    await verifyClientMetadata("https://example.org/client.json"),
+    false,
+  );
+  assert.equal(fetchMock.mock.callCount(), 0);
+  for (const client of clients) {
+    data = {
+      client_id: client.client_id,
+      redirect_uris: [client.redirect_uri],
+      token_endpoint_auth_method: "none",
+    };
+    assert.equal(await verifyClientMetadata(client.client_id), true);
+    const call = fetchMock.mock.calls.at(-1);
+    assert.equal(call.arguments[0], client.client_id);
+    assert.equal(call.arguments[1].redirect, "error");
+    for (const patch of [
+      { client_id: "https://example.org" },
+      { redirect_uris: ["https://example.org"] },
+      { token_endpoint_auth_method: "client_secret_basic" },
+    ]) {
+      const valid = data;
+      data = { ...valid, ...patch };
+      assert.equal(await verifyClientMetadata(client.client_id), false);
+      data = valid;
+    }
+  }
+});
+
+test("existing ChatGPT grants remain usable only by ChatGPT", async () => {
+  const { store, request } = fixture();
+  const first = await exchange(request, store);
+  const grant = await store.read(first.access_token.split(".")[1]);
+  delete grant.clientId;
+  assert.equal(
+    (
+      await exchange(
+        { ...refresh(first.refresh_token), client_id: clients[1].client_id },
+        store,
+      )
+    ).error,
+    "invalid_grant",
+  );
+  const next = await exchange(refresh(first.refresh_token), store);
+  assert.ok(await validAccess(next.access_token, store));
 });

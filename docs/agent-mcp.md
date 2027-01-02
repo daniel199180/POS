@@ -2,13 +2,16 @@
 
 La aplicación expone un MCP de solo lectura en `/api/mcp` y una ruta JSON equivalente en `/api/agent/daily-report`. Ambas requieren autenticación.
 
-## Conectar ChatGPT con OAuth
+## Conectar Antigravity, Claude y ChatGPT con OAuth
 
 1. En el POS, verifica que el MCP esté activo en Configuraciones.
-2. En ChatGPT, usa `https://pos.vcfashionschool.edu.bo/api/mcp` y selecciona OAuth. Conserva la detección automática. Si te pregunta por el método de cliente, elige CIMD.
-3. Inicia sesión en el POS como administrador o superadministrador y revisa el acceso de lectura antes de autorizar. Los administradores solo pueden consultar sus sucursales asignadas. Los superadministradores tienen acceso a todas las sucursales y gestionan el token global. Los cajeros quedan excluidos. Si cambia tu rol, vuelve a conectar ChatGPT.
+2. Usa `https://pos.vcfashionschool.edu.bo/api/mcp` como URL del servidor MCP remoto.
+   - En [Antigravity local](https://antigravity.google/docs/build-mcp-servers/), añade el servidor por URL o vuelve a conectar el complemento POS existente. Deja que la aplicación detecte el cliente automáticamente. Esto cubre la aplicación, el IDE y la CLI locales.
+   - En [Claude web o Desktop](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp), añade un conector personalizado con OAuth y el cliente de Claude (CIMD).
+   - En ChatGPT, selecciona OAuth con detección automática o CIMD.
+3. Inicia sesión en el POS como administrador o superadministrador y revisa el acceso de lectura antes de autorizar. Los administradores solo pueden consultar sus sucursales asignadas. Los superadministradores tienen acceso a todas las sucursales y gestionan el token global. Los cajeros quedan excluidos. Si cambia tu rol, vuelve a conectar la aplicación.
 
-El servidor publica metadatos en `/.well-known/oauth-protected-resource/api/mcp` y `/.well-known/oauth-authorization-server`. Admite exclusivamente el [cliente público de ChatGPT](https://chatgpt.com/oauth/client.json) con su retorno estable, identificación del emisor, código de un solo uso y PKCE S256. El permiso `pos.read` solo sirve en el MCP. Las credenciales duran 15 minutos. Si ChatGPT solicita también `offline_access`, pueden renovarse hasta 30 días desde la autorización.
+El servidor publica metadatos en `/.well-known/oauth-protected-resource/api/mcp` y `/.well-known/oauth-authorization-server`. El POS verifica los metadatos oficiales de [Antigravity](https://antigravity.google/oauth/client-metadata.json), [Claude](https://claude.ai/oauth/mcp-oauth-client-metadata) y [ChatGPT](https://chatgpt.com/oauth/client.json). Cada aplicación tiene una dirección de retorno fija. El POS vincula el código de un solo uso, la renovación y la revocación al cliente que recibió el consentimiento y exige PKCE S256. El permiso `pos.read` solo sirve en el MCP. Las credenciales duran 15 minutos. Si la aplicación solicita también `offline_access`, pueden renovarse hasta 30 días desde la autorización.
 
 Cada autorización canjeada ocupa un documento privado `oauth_*` en `mcp_settings`, separado de `global`. La rotación del token manual o la desactivación del MCP invalidan las autorizaciones anteriores. El endpoint de revocación permite invalidar una conexión individual. Se verifican la cuenta y el perfil en cada consulta.
 

@@ -3,11 +3,43 @@ import { z } from "zod/v4";
 import { decryptCredentials, encryptCredentials } from "./payments.js";
 import { assertRateLimit, requestFingerprint } from "../security/rate-limit.js";
 
-// Single issuer, resource and public client. Never trust Host or a user-supplied metadata URL.
+// One resource. Fetch metadata only from pinned client IDs, never from arbitrary input.
 export const issuer = "https://pos.vcfashionschool.edu.bo";
 export const resource = issuer + "/api/mcp";
-export const clientId = "https://chatgpt.com/oauth/client.json";
-export const callback = "https://chatgpt.com/connector_platform_oauth_redirect";
+const chatgptId = "https://chatgpt.com/oauth/client.json";
+const clients = new Map([
+  [
+    chatgptId,
+    {
+      name: "ChatGPT",
+      callback: "https://chatgpt.com/connector_platform_oauth_redirect",
+    },
+  ],
+  [
+    "https://antigravity.google/oauth/client-metadata.json",
+    {
+      name: "Antigravity",
+      callback: "https://antigravity.google/oauth-callback",
+    },
+  ],
+  [
+    "https://claude.ai/oauth/mcp-oauth-client-metadata",
+    {
+      name: "Claude",
+      callback: "https://claude.ai/api/mcp/auth_callback",
+    },
+  ],
+]);
+
+// Before multi-client support, only ChatGPT could obtain a code or grant.
+function belongsTo(record, clientId) {
+  return (record.clientId ?? chatgptId) === clientId;
+}
+
+export function oauthClientName(clientId) {
+  return clients.get(clientId)?.name;
+}
+
 const scope = "pos.read";
 const accessLifetime = 900;
 const metadataUrl = issuer + "/.well-known/oauth-protected-resource/api/mcp";
@@ -50,7 +82,9 @@ export function challenge() {
   );
 }
 
-export async function verifyClientMetadata() {
+export async function verifyClientMetadata(clientId) {
+  const client = clients.get(clientId);
+  if (!client) return false;
   const response = await fetch(clientId, {
     redirect: "error",
     signal: AbortSignal.timeout(5000),
@@ -64,7 +98,7 @@ export async function verifyClientMetadata() {
   return (
     data.client_id === clientId &&
     Array.isArray(data.redirect_uris) &&
-    data.redirect_uris.includes(callback) &&
+    data.redirect_uris.includes(client.callback) &&
     Array.isArray(methods) &&
     methods.includes("none")
   );
@@ -76,8 +110,8 @@ const scopes = z.enum([
   "offline_access " + scope,
 ]);
 const authorization = z.object({
-  client_id: z.literal(clientId),
-  redirect_uri: z.literal(callback),
+  client_id: z.string(),
+  redirect_uri: z.string(),
   response_type: z.literal("code"),
   code_challenge_method: z.literal("S256"),
   code_challenge: z.string().regex(/^[\w-]{43}$/),
@@ -87,7 +121,9 @@ const authorization = z.object({
 });
 export function parseAuthorization(params) {
   const parsed = authorization.safeParse(params);
-  return parsed.success ? parsed.data : null;
+  if (!parsed.success) return null;
+  const { client_id, redirect_uri } = parsed.data;
+  return clients.get(client_id)?.callback === redirect_uri ? parsed.data : null;
 }
 
 const digest = (value) =>
@@ -156,7 +192,7 @@ export function consentRedirect(ticket, decision, session, context, version) {
     return null;
   const params = parseAuthorization(request.params);
   if (!params || !["allow", "deny"].includes(decision)) return null;
-  const url = new URL(callback);
+  const url = new URL(params.redirect_uri);
   url.searchParams.set("state", params.state);
   url.searchParams.set("iss", issuer);
   if (decision === "deny") url.searchParams.set("error", "access_denied");
@@ -165,6 +201,8 @@ export function consentRedirect(ticket, decision, session, context, version) {
       "code",
       seal("code", {
         id: request.id,
+        clientId: params.client_id,
+        redirectUri: params.redirect_uri,
         userId: context.user.id,
         profileId: context.profile.id,
         role: context.profile.role,
@@ -221,7 +259,7 @@ export async function accessContext(value, store) {
 
 export async function exchange(params, store) {
   if (
-    params.client_id !== clientId ||
+    !clients.has(params.client_id) ||
     params.client_secret ||
     params.client_assertion
   )
@@ -232,7 +270,10 @@ export async function exchange(params, store) {
     const code = open("code", params.code);
     if (
       !code ||
-      params.redirect_uri !== callback ||
+      !belongsTo(code, params.client_id) ||
+      params.redirect_uri !== clients.get(params.client_id).callback ||
+      (code.redirectUri !== undefined &&
+        code.redirectUri !== params.redirect_uri) ||
       !/^[\w.~\-]{43,128}$/.test(params.code_verifier || "") ||
       !equalSecret(code.challenge, digest(params.code_verifier)) ||
       !(await store.resolveContext(code))
@@ -243,6 +284,7 @@ export async function exchange(params, store) {
       id,
       userId,
       profileId,
+      clientId: params.client_id,
       role: code.role,
       scope,
       version,
@@ -265,6 +307,7 @@ export async function exchange(params, store) {
   return store.change(refresh.id, async (grant) => {
     if (
       !grant ||
+      !belongsTo(grant, params.client_id) ||
       grant.aud !== resource ||
       grant.expires <= Date.now() ||
       !grant.scope.includes("offline_access")
@@ -285,13 +328,17 @@ export async function exchange(params, store) {
 }
 
 export async function revoke(params, store) {
-  if (params.client_id !== clientId) return { error: "invalid_client" };
+  if (!clients.has(params.client_id)) return { error: "invalid_client" };
   if (!params.token) return { error: "invalid_request" };
   const access = parseAccess(params.token);
   const refresh = access ? null : open("refresh", params.token);
   if (access || refresh)
     await store.change((access || refresh).id, async (grant) => {
-      if (grant && (refresh || equalSecret(access.hash, grant.accessHash)))
+      if (
+        grant &&
+        belongsTo(grant, params.client_id) &&
+        (refresh || equalSecret(access.hash, grant.accessHash))
+      )
         grant.revoked = true;
     });
   return {};

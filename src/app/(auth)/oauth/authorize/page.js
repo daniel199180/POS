@@ -6,23 +6,24 @@ import {
   canAuthorizeMcp,
   consentTicket,
   parseAuthorization,
+  oauthClientName,
   verifyClientMetadata,
 } from "@/lib/pos/mcp-oauth";
 import { getLoginBrand } from "../../login/brand";
 import LoginCard from "../../login/login-card";
 
 export const metadata = {
-  title: "Conectar ChatGPT al POS",
+  title: "Autorizar conexión al POS",
   robots: { index: false, follow: false },
   referrer: "same-origin",
 };
 
-function Panel({ children }) {
+function Panel({ children, clientName }) {
   return (
     <main className="flex min-h-dvh items-center justify-center px-4 py-6">
       <section className="rounded-card border-line w-full max-w-md space-y-5 border bg-white p-6 sm:p-8">
         <h1 className="text-xl font-bold tracking-tight">
-          Conectar ChatGPT al POS
+          {clientName ? `Conectar ${clientName} al POS` : "Conectar al POS"}
         </h1>
         {children}
       </section>
@@ -35,14 +36,16 @@ export default async function Authorize({ searchParams }) {
   if (!params)
     return (
       <Panel>
-        La solicitud no es válida. Inicia la conexión desde ChatGPT.
+        La solicitud no es válida. Vuelve a iniciar la conexión desde
+        Antigravity, Claude o ChatGPT.
       </Panel>
     );
-  if (!(await verifyClientMetadata().catch(() => false)))
+  const clientName = oauthClientName(params.client_id);
+  if (!(await verifyClientMetadata(params.client_id).catch(() => false)))
     return (
-      <Panel>
-        No se pudo verificar la identidad de ChatGPT. Inténtalo de nuevo en unos
-        minutos.
+      <Panel clientName={clientName}>
+        No se pudo verificar la identidad de {clientName}. Inténtalo de nuevo en
+        unos minutos.
       </Panel>
     );
   let context;
@@ -50,12 +53,12 @@ export default async function Authorize({ searchParams }) {
     context = await getCurrentUserContext({ redirectToLogin: false });
   } catch (error) {
     if (error instanceof UnauthorizedError)
-      return <LoginCard {...await getLoginBrand()} oauth />;
+      return <LoginCard {...await getLoginBrand()} oauthClient={clientName} />;
     if (error.status !== 403) throw error;
   }
   if (!canAuthorizeMcp(context))
     return (
-      <Panel>
+      <Panel clientName={clientName}>
         Necesitas una cuenta activa de administrador con sucursales asignadas o
         de superadministrador.
       </Panel>
@@ -68,13 +71,13 @@ export default async function Authorize({ searchParams }) {
   );
   if (!ticket)
     return (
-      <Panel>
+      <Panel clientName={clientName}>
         Pide a un superadministrador que active el MCP del POS en
-        Configuraciones antes de conectar ChatGPT.
+        Configuraciones antes de conectar {clientName}.
       </Panel>
     );
   return (
-    <Panel>
+    <Panel clientName={clientName}>
       <p className="text-muted text-sm wrap-anywhere">
         Cuenta del POS · {context.user.email}
       </p>
@@ -91,15 +94,15 @@ export default async function Authorize({ searchParams }) {
         </ul>
       </div>
       <p className="text-sm">
-        ChatGPT podrá consultar estos datos{" "}
+        {clientName} podrá consultar estos datos{" "}
         {params.scope.includes("offline_access")
           ? "durante 30 días, incluso si cierras sesión"
           : "durante 15 minutos"}
         . No podrá modificar ventas ni existencias.
       </p>
       <p className="text-muted text-sm">
-        Si no iniciaste esta conexión, cancela. Puedes desconectar el POS desde
-        ChatGPT.
+        Si no iniciaste esta conexión, cancela. Puedes desconectar el POS desde{" "}
+        {clientName}.
       </p>
       <form
         method="post"
